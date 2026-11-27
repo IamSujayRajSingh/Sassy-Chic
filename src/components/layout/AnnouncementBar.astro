@@ -1,0 +1,25 @@
+---
+import type { Announcement } from '@shared/types';
+interface Props {
+  items: Announcement[];
+}
+const items = Astro.props.items.filter((a) => a.enabled && a.text.trim());
+const loop = [...items, ...items, ...items, ...items];
+---
+{items.length > 0 && (
+  <div class="bg-navy text-white/90 text-[0.6875rem] tracking-[0.14em] uppercase overflow-hidden" aria-label="Store announcements">
+    <div class="relative h-9 flex items-center">
+      <ul class="marquee-track flex shrink-0 gap-14 whitespace-nowrap pl-14" aria-hidden="true">
+        {loop.map((a) => (
+          <li class="flex items-center gap-14">
+            {a.href ? <a href={a.href} tabindex="-1" class="hover:text-white">{a.text}</a> : <span>{a.text}</span>}
+            <span class="text-brass">✦</span>
+          </li>
+        ))}
+      </ul>
+      <ul class="sr-only">
+        {items.map((a) => <li>{a.href ? <a href={a.href}>{a.text}</a> : a.text}</li>)}
+      </ul>
+    </div>
+  </div>
+)}

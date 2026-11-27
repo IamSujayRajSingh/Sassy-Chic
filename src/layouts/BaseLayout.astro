@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+import type { SiteContent } from '@shared/types';
+import { clientConfig, env, isPreview } from '../lib/env';
+import { absoluteUrl, DEFAULT_DESCRIPTION, jsonLdString, SITE_NAME, type SeoProps } from '../lib/seo';
+import AnnouncementBar from '../components/layout/AnnouncementBar.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Toaster from '../components/ui/Toaster';
+import ConsentBanner from '../components/ui/ConsentBanner';
+
+interface Props {
+  seo: SeoProps;
+  content: SiteContent | null;
+  /** Minimal chrome for checkout. */
+  variant?: 'default' | 'checkout' | 'admin';
+}
+const { seo, content, variant = 'default' } = Astro.props;
+const title = seo.title === SITE_NAME ? `${SITE_NAME} | Women’s Western Wear` : `${seo.title} | ${SITE_NAME}`;
+const description = seo.description || DEFAULT_DESCRIPTION;
+const canonical = absoluteUrl(seo.canonicalPath ?? Astro.url.pathname);
+const noindex = seo.noindex || env.noindex || isPreview;
+const ogImage = seo.image ? absoluteUrl(seo.image) : absoluteUrl('/images/dev/hero-desktop.webp');
+const config = clientConfig();
+const devData = content?.devData ?? isPreview;
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={seo.type ?? 'website'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+    {seo.jsonLd?.map((ld) => <script type="application/ld+json" set:html={jsonLdString(ld)} />)}
+    <script type="application/json" id="sc-config" set:html={JSON.stringify(config)} />
+  </head>
+  <body class="min-h-dvh flex flex-col">
+    <a href="#main" class="sr-only-focusable fixed left-3 top-3 z-[100] bg-ink px-4 py-2 text-white">Skip to content</a>
+    {devData && variant !== 'admin' && (
+      <div class="bg-brass/15 border-b border-brass/30 text-[0.75rem] text-ink-soft text-center px-3 py-1.5" role="note">
+        <strong class="font-semibold text-ink">Development preview</strong> · sample catalogue and placeholder photography · {isPreview ? 'demo checkout only — no real payments or orders' : 'test data'}
+      </div>
+    )}
+    {variant === 'default' && content && <AnnouncementBar items={content.announcements} />}
+    {variant !== 'admin' && <Header content={content} variant={variant} />}
+    <main id="main" class="flex-1" tabindex="-1">
+      <slot />
+    </main>
+    {variant === 'default' && content && <Footer content={content} />}
+    {variant === 'checkout' && (
+      <footer class="border-t border-line py-6 text-center text-xs text-muted">
+        Secure checkout · Prices include GST · <a class="link-inline" href="/policies/returns">Returns</a> · <a class="link-inline" href="/policies/privacy">Privacy</a>
+      </footer>
+    )}
+    <Toaster client:idle />
+    {variant !== 'admin' && <ConsentBanner client:idle />}
+    <script>
+      import { captureAttribution, loadTags, track } from '../lib/analytics';
+      import { $consent } from '../stores/ui';
+      captureAttribution();
+      loadTags();
+      $consent.listen(() => loadTags());
+      track('PageView');
+    </script>
+  </body>
+</html>

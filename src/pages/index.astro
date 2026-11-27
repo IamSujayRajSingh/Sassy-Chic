@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sections from '../components/home/Sections.astro';
+import Unavailable from '../components/ui/Unavailable.astro';
+import { catalogue } from '../lib/catalogue/source';
+import { organizationLd } from '../lib/seo';
+import type { PublicProduct, Review, SiteContent } from '@shared/types';
+
+let content: SiteContent | null = null;
+const rails: Record<string, PublicProduct[]> = {};
+let reviews: Review[] = [];
+try {
+  const source = catalogue();
+  content = await source.content();
+  const railSections = content.homepage.filter((s) => s.enabled && (s.type === 'productRail' || s.type === 'editorialGrid') && s.collectionId);
+  const results = await Promise.all(railSections.map((s) => source.rail(s.collectionId as string, s.type === 'editorialGrid' ? 6 : 8)));
+  railSections.forEach((s, i) => (rails[s.id] = results[i] ?? []));
+  if (content.homepage.some((s) => s.enabled && s.type === 'reviews')) reviews = await source.reviews(null, 6);
+} catch {
+  Astro.response.status = 503;
+  Astro.response.headers.set('Retry-After', '60');
+}
+const social = Object.values(content?.settings.social ?? {}).filter((u): u is string => typeof u === 'string' && u.startsWith('https://'));
+---
+<BaseLayout seo={{ title: 'Sassy Chic', canonicalPath: '/', jsonLd: [organizationLd(social)] }} content={content}>
+  {content ? <Sections content={content} rails={rails} reviews={reviews} /> : <Unavailable />}
+</BaseLayout>

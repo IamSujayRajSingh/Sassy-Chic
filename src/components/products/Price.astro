@@ -1,0 +1,19 @@
+---
+import { discountPercent, formatINR } from '@shared/money';
+interface Props {
+  price: number;
+  mrp: number;
+  size?: 'sm' | 'lg';
+}
+const { price, mrp, size = 'sm' } = Astro.props;
+const off = discountPercent(price, mrp);
+---
+<p class:list={['flex flex-wrap items-baseline gap-x-2', size === 'lg' ? 'text-xl' : 'text-[0.875rem]']}>
+  <span class="font-semibold text-ink"><span class="sr-only">Price </span>{formatINR(price)}</span>
+  {off > 0 && (
+    <>
+      <s class="text-muted"><span class="sr-only">MRP </span>{formatINR(mrp)}</s>
+      <span class="text-sale font-medium">{off}% off</span>
+    </>
+  )}
+</p>

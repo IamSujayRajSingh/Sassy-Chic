@@ -1,0 +1,39 @@
+# dependencies & build output
+node_modules/
+functions/node_modules/
+functions/lib/
+dist/
+.astro/
+.wrangler/
+
+# local environment & secrets — never commit
+.env
+.env.*
+!.env.example
+.dev.vars*
+functions/.secret.local
+functions/.env*
+!functions/.env.example
+!functions/.env.local.example
+serviceAccount*.json
+*-service-account*.json
+*.pem
+
+# Firebase local state (may contain test customer data)
+emulator-data/
+firebase-debug*.log
+firestore-debug*.log
+storage-debug*.log
+ui-debug*.log
+.firebase/
+
+# tests
+test-results/
+playwright-report/
+coverage/
+
+# working files and large client references
+.work/
+*.zip
+references/*.pdf
+references/*.docx

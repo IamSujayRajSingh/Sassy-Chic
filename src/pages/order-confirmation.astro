@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Confirmation from '../components/checkout/Confirmation';
+import { catalogue } from '../lib/catalogue/source';
+import type { SiteContent } from '@shared/types';
+let content: SiteContent | null = null;
+try {
+  content = await catalogue().content();
+} catch {
+  /* optional */
+}
+---
+<BaseLayout seo={{ title: 'Order confirmation', noindex: true }} content={content}>
+  <section class="container-sc py-12 lg:py-16">
+    <Confirmation client:load />
+  </section>
+</BaseLayout>

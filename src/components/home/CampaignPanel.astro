@@ -1,0 +1,24 @@
+---
+import type { CampaignSlide } from '@shared/types';
+interface Props {
+  panel: CampaignSlide;
+  class?: string;
+  heading?: 'h2' | 'h3';
+  sizes?: string;
+}
+const { panel: s, class: className = '', heading = 'h2', sizes = '50vw' } = Astro.props;
+const Heading = heading;
+---
+<a href={s.cta.href} class:list={['group relative block overflow-hidden bg-stone', className]}>
+  <picture>
+    {s.mobile && <source media="(max-width: 767px)" srcset={s.mobile.url} />}
+    <img src={s.desktop.url} alt={s.desktop.alt} width={s.desktop.width ?? 1000} height={s.desktop.height ?? 1300} sizes={sizes} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]" />
+  </picture>
+  <span class="absolute inset-0 bg-black/25 group-hover:bg-black/30 transition-colors"></span>
+  <span class:list={['absolute inset-0 flex flex-col items-center justify-center gap-4 p-8 text-center', s.tone === 'dark' ? 'text-ink' : 'text-white']}>
+    {s.eyebrow && <span class="eyebrow">{s.eyebrow}</span>}
+    <Heading class="display text-[clamp(2rem,1.3rem+2.4vw,3.6rem)] max-w-md">{s.title}</Heading>
+    {s.subtitle && <span class="max-w-sm text-[0.9375rem] opacity-90">{s.subtitle}</span>}
+    <span class="link-underline mt-2">{s.cta.label}</span>
+  </span>
+</a>

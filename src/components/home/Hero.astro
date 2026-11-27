@@ -1,0 +1,48 @@
+---
+import type { CampaignSlide } from '@shared/types';
+interface Props {
+  slides: CampaignSlide[];
+}
+const slides = Astro.props.slides.slice(0, 5);
+const multi = slides.length > 1;
+---
+{slides.length > 0 && (
+  <section class="relative" aria-roledescription={multi ? 'carousel' : undefined} aria-label="Featured campaign" data-hero>
+    <div class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-hero-track>
+      {slides.map((s, i) => (
+        <div class="relative w-full shrink-0 snap-start h-[78svh] min-h-[520px] lg:h-[min(88vh,920px)]" role={multi ? 'group' : undefined} aria-roledescription={multi ? 'slide' : undefined} aria-label={multi ? `${i + 1} of ${slides.length}` : undefined}>
+          {s.videoUrl ? (
+            <video class="absolute inset-0 size-full object-cover" autoplay muted loop playsinline poster={s.desktop.url} preload="metadata"><source src={s.videoUrl} /></video>
+          ) : (
+            <picture>
+              {s.mobile && <source media="(max-width: 767px)" srcset={s.mobile.url} width={s.mobile.width} height={s.mobile.height} />}
+              <img src={s.desktop.url} alt={s.desktop.alt} width={s.desktop.width ?? 1920} height={s.desktop.height ?? 1080} class="absolute inset-0 size-full object-cover" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding={i === 0 ? 'sync' : 'async'} />
+            </picture>
+          )}
+          <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-black/15 to-black/45"></div>
+          <div class:list={['absolute inset-0 flex flex-col justify-end pb-16 lg:pb-24 px-6', s.align === 'left' ? 'items-start text-left lg:px-20' : s.align === 'right' ? 'items-end text-right lg:px-20' : 'items-center text-center', s.tone === 'dark' ? 'text-ink' : 'text-white']}>
+            {s.eyebrow && <p class="eyebrow mb-4 opacity-90">{s.eyebrow}</p>}
+            {i === 0 ? <h1 class="display-xl max-w-4xl">{s.title}</h1> : <h2 class="display-xl max-w-4xl">{s.title}</h2>}
+            {s.subtitle && <p class="mt-4 max-w-lg text-[0.9375rem] md:text-base opacity-90">{s.subtitle}</p>}
+            <a href={s.cta.href} class="link-underline mt-7">{s.cta.label}</a>
+          </div>
+        </div>
+      ))}
+    </div>
+    {multi && (
+      <div class="absolute bottom-5 right-5 flex gap-2">
+        <button type="button" data-hero-prev class="grid size-10 place-items-center rounded-full bg-white/85 text-ink" aria-label="Previous slide">‹</button>
+        <button type="button" data-hero-next class="grid size-10 place-items-center rounded-full bg-white/85 text-ink" aria-label="Next slide">›</button>
+      </div>
+    )}
+  </section>
+)}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hero]').forEach((hero) => {
+    const track = hero.querySelector<HTMLElement>('[data-hero-track]');
+    if (!track) return;
+    const go = (dir: number) => track.scrollBy({ left: dir * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    hero.querySelector('[data-hero-prev]')?.addEventListener('click', () => go(-1));
+    hero.querySelector('[data-hero-next]')?.addEventListener('click', () => go(1));
+  });
+</script>

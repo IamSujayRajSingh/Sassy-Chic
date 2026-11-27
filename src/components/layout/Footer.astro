@@ -1,0 +1,71 @@
+---
+import type { SiteContent } from '@shared/types';
+import Wordmark from './Wordmark.astro';
+import NewsletterForm from '../ui/NewsletterForm';
+
+interface Props {
+  content: SiteContent;
+}
+const { content } = Astro.props;
+const { settings, footer } = content;
+const social = Object.entries(settings.social).filter(([, url]) => typeof url === 'string' && url.startsWith('https://')) as [string, string][];
+const contact = settings.contact;
+const year = new Date().getFullYear();
+---
+<footer class="bg-navy text-white/80 mt-[var(--sc-section)]">
+  <div class="container-sc grid gap-10 border-b border-white/10 py-14 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+    <div>
+      <p class="eyebrow text-brass mb-3">The Sassy list</p>
+      <h2 class="display text-white text-[clamp(2rem,1.4rem+2vw,3.25rem)]">Dress loud, live chic.</h2>
+      <p class="mt-3 max-w-md text-white/70">New drops, styling notes and early access. One or two emails a month — unsubscribe anytime.</p>
+    </div>
+    <NewsletterForm client:visible />
+  </div>
+
+  <div class="container-sc grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+    <div class="space-y-4">
+      <a href="/" aria-label="Sassy Chic home"><Wordmark tone="white" /></a>
+      <p class="max-w-xs text-sm text-white/65">Accessible premium women’s western wear. Sassy cuts. Chic always.</p>
+      {(contact.email || contact.phone) && (
+        <ul class="text-sm space-y-1.5">
+          {contact.email && <li><a class="hover:text-white" href={`mailto:${contact.email}`}>{contact.email}</a></li>}
+          {contact.phone && <li><a class="hover:text-white" href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a></li>}
+          {contact.hours && <li class="text-white/55">{contact.hours}</li>}
+        </ul>
+      )}
+      {social.length > 0 && (
+        <ul class="flex gap-4 text-sm">
+          {social.map(([name, url]) => <li><a href={url} rel="noopener noreferrer" target="_blank" class="capitalize hover:text-white">{name}</a></li>)}
+        </ul>
+      )}
+    </div>
+    {footer.map((group) => (
+      <nav aria-label={group.title}>
+        <h3 class="heading-caps text-white mb-4">{group.title}</h3>
+        <ul class="space-y-2.5 text-sm">
+          {group.links.map((l) => <li><a href={l.href} class="hover:text-white transition-colors">{l.label}</a></li>)}
+        </ul>
+      </nav>
+    ))}
+  </div>
+
+  {settings.qr.enabled && (
+    <div class="container-sc pb-10">
+      <a href={settings.qr.destinationUrl} rel="noopener" class="inline-flex items-center gap-4 border border-white/15 p-3 pr-6 hover:border-white/40">
+        <img src={settings.qr.imageUrl} alt="QR code" width="88" height="88" class="size-[88px] bg-white p-1" loading="lazy" />
+        <span class="text-sm text-white">{settings.qr.caption}</span>
+      </a>
+    </div>
+  )}
+
+  <div class="container-sc flex flex-col gap-3 border-t border-white/10 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+    <p>© {year} Sassy Chic · sassychic.co.in</p>
+    <p class="flex flex-wrap gap-x-5 gap-y-1">
+      <a href="/policies/privacy" class="hover:text-white">Privacy</a>
+      <a href="/policies/terms" class="hover:text-white">Terms</a>
+      <a href="/policies/shipping" class="hover:text-white">Shipping</a>
+      <a href="/policies/returns" class="hover:text-white">Returns</a>
+      <button type="button" data-consent-open class="hover:text-white">Cookie preferences</button>
+    </p>
+  </div>
+</footer>

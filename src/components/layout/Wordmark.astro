@@ -1,0 +1,11 @@
+---
+interface Props {
+  tone?: 'ink' | 'white';
+  size?: 'md' | 'lg';
+  class?: string;
+}
+const { tone = 'ink', size = 'md', class: className = '' } = Astro.props;
+---
+<span class:list={['inline-flex items-center font-display uppercase leading-none select-none', tone === 'white' ? 'text-white' : 'text-ink', size === 'lg' ? 'text-[1.75rem] tracking-[0.28em]' : 'text-[1.3rem] md:text-[1.55rem] tracking-[0.26em]', className]}>
+  Sassy<span class="mx-[0.28em] inline-block h-[0.22em] w-[0.22em] rounded-full bg-brass" aria-hidden="true"></span>Chic
+</span>

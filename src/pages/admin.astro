@@ -1,0 +1,20 @@
+---
+import '../styles/global.css';
+import AdminApp from '../components/admin/AdminApp';
+import { clientConfig } from '../lib/env';
+/** Admin SPA. All data and authorisation come from server-side role checks; this page is never cached or indexed. */
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Store admin | Sassy Chic</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="application/json" id="sc-config" set:html={JSON.stringify(clientConfig())} />
+  </head>
+  <body>
+    <AdminApp client:only="react" />
+  </body>
+</html>

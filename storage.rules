@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// Public storefront media is world-readable; uploads are limited to admins with media roles,
+// validated by folder, file name, MIME type and size. Everything else (e.g. private/ customer files)
+// is accessible only through Cloud Functions.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function mediaEditor() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && 'storeRole' in request.auth.token
+        && request.auth.token.storeRole in ['super_admin', 'store_manager', 'inventory_manager', 'content_manager'];
+    }
+    function validImage() {
+      return request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+    }
+    function validVideo() {
+      return request.resource.size < 40 * 1024 * 1024
+        && request.resource.contentType.matches('video/(mp4|webm)');
+    }
+
+    match /public-media/{folder}/{file} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if mediaEditor()
+        && folder in ['products', 'banners', 'collections', 'lookbook', 'brand']
+        && file.matches('^[0-9a-f-]{36}[.](jpg|png|webp|avif|mp4|webm)$')
+        && (validImage() || validVideo());
+      // Uploaded media is immutable (cache-forever URLs); replace by uploading a new file.
+      allow update, delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

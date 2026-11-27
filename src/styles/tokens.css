@@ -1,0 +1,73 @@
+/*
+ * Sassy Chic design tokens — the single place to change brand colour, type, spacing and motion.
+ *
+ * FONTS: The client requested Domaine Display (~20%, editorial display) and TT Chocolates (~80%, everything else).
+ * Neither is licensed in this repository yet. Interim open-licence fonts are used:
+ *   display → Playfair Display Variable (OFL)   body → Figtree Variable (OFL)
+ * To switch to the licensed fonts: add @font-face rules in src/styles/fonts.css pointing to the
+ * licensed .woff2 files in public/fonts/, then change the two --sc-font-* stacks below. No component changes needed.
+ */
+:root {
+  /* Typography */
+  --sc-font-display: 'Domaine Display', 'Playfair Display Variable', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --sc-font-body: 'TT Chocolates', 'Figtree Variable', 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --sc-text-xs: 0.75rem;
+  --sc-text-sm: 0.8125rem;
+  --sc-text-base: 0.9375rem;
+  --sc-text-md: 1.0625rem;
+  --sc-text-lg: 1.25rem;
+  --sc-text-xl: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --sc-text-2xl: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+  --sc-text-3xl: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
+  --sc-tracking-caps: 0.14em;
+
+  /* Colour — provisional palette, pending client approval */
+  --sc-paper: #ffffff;
+  --sc-canvas: #f6f3ee; /* warm ivory surface */
+  --sc-stone: #ece6dd;
+  --sc-ink: #12151f; /* primary text, near-black navy */
+  --sc-ink-soft: #3b3f4d;
+  --sc-muted: #6a6e7c;
+  --sc-line: #e3ded6;
+  --sc-line-strong: #c9c3b8;
+  --sc-navy: #0e1730; /* brand heritage navy — footer and dark panels */
+  --sc-navy-2: #1b2a55;
+  --sc-wine: #6b2335; /* primary accent, used sparingly */
+  --sc-brass: #b8873b; /* refined mustard, highlights only */
+  --sc-sale: #9f2a2a;
+  --sc-success: #2f6b4f;
+  --sc-warning: #8a5a12;
+  --sc-error: #b3261e;
+  --sc-focus: #1b2a55;
+
+  /* Buttons */
+  --sc-btn-bg: var(--sc-ink);
+  --sc-btn-fg: #ffffff;
+  --sc-btn-bg-hover: #2a2f40;
+  --sc-btn-alt-bg: transparent;
+  --sc-btn-alt-fg: var(--sc-ink);
+
+  /* Layout & spacing */
+  --sc-container: 1440px;
+  --sc-gutter: clamp(1rem, 0.6rem + 1.6vw, 2.5rem);
+  --sc-section: clamp(3.5rem, 2.5rem + 4vw, 7rem);
+  --sc-header-h: 64px;
+  --sc-radius: 0px; /* editorial: square corners */
+  --sc-radius-pill: 999px; /* filter pills only (per client reference) */
+
+  /* Motion */
+  --sc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sc-dur-fast: 160ms;
+  --sc-dur: 280ms;
+  --sc-dur-slow: 600ms;
+  --sc-marquee-speed: 40s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sc-dur-fast: 0ms;
+    --sc-dur: 0ms;
+    --sc-dur-slow: 0ms;
+  }
+}

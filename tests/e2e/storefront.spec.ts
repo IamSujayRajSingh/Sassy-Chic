@@ -1,0 +1,194 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const isMobile = (name: string) => name.startsWith('mobile');
+
+async function prepare(page: Page) {
+  // Decide cookie consent up-front so the banner doesn't cover controls.
+  await page.addInitScript(() => localStorage.setItem('sc_consent_v1', JSON.stringify({ decided: true, analytics: false, marketing: false, at: 1 })));
+}
+
+test.beforeEach(async ({ page }) => prepare(page));
+
+test('homepage renders campaign, navigation and sections without errors', async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: /Sassy cuts/i })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sassy Chic home' }).first()).toBeVisible();
+  if (isMobile(info.project.name) || info.project.name === 'tablet-768') {
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    const menu = page.getByRole('dialog', { name: 'Menu' });
+    await expect(menu.getByRole('link', { name: 'Dresses & Jumpsuits' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Selected for You' })).toBeVisible();
+    await page.keyboard.press('Escape');
+  } else {
+    const nav = page.getByRole('navigation', { name: 'Primary' });
+    for (const label of ['Home', 'The New', 'Party', 'Selected for You', 'Bestseller']) await expect(nav.getByRole('link', { name: label })).toBeVisible();
+  }
+  await expect(page.getByRole('heading', { name: 'Shop by category' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'New arrivals' })).toBeVisible();
+  // No fabricated reviews in the sample data → the reviews section is hidden.
+  await expect(page.getByRole('heading', { name: 'In their words' })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('collection filters and sorting operate on catalogue data via the URL', async ({ page }) => {
+  await page.goto('/collections/all?sort=price-asc');
+  const prices = await page.locator('[data-product-card] p span.font-semibold').allTextContents();
+  const values = prices.map((p) => Number(p.replace(/[^0-9]/g, '')));
+  expect(values.length).toBeGreaterThan(4);
+  expect([...values].sort((a, b) => a - b)).toEqual(values);
+  await page.goto('/collections/dresses-jumpsuits?size=M');
+  await expect(page.locator('[data-product-card]')).not.toHaveCount(0);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await page.goto('/collections/all?price=under-2000');
+  const cheap = (await page.locator('[data-product-card] p span.font-semibold').allTextContents()).map((p) => Number(p.replace(/[^0-9]/g, '')));
+  expect(cheap.every((v) => v < 2000)).toBe(true);
+});
+
+test('search finds products by name and SKU', async ({ page, request }) => {
+  await page.goto('/search?q=satin');
+  await expect(page.getByRole('heading', { name: /Results for/ })).toBeVisible();
+  await expect(page.locator('[data-product-card]').first()).toContainText(/Satin/i);
+  const res = await request.get('/api/suggest?q=sc-drs-05');
+  const body = (await res.json()) as { suggestions: { label: string; sku?: string }[] };
+  expect(body.suggestions.some((s) => s.label === 'Midnight Slip Dress')).toBe(true);
+  await page.goto('/search?q=zzzzqq');
+  await expect(page.getByText(/No styles match/)).toBeVisible();
+});
+
+test('product page: variant selection, out-of-stock sizes, add to bag and wishlist', async ({ page }) => {
+  await page.goto('/products/midnight-slip-dress');
+  await expect(page.getByRole('heading', { level: 1, name: 'Midnight Slip Dress' })).toBeVisible();
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(ld.join('')).toContain('"ProductGroup"');
+  expect(ld.join('')).not.toContain('aggregateRating');
+  await page.getByRole('button', { name: /Add to bag/i }).first().click();
+  await expect(page.getByText('Please select a size.')).toBeVisible();
+  const sizes = page.getByRole('group').filter({ hasText: 'Select size' }).getByRole('button', { name: /^Size /, disabled: false });
+  await page.getByRole('button', { name: /^Size [A-Z]+(, only a few left)?$/ }).first().click();
+  await page.getByRole('button', { name: /Add to bag/i }).first().click();
+  await expect(page.getByRole('link', { name: /Shopping bag, 1 item/ })).toBeAttached();
+  await page.getByRole('button', { name: 'Save to wishlist' }).click();
+  await page.goto('/wishlist');
+  await expect(page.getByRole('link', { name: 'Midnight Slip Dress' }).first()).toBeVisible();
+  void sizes;
+});
+
+test('missing products return a real 404', async ({ request }) => {
+  const r = await request.get('/products/does-not-exist');
+  expect(r.status()).toBe(404);
+  const c = await request.get('/collections/nope');
+  expect(c.status()).toBe(404);
+});
+
+test('guest checkout with cash on delivery, cart persistence and coupons', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1440' && info.project.name !== 'mobile-390', 'Full checkout runs on one desktop and one mobile size');
+  await page.goto('/products/high-rise-straight-jeans');
+  await page.getByRole('button', { name: /^Size [A-Z]+(, only a few left)?$/ }).first().click();
+  await page.getByRole('button', { name: /Add to bag/i }).first().click();
+  await page.goto('/cart');
+  await page.reload(); // persistence
+  await expect(page.getByRole('link', { name: 'High-Rise Straight Jeans' })).toBeVisible();
+  await page.getByLabel('Promo code').fill('NOTACODE');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText(/not valid/)).toBeVisible();
+  await page.getByRole('button', { name: 'Remove' }).last().click();
+  await page.getByLabel('Promo code').fill('SASSY10');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText('SASSY10 applied')).toBeVisible();
+  await page.getByRole('link', { name: 'Checkout securely' }).click();
+  await expect(page.getByText(/Test mode/)).toBeVisible();
+  await page.locator('#contact-name').fill('Test Customer');
+  await page.locator('#contact-email').fill('e2e@example.com');
+  await page.locator('#contact-phone').fill('9876543210');
+  await page.locator('#ship-name').fill('Test Customer');
+  await page.locator('#ship-phone').fill('9876543210');
+  await page.locator('#ship-pin').fill('560001');
+  await page.locator('#ship-line1').fill('12 MG Road');
+  await page.locator('#ship-city').fill('Bengaluru');
+  await page.locator('#ship-state').selectOption('Karnataka');
+  await page.getByRole('radio', { name: 'Cash on delivery' }).check();
+  await page.getByRole('button', { name: /Place order/ }).click();
+  await expect(page.getByRole('heading', { name: /Thank you/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/SC-\d{4}[A-Z0-9]{6}/)).toBeVisible();
+  await page.goto('/cart');
+  await expect(page.getByText('Your bag is empty')).toBeVisible();
+});
+
+test('prepaid checkout uses the labelled demo gateway and handles failure then success', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1440', 'Desktop only');
+  await page.goto('/products/satin-cowl-neck-top');
+  await page.getByRole('button', { name: /^Size [A-Z]+(, only a few left)?$/ }).first().click();
+  await page.getByRole('button', { name: /Buy now/i }).click();
+  await page.locator('#contact-name').fill('Pay Tester');
+  await page.locator('#contact-email').fill('pay@example.com');
+  await page.locator('#contact-phone').fill('9876543210');
+  await page.locator('#ship-name').fill('Pay Tester');
+  await page.locator('#ship-phone').fill('9876543210');
+  await page.locator('#ship-pin').fill('110001');
+  await page.locator('#ship-line1').fill('1 Janpath');
+  await page.locator('#ship-city').fill('New Delhi');
+  await page.locator('#ship-state').selectOption('Delhi');
+  await page.getByRole('button', { name: /^Pay / }).click();
+  const dialog = page.getByRole('dialog', { name: /Simulated payment gateway/ });
+  await expect(dialog.getByText('Demo payment — not real')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Simulate failure' }).click();
+  await expect(page.getByRole('alert')).toContainText(/failed/i);
+  await page.getByRole('button', { name: /Retry payment/ }).click();
+  await page.getByRole('dialog', { name: /Simulated payment gateway/ }).getByRole('button', { name: 'Simulate success' }).click();
+  await expect(page.getByRole('heading', { name: /Thank you/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Paid', { exact: true })).toBeVisible();
+});
+
+test('SEO endpoints and private pages', async ({ request, page }) => {
+  const robots = await request.get('/robots.txt');
+  expect(await robots.text()).toContain('Disallow: /'); // preview mode blocks indexing entirely
+  const sitemap = await request.get('/sitemap.xml');
+  expect(sitemap.status()).toBe(200);
+  expect(await sitemap.text()).toContain('/products/midnight-slip-dress');
+  const feed = await request.get('/merchant-feed.xml');
+  expect(await feed.text()).toContain('<g:item_group_id>');
+  const checkout = await request.get('/checkout');
+  expect(checkout.headers()['cache-control']).toContain('no-store');
+  expect(checkout.headers()['x-robots-tag']).toContain('noindex');
+  const home = await request.get('/');
+  expect(home.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(home.headers()['x-content-type-options']).toBe('nosniff');
+  await page.goto('/products/midnight-slip-dress');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/products\/midnight-slip-dress$/);
+});
+
+test('admin: role-based navigation, product edit and audited stock adjustment', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1440', 'Desktop only');
+  await page.goto('/admin');
+  await page.getByRole('button', { name: /Customer Support/ }).click();
+  await expect(page.getByRole('link', { name: 'Orders' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Settings' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Coupons' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: /Super Admin/ }).click();
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'Admin' });
+  await nav.getByRole('link', { name: 'Inventory' }).click();
+  await page.getByLabel('Search inventory').fill('SC-DRS-05-NAV-M');
+  await page.getByRole('button', { name: 'Adjust' }).first().click();
+  await page.getByLabel(/Change/).fill('5');
+  await page.getByLabel('Reason').selectOption('received_stock');
+  await page.getByRole('button', { name: 'Save adjustment' }).click();
+  await expect(page.getByText('Stock updated')).toBeVisible();
+  await nav.getByRole('link', { name: 'Team & audit log' }).click();
+  await expect(page.getByText('inventory.adjust').first()).toBeVisible();
+  // Create a product: server validation rejects missing category, then succeeds once complete.
+  await nav.getByRole('link', { name: 'Products' }).click();
+  await page.getByRole('button', { name: /New product/ }).click();
+  await page.getByLabel('Name', { exact: true }).fill('E2E Test Blazer');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText(/invalid|choose|category/i);
+  await page.getByLabel('Category').selectOption('winterwear');
+  await page.getByLabel('Selling price (incl. GST)').fill('2999');
+  await page.getByLabel(/^MRP/).fill('3999');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page).toHaveURL(/#\/products\/e2e-test-blazer/);
+  await expect(page.getByRole('button', { name: /Add variant/ })).toBeVisible();
+});

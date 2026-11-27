@@ -1,0 +1,357 @@
+@import 'tailwindcss';
+/* Explicit sources so classes in client-only islands are always generated. */
+@source '../';
+@import './tokens.css';
+@import '@fontsource-variable/playfair-display/wght.css';
+@import '@fontsource-variable/figtree/wght.css';
+
+@theme inline {
+  --font-display: var(--sc-font-display);
+  --font-sans: var(--sc-font-body);
+  --color-paper: var(--sc-paper);
+  --color-canvas: var(--sc-canvas);
+  --color-stone: var(--sc-stone);
+  --color-ink: var(--sc-ink);
+  --color-ink-soft: var(--sc-ink-soft);
+  --color-muted: var(--sc-muted);
+  --color-line: var(--sc-line);
+  --color-line-strong: var(--sc-line-strong);
+  --color-navy: var(--sc-navy);
+  --color-navy-2: var(--sc-navy-2);
+  --color-wine: var(--sc-wine);
+  --color-brass: var(--sc-brass);
+  --color-sale: var(--sc-sale);
+  --color-success: var(--sc-success);
+  --color-warning: var(--sc-warning);
+  --color-error: var(--sc-error);
+  --ease-sc: var(--sc-ease);
+}
+
+@layer base {
+  html {
+    color-scheme: light; /* consistent light storefront regardless of device theme */
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--sc-header-h) + 1rem);
+  }
+  body {
+    background: var(--sc-paper);
+    color: var(--sc-ink);
+    font-family: var(--sc-font-body);
+    font-size: var(--sc-text-base);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--sc-focus);
+    outline-offset: 2px;
+  }
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+  button {
+    cursor: pointer;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .container-sc {
+    width: 100%;
+    max-width: var(--sc-container);
+    margin-inline: auto;
+    padding-inline: var(--sc-gutter);
+  }
+  .section-sc {
+    padding-block: var(--sc-section);
+  }
+
+  /* Display (≈20%) — campaign and editorial only */
+  .display {
+    font-family: var(--sc-font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.02;
+  }
+  .display-xl {
+    font-family: var(--sc-font-display);
+    font-size: var(--sc-text-3xl);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.015em;
+  }
+  .display-lg {
+    font-family: var(--sc-font-display);
+    font-size: var(--sc-text-2xl);
+    font-weight: 500;
+    line-height: 1.04;
+  }
+
+  /* Body (≈80%) */
+  .eyebrow {
+    font-size: var(--sc-text-xs);
+    font-weight: 600;
+    letter-spacing: var(--sc-tracking-caps);
+    text-transform: uppercase;
+  }
+  .heading-caps {
+    font-size: var(--sc-text-sm);
+    font-weight: 700;
+    letter-spacing: var(--sc-tracking-caps);
+    text-transform: uppercase;
+  }
+  .section-title {
+    font-family: var(--sc-font-body);
+    font-size: var(--sc-text-xl);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Editorial CTA: underline only, no box (client change #6) */
+  .link-underline {
+    display: inline-block;
+    font-size: var(--sc-text-xs);
+    font-weight: 700;
+    letter-spacing: var(--sc-tracking-caps);
+    text-transform: uppercase;
+    padding-bottom: 0.35rem;
+    background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+    transition: background-size var(--sc-dur) var(--sc-ease);
+  }
+  .link-underline:hover {
+    background-size: 40% 1px;
+  }
+
+  .link-inline {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  /* Transactional buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    font-size: var(--sc-text-xs);
+    font-weight: 700;
+    letter-spacing: var(--sc-tracking-caps);
+    text-transform: uppercase;
+    border: 1px solid var(--sc-btn-bg);
+    background: var(--sc-btn-bg);
+    color: var(--sc-btn-fg);
+    border-radius: var(--sc-radius);
+    transition: background-color var(--sc-dur-fast) var(--sc-ease), color var(--sc-dur-fast) var(--sc-ease), border-color var(--sc-dur-fast);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--sc-btn-bg-hover);
+    border-color: var(--sc-btn-bg-hover);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-outline {
+    background: var(--sc-btn-alt-bg);
+    color: var(--sc-btn-alt-fg);
+    border-color: var(--sc-ink);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--sc-ink);
+    color: #fff;
+  }
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0 0.9rem;
+  }
+
+  /* Form controls */
+  .field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: var(--sc-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sc-ink-soft);
+  }
+  .input {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--sc-line-strong);
+    background: #fff;
+    color: var(--sc-ink);
+    font-size: 1rem; /* ≥16px prevents iOS zoom */
+    border-radius: var(--sc-radius);
+  }
+  .input:focus {
+    border-color: var(--sc-ink);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--sc-ink);
+  }
+  .input[aria-invalid='true'] {
+    border-color: var(--sc-error);
+  }
+  .field-error {
+    margin-top: 0.3rem;
+    font-size: var(--sc-text-sm);
+    color: var(--sc-error);
+  }
+
+  /* Filter pill (client reference) */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--sc-line-strong);
+    border-radius: var(--sc-radius-pill);
+    background: #fff;
+    font-size: var(--sc-text-sm);
+    white-space: nowrap;
+    transition: border-color var(--sc-dur-fast);
+  }
+  .pill:hover,
+  .pill[aria-expanded='true'] {
+    border-color: var(--sc-ink);
+  }
+  .pill[data-active='true'] {
+    border-color: var(--sc-ink);
+    background: var(--sc-ink);
+    color: #fff;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--sc-line-strong);
+    font-size: var(--sc-text-sm);
+    background: #fff;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--sc-ink);
+    border-color: var(--sc-ink);
+    color: #fff;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: #fff;
+    color: var(--sc-ink);
+  }
+
+  .prose-sc h2 {
+    font-family: var(--sc-font-display);
+    font-size: var(--sc-text-xl);
+    margin: 2rem 0 0.75rem;
+  }
+  .prose-sc h3 {
+    font-weight: 700;
+    margin: 1.5rem 0 0.5rem;
+  }
+  .prose-sc p,
+  .prose-sc ul {
+    margin: 0 0 1rem;
+    color: var(--sc-ink-soft);
+    max-width: 68ch;
+  }
+  .prose-sc ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .prose-sc a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--sc-canvas), var(--sc-stone), var(--sc-canvas));
+    background-size: 200% 100%;
+    animation: sc-shimmer 1.4s linear infinite;
+  }
+
+  .sr-only-focusable:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@keyframes sc-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes sc-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes sc-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.marquee-track {
+  animation: sc-marquee var(--sc-marquee-speed) linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Product card hover image swap */
+.card-media .img-secondary {
+  opacity: 0;
+  transition: opacity var(--sc-dur) var(--sc-ease);
+}
+@media (hover: hover) {
+  .card-media:hover .img-secondary {
+    opacity: 1;
+  }
+  .card-media:hover .quick-add,
+  .card-media:focus-within .quick-add {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.quick-add {
+  transform: translateY(8px);
+  opacity: 0;
+  transition: transform var(--sc-dur) var(--sc-ease), opacity var(--sc-dur) var(--sc-ease);
+}
+/* Touch screens: keep product photography clear; size selection happens on the product page. */
+@media (hover: none) {
+  .quick-add {
+    display: none;
+  }
+}

@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WishlistView from '../components/account/WishlistView';
+import { catalogue } from '../lib/catalogue/source';
+import type { SiteContent } from '@shared/types';
+let content: SiteContent | null = null;
+try {
+  content = await catalogue().content();
+} catch {
+  /* optional */
+}
+---
+<BaseLayout seo={{ title: 'Wishlist', noindex: true }} content={content}>
+  <section class="container-sc py-10 lg:py-14">
+    <h1 class="display-lg mb-8">Wishlist</h1>
+    <WishlistView client:only="react" />
+  </section>
+</BaseLayout>

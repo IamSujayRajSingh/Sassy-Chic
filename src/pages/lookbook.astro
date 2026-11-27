@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CampaignPanel from '../components/home/CampaignPanel.astro';
+import ProductCard from '../components/products/ProductCard.astro';
+import Unavailable from '../components/ui/Unavailable.astro';
+import { catalogue } from '../lib/catalogue/source';
+import type { CampaignSlide, PublicProduct, SiteContent } from '@shared/types';
+
+/** Editorial lookbook assembled from admin-managed campaign panels, with shoppable products. */
+let content: SiteContent | null = null;
+let products: PublicProduct[] = [];
+try {
+  const source = catalogue();
+  content = await source.content();
+  products = await source.rail('all', 8);
+} catch {
+  Astro.response.status = 503;
+}
+const panels: CampaignSlide[] = (content?.homepage ?? []).flatMap((s) => [...(s.slides ?? []), ...(s.panels ?? [])]).filter((p, i, a) => a.findIndex((x) => x.desktop.url === p.desktop.url) === i);
+---
+<BaseLayout seo={{ title: 'Lookbook', description: 'The Sassy Chic season, styled — shop every look.', canonicalPath: '/lookbook' }} content={content}>
+  {!content ? <Unavailable /> : (
+    <>
+      <section class="container-sc py-12 text-center lg:py-20">
+        <p class="eyebrow text-muted mb-3">Lookbook</p>
+        <h1 class="display-xl">Dress the moment.</h1>
+        <p class="mx-auto mt-4 max-w-lg text-ink-soft">Our season, styled. Every look links back to the pieces in it.</p>
+      </section>
+      <section class="container-sc grid gap-3 md:grid-cols-2">
+        {panels.map((p, i) => <CampaignPanel panel={p} class:list={['w-full', i % 3 === 0 ? 'md:col-span-2 aspect-[4/5] md:aspect-[16/8]' : 'aspect-[4/5]']} heading="h2" />)}
+      </section>
+      {products.length > 0 && (
+        <section class="container-sc section-sc">
+          <h2 class="display-lg mb-8">Shop the looks</h2>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-4 lg:grid-cols-4">{products.map((p) => <ProductCard product={p} />)}</div>
+        </section>
+      )}
+    </>
+  )}
+</BaseLayout>
+<script>
+  import '../scripts/card-actions';
+</script>

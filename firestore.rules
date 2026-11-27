@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Sassy Chic — deny by default.
+// All writes and all business operations go through Cloud Functions (Admin SDK), which enforce
+// validation, pricing, stock and role checks. Browsers get only the narrow read access below.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Public catalogue projection (no stock counts, costs or private fields).
+    match /publicProducts/{productId} {
+      allow get, list: if true;
+      allow write: if false;
+    }
+
+    // A customer may read their own profile and saved addresses. Writes go through the `account` function.
+    match /users/{uid} {
+      allow get: if isSelf(uid);
+      allow list, write: if false;
+      match /addresses/{addressId} {
+        allow read: if isSelf(uid);
+        allow write: if false;
+      }
+    }
+
+    // A customer may read only their own orders (queries must filter on uid == auth.uid).
+    match /orders/{orderId} {
+      allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Everything else — products, variants, inventory, payments, coupons, settings, admins, audit logs,
+    // webhook events, reservations, returns, notifications, carts, rate limits — is server-only.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

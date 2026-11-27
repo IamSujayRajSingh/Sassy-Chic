@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductGrid from '../../components/products/ProductGrid.astro';
+import FilterBar from '../../components/collections/FilterBar';
+import Pagination from '../../components/collections/Pagination.astro';
+import Unavailable from '../../components/ui/Unavailable.astro';
+import NotFound from '../../components/ui/NotFound.astro';
+import { catalogue, type ListingScope } from '../../lib/catalogue/source';
+import { breadcrumbLd } from '../../lib/seo';
+import { activeFilterCount, filtersToParams, parseFilters, type ListingResult } from '@shared/catalogue';
+import type { Collection, SiteContent } from '@shared/types';
+
+const slug = String(Astro.params.slug ?? '').toLowerCase();
+const filters = parseFilters(Astro.url.searchParams);
+let content: SiteContent | null = null;
+let result: ListingResult | null = null;
+let title = '';
+let description = '';
+let collection: Collection | null = null;
+let scope: ListingScope | null = null;
+let failed = false;
+
+try {
+  const source = catalogue();
+  content = await source.content();
+  const category = content.categories.find((c) => c.id === slug);
+  collection = content.collections.find((c) => c.id === slug) ?? null;
+  if (slug === 'all') {
+    scope = { kind: 'all' };
+    title = 'Shop all';
+    description = 'Every Sassy Chic style — tailoring, satin, denim, co-ords and winterwear.';
+  } else if (category) {
+    scope = { kind: 'category', id: category.id };
+    title = category.name;
+    description = category.description;
+  } else if (collection) {
+    scope = { kind: 'collection', id: collection.id };
+    title = collection.name;
+    description = collection.description;
+  }
+  if (scope) result = await source.list(scope, filters);
+} catch {
+  failed = true;
+}
+
+if (failed) {
+  Astro.response.status = 503;
+  Astro.response.headers.set('Retry-After', '60');
+} else if (!scope) {
+  Astro.response.status = 404;
+}
+const basePath = `/collections/${slug}`;
+const filtered = activeFilterCount(filters) > 0 || filters.sort !== 'featured';
+const params = filtersToParams(filters);
+const canonicalPath = filters.page > 1 && !filtered ? `${basePath}?page=${filters.page}` : basePath;
+const banner = collection?.banner?.desktop ?? null;
+const gridBanners = !filtered && filters.page === 1 ? (collection?.gridBanners ?? []) : [];
+const hide = scope?.kind === 'category' ? (['category'] as const) : collection?.group === 'occasion' ? (['occasion'] as const) : [];
+---
+<BaseLayout
+  seo={{
+    title: scope ? (collection?.seoTitle || title) : 'Page not found',
+    description: collection?.seoDescription || description,
+    canonicalPath,
+    // Faceted/sorted URLs are not indexed; the base collection URL is canonical.
+    noindex: filtered || !scope,
+    jsonLd: scope ? [breadcrumbLd([{ name: 'Home', path: '/' }, { name: title, path: basePath }])] : [],
+  }}
+  content={content}
+>
+  {failed ? <Unavailable /> : !scope || !result || !content ? <NotFound /> : (
+    <>
+      <section class="container-sc pt-8 pb-6 lg:pt-12">
+        <nav aria-label="Breadcrumb" class="mb-4 text-xs text-muted">
+          <ol class="flex gap-2"><li><a href="/" class="hover:text-ink">Home</a></li><li aria-hidden="true">/</li><li aria-current="page" class="text-ink">{title}</li></ol>
+        </nav>
+        <div class:list={['grid gap-6', banner ? 'lg:grid-cols-[1fr_1.2fr] lg:items-center' : '']}>
+          <div>
+            <h1 class="display-lg">{title}</h1>
+            {description && <p class="mt-3 max-w-xl text-ink-soft">{description}</p>}
+          </div>
+          {banner && filters.page === 1 && (
+            <div class="relative hidden aspect-[16/7] overflow-hidden bg-stone lg:block">
+              <img src={banner.url} alt={banner.alt} width={banner.width} height={banner.height} class="absolute inset-0 size-full object-cover object-top" fetchpriority="high" />
+            </div>
+          )}
+        </div>
+      </section>
+      <div class="container-sc">
+        <FilterBar
+          client:load
+          basePath={basePath}
+          filters={filters}
+          facets={result.facets}
+          total={result.total}
+          categories={content.categories.map((c) => ({ id: c.id, name: c.name }))}
+          collections={content.collections.map((c) => ({ id: c.id, name: c.name, group: c.group }))}
+          hide={[...hide]}
+        />
+        <div class="pt-8">
+          {result.products.length > 0 ? (
+            <ProductGrid products={result.products} banners={gridBanners} eagerCount={4} />
+          ) : (
+            <div class="py-24 text-center">
+              <h2 class="section-title">No styles match these filters</h2>
+              <p class="mt-2 text-ink-soft">Try removing a filter or browse everything.</p>
+              <a href={basePath} class="link-underline mt-6">Clear filters</a>
+            </div>
+          )}
+          {result.truncated && <p class="mt-8 text-center text-xs text-muted">Showing the first matches. Narrow your filters to see more.</p>}
+          <Pagination page={result.page} pageCount={result.pageCount} basePath={basePath} params={params} />
+        </div>
+      </div>
+    </>
+  )}
+</BaseLayout>

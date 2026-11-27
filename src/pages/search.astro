@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductGrid from '../components/products/ProductGrid.astro';
+import FilterBar from '../components/collections/FilterBar';
+import Pagination from '../components/collections/Pagination.astro';
+import Unavailable from '../components/ui/Unavailable.astro';
+import { catalogue } from '../lib/catalogue/source';
+import { filtersToParams, parseFilters, type ListingResult } from '@shared/catalogue';
+import type { SiteContent } from '@shared/types';
+
+/** Search results use the indexed prefix-token search (see docs/architecture.md#search). */
+const filters = parseFilters(Astro.url.searchParams);
+let content: SiteContent | null = null;
+let result: ListingResult | null = null;
+let failed = false;
+try {
+  const source = catalogue();
+  content = await source.content();
+  if (filters.q) result = await source.list({ kind: 'search' }, filters);
+} catch {
+  failed = true;
+  Astro.response.status = 503;
+}
+const params = filtersToParams(filters);
+---
+<BaseLayout seo={{ title: filters.q ? `Search: ${filters.q}` : 'Search', noindex: true }} content={content}>
+  {failed ? <Unavailable /> : (
+    <section class="container-sc pt-10 pb-6">
+      <h1 class="display-lg">{filters.q ? <>Results for “{filters.q}”</> : 'Search'}</h1>
+      <form action="/search" method="get" role="search" class="mt-6 flex max-w-xl border-b border-ink">
+        <label for="search-page-q" class="sr-only">Search</label>
+        <input id="search-page-q" name="q" type="search" value={filters.q} placeholder="Search by style, colour, category or SKU" class="flex-1 bg-transparent py-3 text-lg outline-none" maxlength="80" />
+        <button type="submit" class="link-underline self-center">Search</button>
+      </form>
+      {content && result && result.total > 0 && (
+        <div class="mt-8">
+          <FilterBar client:load basePath={`/search`} filters={filters} facets={result.facets} total={result.total} categories={content.categories.map((c) => ({ id: c.id, name: c.name }))} collections={content.collections.map((c) => ({ id: c.id, name: c.name, group: c.group }))} />
+          <div class="pt-8"><ProductGrid products={result.products} eagerCount={4} /></div>
+          <Pagination page={result.page} pageCount={result.pageCount} basePath="/search" params={params} />
+        </div>
+      )}
+      {filters.q && result && result.total === 0 && (
+        <div class="py-16">
+          <p class="text-ink-soft">No styles match “{filters.q}”. Check the spelling, try a shorter word, or browse a category.</p>
+          <ul class="mt-6 flex flex-wrap gap-3">
+            {content?.categories.map((c) => <li><a href={`/collections/${c.id}`} class="pill">{c.name}</a></li>)}
+          </ul>
+        </div>
+      )}
+      {!filters.q && content && (
+        <div class="py-10">
+          <p class="eyebrow text-muted mb-4">Popular categories</p>
+          <ul class="flex flex-wrap gap-3">{content.categories.map((c) => <li><a href={`/collections/${c.id}`} class="pill">{c.name}</a></li>)}</ul>
+        </div>
+      )}
+    </section>
+  )}
+</BaseLayout>
+<script>
+  import { rememberSearch } from '../stores/ui';
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) rememberSearch(q);
+</script>

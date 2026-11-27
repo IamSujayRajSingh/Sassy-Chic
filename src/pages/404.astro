@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NotFound from '../components/ui/NotFound.astro';
+import { catalogue } from '../lib/catalogue/source';
+import type { SiteContent } from '@shared/types';
+let content: SiteContent | null = null;
+try {
+  content = await catalogue().content();
+} catch {
+  /* optional */
+}
+Astro.response.status = 404;
+---
+<BaseLayout seo={{ title: 'Page not found', noindex: true }} content={content}>
+  <NotFound />
+</BaseLayout>

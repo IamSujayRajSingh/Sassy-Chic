@@ -1,0 +1,178 @@
+import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { activeFilterCount, filtersToParams, PRICE_BANDS, SIZE_ORDER, SORT_OPTIONS, type CatalogueFilters, type FacetCounts, type SortKey } from '@shared/catalogue';
+
+interface Option {
+  value: string;
+  label: string;
+  count?: number;
+  hex?: string;
+}
+interface Props {
+  basePath: string;
+  filters: CatalogueFilters;
+  facets: FacetCounts;
+  total: number;
+  categories: { id: string; name: string }[];
+  collections: { id: string; name: string; group: string }[];
+  /** Hide the dimension the page is already scoped to (e.g. category on a category page). */
+  hide?: ('category' | 'collection' | 'occasion')[];
+}
+
+type ListKey = 'category' | 'colour' | 'size' | 'collection' | 'occasion' | 'price';
+
+/** Pill-style dropdown filters (client reference) that update the URL, so results are server-rendered and shareable. */
+export default function FilterBar({ basePath, filters, facets, total, categories, collections, hide = [] }: Props) {
+  const [open, setOpen] = useState<ListKey | 'all' | null>(null);
+  const [draft, setDraft] = useState<CatalogueFilters>(filters);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDoc = (e: MouseEvent) => {
+      if (open && open !== 'all' && barRef.current && !barRef.current.contains(e.target as Node)) setOpen(null);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const navigate = (f: CatalogueFilters) => {
+    const params = filtersToParams({ ...f, page: 1 });
+    const qs = params.toString();
+    window.location.href = `${basePath}${qs ? `?${qs}` : ''}`;
+  };
+
+  const options: Record<ListKey, Option[]> = {
+    category: categories.map((c) => ({ value: c.id, label: c.name, count: facets.category[c.id] ?? 0 })).filter((o) => o.count),
+    collection: collections.filter((c) => c.group === 'edit').map((c) => ({ value: c.id, label: c.name, count: facets.collection[c.id] ?? 0 })).filter((o) => o.count),
+    occasion: collections.filter((c) => c.group === 'occasion').map((c) => ({ value: c.id, label: c.name, count: facets.occasion[c.id] ?? 0 })).filter((o) => o.count),
+    colour: Object.entries(facets.colour).map(([k, v]) => ({ value: k, label: v.label, count: v.count, hex: v.hex })).sort((a, b) => a.label.localeCompare(b.label)),
+    size: [...SIZE_ORDER].filter((s) => facets.size[s]).map((s) => ({ value: s, label: s, count: facets.size[s] })),
+    price: PRICE_BANDS.map((b) => ({ value: b.value, label: b.label, count: facets.price[b.value] ?? 0 })),
+  };
+  const labels: Record<ListKey, string> = { category: 'Category', colour: 'Colour', size: 'Size', collection: 'Collection', occasion: 'Occasion', price: 'Price' };
+  const pills: ListKey[] = (['category', 'colour', 'size', 'collection', 'price'] as ListKey[]).filter((k) => !hide.includes(k as never) && options[k].length > 0);
+  const allKeys: ListKey[] = (['category', 'occasion', 'collection', 'colour', 'size', 'price'] as ListKey[]).filter((k) => !hide.includes(k as never) && options[k].length > 0);
+
+  const toggle = (f: CatalogueFilters, key: ListKey, value: string): CatalogueFilters => {
+    const list = f[key] as string[];
+    return { ...f, [key]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value] } as CatalogueFilters;
+  };
+
+  const OptionList = ({ k, f, onToggle }: { k: ListKey; f: CatalogueFilters; onToggle: (v: string) => void }) => (
+    <ul className={k === 'size' ? 'flex flex-wrap gap-2' : 'space-y-1'}>
+      {options[k].map((o) => {
+        const checked = (f[k] as string[]).includes(o.value);
+        return k === 'size' ? (
+          <li key={o.value}>
+            <button type="button" aria-pressed={checked} onClick={() => onToggle(o.value)} className="chip min-w-11 justify-center">{o.label}</button>
+          </li>
+        ) : (
+          <li key={o.value}>
+            <label className="flex cursor-pointer items-center gap-3 py-1.5 text-sm">
+              <input type="checkbox" checked={checked} onChange={() => onToggle(o.value)} className="size-4 accent-ink" />
+              {o.hex && <span className="size-4 rounded-full ring-1 ring-black/15" style={{ background: o.hex }} aria-hidden />}
+              <span className="flex-1">{o.label}</span>
+              {o.count !== undefined && <span className="text-xs text-muted">{o.count}</span>}
+            </label>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  const count = activeFilterCount(filters);
+  const chips: { key: ListKey; value: string; label: string }[] = (Object.keys(options) as ListKey[]).flatMap((k) =>
+    (filters[k] as string[]).map((v) => ({ key: k, value: v, label: options[k].find((o) => o.value === v)?.label ?? v })),
+  );
+
+  return (
+    <div ref={barRef} className="sticky top-[63px] lg:top-[71px] z-30 -mx-[var(--sc-gutter)] border-b border-line bg-white/95 px-[var(--sc-gutter)] py-3 backdrop-blur-[2px]">
+      <div className="flex items-center gap-3">
+        <div className="flex flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
+          {pills.map((k) => {
+            const n = (filters[k] as string[]).length;
+            return (
+              <div key={k} className="relative hidden md:block">
+                <button type="button" className="pill" aria-expanded={open === k} aria-haspopup="true" data-active={n > 0} onClick={() => { setDraft(filters); setOpen(open === k ? null : k); }}>
+                  {labels[k]}{n > 0 ? ` (${n})` : ''} <ChevronDown className="size-4" strokeWidth={1.5} aria-hidden />
+                </button>
+                {open === k && (
+                  <div className="absolute left-0 top-full z-40 mt-2 w-64 border border-line bg-white p-4 shadow-[0_16px_40px_-16px_rgba(18,21,31,0.25)]" role="dialog" aria-label={`${labels[k]} filter`}>
+                    <OptionList k={k} f={draft} onToggle={(v) => setDraft(toggle(draft, k, v))} />
+                    <div className="mt-4 flex gap-2">
+                      <button type="button" className="btn btn-outline btn-sm flex-1" onClick={() => navigate({ ...filters, [k]: [] } as CatalogueFilters)}>Clear</button>
+                      <button type="button" className="btn btn-sm flex-1" onClick={() => navigate(draft)}>Apply</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <button type="button" className="pill" onClick={() => { setDraft(filters); setOpen('all'); }} aria-haspopup="dialog">
+            <span className="md:hidden">Filters{count ? ` (${count})` : ''}</span>
+            <span className="hidden md:inline">All Filters</span>
+            <SlidersHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
+          </button>
+        </div>
+        <span className="hidden sm:block text-xs text-muted whitespace-nowrap" aria-live="polite">{total} {total === 1 ? 'item' : 'items'}</span>
+        <span className="hidden sm:block h-4 w-px bg-line" aria-hidden />
+        <label className="flex items-center gap-2 text-xs text-muted">
+          <span className="hidden sm:inline">Sort by</span>
+          <select className="pill appearance-none pr-8 bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2312151f%22 stroke-width=%221.5%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[length:16px] bg-[right_0.6rem_center] bg-no-repeat text-ink" value={filters.sort} aria-label="Sort products" onChange={(e) => navigate({ ...filters, sort: e.target.value as SortKey })}>
+            {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </label>
+      </div>
+
+      {chips.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {chips.map((c) => (
+            <button key={`${c.key}-${c.value}`} type="button" className="chip" onClick={() => navigate(toggle(filters, c.key, c.value))} aria-label={`Remove filter ${c.label}`}>
+              {c.label} <X className="size-3.5" aria-hidden />
+            </button>
+          ))}
+          {filters.availability && (
+            <button type="button" className="chip" onClick={() => navigate({ ...filters, availability: '' })}>In stock only <X className="size-3.5" aria-hidden /></button>
+          )}
+          <a href={basePath} className="ml-1 text-xs underline underline-offset-4">Clear all</a>
+        </div>
+      )}
+
+      {open === 'all' && (
+        <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="All filters">
+          <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(null)} />
+          <div className="absolute inset-y-0 right-0 flex w-[92vw] max-w-md flex-col bg-white">
+            <div className="flex h-16 items-center justify-between border-b border-line px-5">
+              <h2 className="heading-caps">All filters</h2>
+              <button type="button" aria-label="Close filters" onClick={() => setOpen(null)} className="p-1.5"><X className="size-5" strokeWidth={1.5} /></button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-5">
+              {allKeys.map((k) => (
+                <details key={k} open={(draft[k] as string[]).length > 0 || k === 'category' || k === 'size'} className="border-b border-line py-4 group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between heading-caps">
+                    {labels[k]}
+                    <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+                  </summary>
+                  <div className="pt-3"><OptionList k={k} f={draft} onToggle={(v) => setDraft(toggle(draft, k, v))} /></div>
+                </details>
+              ))}
+              <label className="flex items-center gap-3 py-4 text-sm">
+                <input type="checkbox" className="size-4 accent-ink" checked={draft.availability === 'in_stock'} onChange={(e) => setDraft({ ...draft, availability: e.target.checked ? 'in_stock' : '' })} />
+                In stock only
+              </label>
+            </div>
+            <div className="flex gap-3 border-t border-line p-4">
+              <button type="button" className="btn btn-outline flex-1" onClick={() => navigate({ ...filters, category: [], colour: [], size: [], collection: [], occasion: [], price: [], availability: '' })}>Clear all</button>
+              <button type="button" className="btn flex-1" onClick={() => navigate(draft)}>Show results</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

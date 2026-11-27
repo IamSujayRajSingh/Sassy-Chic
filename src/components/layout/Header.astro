@@ -1,0 +1,62 @@
+---
+import type { SiteContent } from '@shared/types';
+import Wordmark from './Wordmark.astro';
+import HeaderActions from '../navigation/HeaderActions';
+import MobileMenu from '../navigation/MobileMenu';
+
+interface Props {
+  content: SiteContent | null;
+  variant?: 'default' | 'checkout' | 'admin';
+}
+const { content, variant = 'default' } = Astro.props;
+const path = Astro.url.pathname;
+
+// Client change #3: left navigation (Home · The New · Party · Selected for You · Bestseller)
+const primary = [
+  { label: 'Home', href: '/' },
+  { label: 'The New', href: '/collections/the-new' },
+  { label: 'Party', href: '/collections/party-wear' },
+  { label: 'Selected for You', href: '/collections/selected-for-you' },
+  { label: 'Bestseller', href: '/collections/bestsellers' },
+];
+const drawer = {
+  primary,
+  categories: (content?.categories ?? []).map((c) => ({ label: c.name, href: `/collections/${c.id}` })),
+  occasions: (content?.collections ?? []).filter((c) => c.group === 'occasion').map((c) => ({ label: c.name, href: `/collections/${c.id}` })),
+  more: [
+    { label: 'Sale', href: '/collections/sale' },
+    { label: 'Shop all', href: '/collections/all' },
+    { label: 'Lookbook', href: '/lookbook' },
+    { label: 'Size guide', href: '/size-guide' },
+    { label: 'Track order', href: '/track-order' },
+    { label: 'Contact & FAQs', href: '/contact' },
+  ],
+};
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-[2px] border-b border-line" data-header>
+  {variant === 'checkout' ? (
+    <div class="container-sc flex h-16 items-center justify-between">
+      <a href="/cart" class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft hover:text-ink">← Bag</a>
+      <a href="/" aria-label="Sassy Chic home"><Wordmark /></a>
+      <span class="text-xs text-muted">Secure checkout</span>
+    </div>
+  ) : (
+    <div class="container-sc grid h-16 lg:h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <div class="flex items-center gap-1">
+        <div class="lg:hidden"><MobileMenu client:idle links={drawer} /></div>
+        <nav aria-label="Primary" class="hidden lg:block">
+          <ul class="flex items-center gap-6 xl:gap-8">
+            {primary.map((l) => (
+              <li>
+                <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined} class:list={['text-[0.8125rem] font-medium tracking-[0.04em] py-2 border-b transition-colors', isActive(l.href) ? 'border-ink text-ink' : 'border-transparent text-ink-soft hover:text-ink hover:border-ink']}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <a href="/" class="justify-self-center" aria-label="Sassy Chic home"><Wordmark /></a>
+      <div class="justify-self-end"><HeaderActions client:load /></div>
+    </div>
+  )}
+</header>

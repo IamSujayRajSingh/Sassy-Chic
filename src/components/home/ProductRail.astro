@@ -1,0 +1,33 @@
+---
+import type { PublicProduct } from '@shared/types';
+import ProductCard from '../products/ProductCard.astro';
+interface Props {
+  id: string;
+  title: string;
+  subtitle?: string;
+  href?: string;
+  products: PublicProduct[];
+}
+const { id, title, subtitle, href, products } = Astro.props;
+---
+<section class="section-sc" aria-labelledby={`h-${id}`}>
+  <div class="container-sc mb-8 flex items-end justify-between gap-4">
+    <div>
+      <h2 id={`h-${id}`} class="display-lg">{title}</h2>
+      {subtitle && <p class="mt-2 text-ink-soft">{subtitle}</p>}
+    </div>
+    {href && <a href={href} class="link-underline shrink-0">View all</a>}
+  </div>
+  <div class="container-sc">
+    <ul class="-mx-[var(--sc-gutter)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[var(--sc-gutter)] pb-4 sm:gap-4 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 [scrollbar-width:thin]">
+      {products.slice(0, 8).map((p, i) => (
+        <li class:list={['w-[62vw] shrink-0 snap-start sm:w-[40vw] lg:w-auto', i >= 4 ? 'lg:hidden' : '']}>
+          <ProductCard product={p} sizes="(min-width:1024px) 25vw, 60vw" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<script>
+  import '../../scripts/card-actions';
+</script>

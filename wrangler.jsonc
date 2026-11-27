@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Production worker. Custom domains are attached in the Cloudflare dashboard (see docs/cloudflare-deployment.md).
+  "name": "sassy-chic",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "ENVIRONMENT": "production"
+  },
+  "env": {
+    "staging": {
+      "name": "sassy-chic-staging",
+      "workers_dev": true,
+      "preview_urls": true,
+      "vars": { "ENVIRONMENT": "staging" }
+    }
+  }
+}
