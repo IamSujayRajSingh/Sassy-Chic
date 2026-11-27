@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:firebase": "node scripts/build-firebase.mjs",
     "preview": "astro preview",
     "check": "astro check && tsc -p functions/tsconfig.json --noEmit",
     "lint": "eslint .",
@@ -25,10 +26,12 @@
     "images": "tsx scripts/build-placeholder-images.ts",
     "deploy:staging": "astro build && wrangler deploy --env staging",
     "deploy:production": "astro build && wrangler deploy",
-    "verify": "npm run check && npm run lint && npm test && npm run build"
+    "verify": "npm run check && npm run lint && npm test && npm run build",
+    "start": "node ./dist/server/entry.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
+    "@astrojs/node": "^11.1.14",
     "@astrojs/react": "^7.1.9",
     "@fontsource-variable/figtree": "^5.3.0",
     "@fontsource-variable/playfair-display": "^5.3.0",

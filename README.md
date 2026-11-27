@@ -112,6 +112,7 @@ npm run test:integration
 | Create Firebase projects (staging, production), Auth providers, App Check, secrets, deploy Functions/rules/indexes | [docs/firebase-setup.md](docs/firebase-setup.md) |
 | Create the first administrator | `npm run create-admin -- --project <id> --email <verified email> --role super_admin` — see [firebase-setup.md](docs/firebase-setup.md#first-administrator) |
 | Connect Cloudflare Workers, Git integration, domain, redirects, cache rules, rollback | [docs/cloudflare-deployment.md](docs/cloudflare-deployment.md) |
+| **Alternative:** host the storefront on Firebase App Hosting (step-by-step) | [docs/firebase-app-hosting.md](docs/firebase-app-hosting.md) |
 | Razorpay, Shiprocket, WhatsApp, email, GA4/GTM, Meta Pixel + CAPI, Merchant Center | [docs/integrations.md](docs/integrations.md) |
 | Daily store operations | [docs/admin-user-guide.md](docs/admin-user-guide.md) |
 
