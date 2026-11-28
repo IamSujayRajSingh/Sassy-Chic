@@ -55,9 +55,11 @@ env:
   - variable: PUBLIC_FIREBASE_FUNCTIONS_REGION
     value: asia-south1
     availability: [BUILD]
-  - variable: PUBLIC_FIREBASE_APP_CHECK_SITE_KEY
-    value: ""
-    availability: [BUILD]
+  # App Hosting rejects empty values ("either 'value' or 'secret' field is required"),
+  # so optional variables stay commented out until they have a real value.
+  # - variable: PUBLIC_FIREBASE_APP_CHECK_SITE_KEY
+  #   value: <reCAPTCHA Enterprise site key, once App Check is registered>
+  #   availability: [BUILD]
   - variable: PUBLIC_CATALOGUE_API_URL
     value: https://asia-south1-sassy-de13e.cloudfunctions.net/catalogue
     availability: [BUILD, RUNTIME]
@@ -65,6 +67,6 @@ env:
   - variable: PUBLIC_GA_MEASUREMENT_ID
     value: G-KYTB061TFM
     availability: [BUILD]
-  - variable: PUBLIC_RAZORPAY_KEY_ID
-    value: ""
-    availability: [BUILD]
+  # - variable: PUBLIC_RAZORPAY_KEY_ID
+  #   value: <Razorpay public key id, rzp_test_… or rzp_live_…>
+  #   availability: [BUILD]
