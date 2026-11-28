@@ -1,7 +1,8 @@
 # Firebase App Hosting configuration for the Sassy Chic storefront (Node server on Cloud Run).
 # Guide: docs/firebase-app-hosting.md
 # PUBLIC_* values are compiled into the site at build time, so they need BUILD availability.
-# Firebase project: sassy-chic-rr. Firebase web config values are public by design (access is
+# Firebase project: sassy-de13e (shared with the iOS and Android apps).
+# Firebase web config values are public by design (access is
 # controlled by Auth, security rules and App Check). Values set in the Firebase console override this file.
 
 runConfig:
@@ -23,7 +24,7 @@ env:
     value: 0.0.0.0
     availability: [RUNTIME]
   - variable: PUBLIC_SITE_URL
-    value: https://REPLACE_with_your_backend_url.hosted.app
+    value: https://sassychic--sassy-de13e.asia-southeast1.hosted.app
     availability: [BUILD, RUNTIME]
   # "preview" = bundled sample catalogue + in-browser demo checkout (no real orders).
   # Switch to "firebase" once the Functions backend is deployed and seeded with your catalogue.
@@ -34,22 +35,22 @@ env:
     value: "true"
     availability: [BUILD, RUNTIME]
   - variable: PUBLIC_FIREBASE_API_KEY
-    value: AIzaSyApNR7Kiqzfr_XFfTIdfeV5Zo3wUj0ZPJ4
+    value: AIzaSyCxW8QXDFvnOb7hRHeRgn0KZyhMdhgfQ_Y
     availability: [BUILD]
   - variable: PUBLIC_FIREBASE_AUTH_DOMAIN
-    value: sassy-chic-rr.firebaseapp.com
+    value: sassy-de13e.firebaseapp.com
     availability: [BUILD]
   - variable: PUBLIC_FIREBASE_PROJECT_ID
-    value: sassy-chic-rr
+    value: sassy-de13e
     availability: [BUILD]
   - variable: PUBLIC_FIREBASE_STORAGE_BUCKET
-    value: sassy-chic-rr.firebasestorage.app
+    value: sassy-de13e.firebasestorage.app
     availability: [BUILD]
   - variable: PUBLIC_FIREBASE_MESSAGING_SENDER_ID
-    value: "181968906716"
+    value: "238252268777"
     availability: [BUILD]
   - variable: PUBLIC_FIREBASE_APP_ID
-    value: "1:181968906716:web:f962feb3e36229e0314719"
+    value: "1:238252268777:web:b59d3dfe8cfde3d3296478"
     availability: [BUILD]
   - variable: PUBLIC_FIREBASE_FUNCTIONS_REGION
     value: asia-south1
@@ -58,11 +59,11 @@ env:
     value: ""
     availability: [BUILD]
   - variable: PUBLIC_CATALOGUE_API_URL
-    value: https://asia-south1-sassy-chic-rr.cloudfunctions.net/catalogue
+    value: https://asia-south1-sassy-de13e.cloudfunctions.net/catalogue
     availability: [BUILD, RUNTIME]
   # Google Analytics 4 (loads only after the visitor accepts analytics cookies).
   - variable: PUBLIC_GA_MEASUREMENT_ID
-    value: G-9E4BVL24T5
+    value: G-KYTB061TFM
     availability: [BUILD]
   - variable: PUBLIC_RAZORPAY_KEY_ID
     value: ""

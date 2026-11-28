@@ -13,6 +13,18 @@ The project supports both targets:
 
 Both builds were verified locally: the Node build serves every route with the same headers, and the desktop end-to-end suite passes against it (9/9).
 
+## Current setup
+
+- Firebase project: `sassy-de13e` (also hosts the Sassy iOS and Android apps). `apphosting.yaml` uses its web app `Sassy-Chic-RR`.
+- App Hosting backend: `sassychic` in `asia-southeast1`, linked to `IamSujayRajSingh/Sassy-Chic`, root `/`. URL: `https://sassychic--sassy-de13e.asia-southeast1.hosted.app`.
+- Steps 1–5 below are already done. To deploy, push to `main` (if automatic rollouts are on) or run:
+
+```powershell
+npx -y firebase-tools@15 apphosting:rollouts:create sassychic --git-branch main --project sassy-de13e
+```
+
+Because the project is shared with the mobile apps, read the warning in Step 6 before deploying rules, indexes or storage rules.
+
 ## What you need
 
 - A Firebase project on the **Blaze (pay-as-you-go)** plan. App Hosting runs on Cloud Run and Cloud Build. Set a budget alert in Google Cloud Billing.
@@ -97,6 +109,8 @@ The first rollout starts automatically and takes about 5–10 minutes. Watch it 
 3. **Authentication → Settings → Authorized domains** → add the `.hosted.app` domain.
 
 ## Step 6 — Deploy the backend (Cloud Functions, rules, indexes)
+
+> **Shared project warning.** A project has one set of Firestore and Storage rules. If the project also serves mobile apps (as `sassy-de13e` does), deploying `firestore:rules` or `storage` replaces the rules those apps rely on, and `firestore:indexes` may offer to delete their indexes. Merge both apps' rules into `firestore.rules` / `storage.rules` first, or deploy only `functions` (they use their own `sassy-chic` codebase and leave other functions alone).
 
 Required before switching to real data. Follow [firebase-setup.md](firebase-setup.md) §3–4 to set the Functions parameters and secrets. In `functions/.env.<project-id>`, include the App Hosting URL in `ALLOWED_ORIGINS`:
 
