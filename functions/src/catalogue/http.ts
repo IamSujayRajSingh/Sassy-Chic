@@ -74,6 +74,17 @@ export const catalogueApi = onRequest({ region: REGION, memory: '512MiB', maxIns
         const productId = q.get('productId');
         return send(200, { reviews: await catalogue.approvedReviews(ctx, productId && SAFE.test(productId) ? productId : null, Number(q.get('limit') ?? 10)) }, 300);
       }
+      case 'videos':
+        return send(200, { videos: await catalogue.publishedVideos(ctx, Number(q.get('limit') ?? 12)) }, 120);
+      case 'blogs': {
+        const category = (q.get('category') ?? '').slice(0, 40) || null;
+        return send(200, { posts: await catalogue.publishedPosts(ctx, category, Number(q.get('limit') ?? 24)), categories: await catalogue.blogCategories(ctx) }, 120);
+      }
+      case 'blog': {
+        const slug = q.get('slug') ?? '';
+        const post = SAFE.test(slug) ? await catalogue.publishedPost(ctx, slug) : null;
+        return post ? send(200, { post }, 120) : send(404, { error: 'not_found' });
+      }
       default:
         return send(404, { error: 'unknown_resource' });
     }

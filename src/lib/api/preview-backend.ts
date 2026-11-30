@@ -11,7 +11,7 @@ import { seedDevelopmentData } from '@shared/services/seed';
 import type { AdminRole, MediaItem } from '@shared/types';
 import { ApiError, type Api, type AuthApi, type Session } from './types';
 
-const DB_KEY = 'sc_preview_db_v2';
+const DB_KEY = 'sc_preview_db_v3'; // bumped for client revision 2 defaults
 const SESSION_KEY = 'sc_preview_session_v1';
 const USERS_KEY = 'sc_preview_users_v1';
 const PAY_KEY = 'sc_preview_payments_v1';
@@ -137,7 +137,7 @@ export async function createPreviewApi(): Promise<Api> {
     account: ((op: string, data?: unknown) => call(ACCOUNT_OPS as never, op, data)) as Api['account'],
     admin: ((op: string, data?: unknown) => call(ADMIN_OPS as never, op, data)) as Api['admin'],
     async uploadMedia(file: File): Promise<MediaItem> {
-      if (!/^image\/(jpeg|png|webp|avif)$/.test(file.type)) throw new ApiError('invalid-argument', 'Use a JPEG, PNG, WebP or AVIF image.');
+      if (!/^image\/(jpeg|png|webp|avif)$/.test(file.type)) throw new ApiError('invalid-argument', file.type.startsWith('video/') ? 'Video uploads need the Firebase backend (Cloud Storage). In the demo preview, paste a video URL instead.' : 'Use a JPEG, PNG, WebP or AVIF image.');
       if (file.size > 1.5 * 1024 * 1024) throw new ApiError('invalid-argument', 'Demo preview stores images in your browser — use an image under 1.5 MB.');
       const url = await new Promise<string>((resolve, reject) => {
         const r = new FileReader();

@@ -116,6 +116,8 @@ npm run test:integration
 | Razorpay, Shiprocket, WhatsApp, email, GA4/GTM, Meta Pixel + CAPI, Merchant Center | [docs/integrations.md](docs/integrations.md) |
 | Daily store operations | [docs/admin-user-guide.md](docs/admin-user-guide.md) |
 
+Client revision 2 changed homepage copy that lives in Firestore. For a project that already has content, run `npm run migrate:revision-2 -- --project <id>` (dry run) and then add `--apply` — see [docs/client-revision-2.md](docs/client-revision-2.md).
+
 Deploy commands (only after staging sign-off; production requires explicit approval):
 
 ```powershell

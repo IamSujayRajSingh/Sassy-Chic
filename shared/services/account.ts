@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { address, firstError, id as idSchema, newsletterRequest, profileUpdate } from '../schemas';
 import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../pricing';
 import type { SavedAddress } from '../types';
-import { fail, requireUser, type Actor, type ServiceContext } from './context';
+import { fail, randomToken, requireUser, safeEqualHex, type Actor, type ServiceContext } from './context';
+import { NEWSLETTER_CONSENT } from '../content-rules';
 
 export interface UserProfile {
   uid: string;
@@ -105,10 +106,47 @@ export async function requestAccountDeletion(ctx: ServiceContext, actor: Actor) 
   return { requestedAt: now };
 }
 
+export interface NewsletterSubscriber {
+  email: string;
+  state: 'subscribed' | 'unsubscribed';
+  consentText: string;
+  consentVersion: string;
+  consentAt: number;
+  source: string;
+  unsubscribeToken: string;
+  unsubscribedAt?: number;
+}
+
+/**
+ * Stores a newsletter subscription with the exact consent wording, its version and timestamp.
+ * The document id is a hash of the email, so repeated sign-ups never create duplicates.
+ */
 export async function subscribeNewsletter(ctx: ServiceContext, raw: unknown) {
   const p = newsletterRequest.safeParse(raw);
   if (!p.success) fail('invalid-argument', firstError(p.error));
   const key = (await ctx.sha256(p.data.email)).slice(0, 40);
-  await ctx.db.set('newsletterSubscribers', key, { email: p.data.email, consentAt: ctx.now(), source: 'footer', state: 'subscribed' }, { merge: true });
-  return { ok: true };
+  return ctx.db.transaction(async (tx) => {
+    const existing = await tx.get<NewsletterSubscriber>('newsletterSubscribers', key);
+    if (existing?.state === 'subscribed') return { ok: true, alreadySubscribed: true };
+    const record: NewsletterSubscriber = {
+      email: p.data.email, state: 'subscribed', consentText: NEWSLETTER_CONSENT.text, consentVersion: NEWSLETTER_CONSENT.version,
+      consentAt: ctx.now(), source: p.data.source, unsubscribeToken: existing?.unsubscribeToken ?? randomToken(16),
+    };
+    tx.set('newsletterSubscribers', key, record as unknown as Record<string, unknown>);
+    return { ok: true, alreadySubscribed: false };
+  });
+}
+
+const unsubscribeSchema = z.object({ id: z.string().regex(/^[a-f0-9]{40}$/), token: z.string().regex(/^[a-f0-9]{32}$/) });
+
+/** One-click unsubscribe from the link in marketing emails (`/unsubscribe?id=…&token=…`). */
+export async function unsubscribeNewsletter(ctx: ServiceContext, raw: unknown) {
+  const p = unsubscribeSchema.safeParse(raw);
+  if (!p.success) fail('invalid-argument', 'This unsubscribe link is not valid.');
+  return ctx.db.transaction(async (tx) => {
+    const sub = await tx.get<NewsletterSubscriber>('newsletterSubscribers', p.data.id);
+    if (!sub || !safeEqualHex(sub.unsubscribeToken, p.data.token)) fail('not-found', 'This unsubscribe link is not valid.');
+    if (sub.state !== 'unsubscribed') tx.update('newsletterSubscribers', p.data.id, { state: 'unsubscribed', unsubscribedAt: ctx.now() });
+    return { ok: true };
+  });
 }

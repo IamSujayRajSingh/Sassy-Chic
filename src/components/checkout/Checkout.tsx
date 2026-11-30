@@ -205,7 +205,8 @@ export default function Checkout() {
         billingSameAsShipping: billingSame,
         ...(billingSame ? {} : { billingAddress: bill }),
         expectedTotalPaise: quote.totalPaise,
-        consent: { analytics: consent.analytics, marketing, whatsapp },
+        // Cookie choices gate server-side tracking; the checkbox below is only the email opt-in.
+        consent: { analytics: consent.analytics, marketing: consent.marketing, whatsapp, emailOffers: marketing },
         attribution: getAttribution(),
         eventId: newEventId(),
       })) as { orderId: string; guestToken: string | null; paymentMethod: 'razorpay' | 'cod' };

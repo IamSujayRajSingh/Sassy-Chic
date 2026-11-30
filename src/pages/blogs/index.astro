@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Unavailable from '../../components/ui/Unavailable.astro';
+import { catalogue } from '../../lib/catalogue/source';
+import { breadcrumbLd } from '../../lib/seo';
+import { formatDateIST } from '@shared/settings';
+import type { SiteContent } from '@shared/types';
+import type { PublicBlogSummary } from '@shared/services/catalogue';
+
+/** Editorial journal: published articles only. Empty state until approved content exists. */
+const category = (Astro.url.searchParams.get('category') ?? '').slice(0, 40) || null;
+let content: SiteContent | null = null;
+let posts: PublicBlogSummary[] = [];
+let categories: string[] = [];
+let failed = false;
+try {
+  const source = catalogue();
+  [content, { posts, categories }] = await Promise.all([source.content(), source.blogs(category)]);
+} catch {
+  failed = true;
+  Astro.response.status = 503;
+}
+const [lead, ...rest] = posts;
+---
+<BaseLayout
+  seo={{
+    title: category ? `${category} — Journal` : 'The Journal',
+    description: 'Style guides, seasonal trends and styling notes from Sassy Chic.',
+    canonicalPath: '/blogs',
+    noindex: !!category || posts.length === 0,
+    jsonLd: [breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Journal', path: '/blogs' }])],
+  }}
+  content={content}
+>
+  {failed ? <Unavailable /> : (
+    <section class="container-sc py-12 lg:py-16">
+      <div class="mb-10 text-center">
+        <p class="eyebrow text-muted mb-3">Blogs</p>
+        <h1 class="display-xl">The Journal</h1>
+        <p class="mx-auto mt-4 max-w-lg text-ink-soft">Style guides, seasonal trends and notes from the studio.</p>
+      </div>
+      {categories.length > 0 && (
+        <nav aria-label="Article categories" class="mb-10 flex flex-wrap justify-center gap-2">
+          <a href="/blogs" class:list={['pill', !category && '!border-ink !bg-ink !text-white']} aria-current={!category ? 'page' : undefined}>All</a>
+          {categories.map((c) => <a href={`/blogs?category=${encodeURIComponent(c)}`} class:list={['pill', category === c && '!border-ink !bg-ink !text-white']} aria-current={category === c ? 'page' : undefined}>{c}</a>)}
+        </nav>
+      )}
+      {!lead ? (
+        <div class="border-y border-line py-20 text-center">
+          <p class="font-display text-2xl">New stories are on their way.</p>
+          <p class="mt-3 text-ink-soft">{category ? `Nothing in ${category} yet.` : 'Our first articles are being written.'} In the meantime, explore the season.</p>
+          <div class="mt-6 flex justify-center gap-6"><a href="/lookbook" class="link-underline">The Lookbook</a><a href="/collections/the-new" class="link-underline">The New</a></div>
+        </div>
+      ) : (
+        <>
+          <a href={`/blogs/${lead.slug}`} class="group grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+            <span class="relative block aspect-[16/10] overflow-hidden bg-stone">
+              {lead.coverImage && <img src={lead.coverImage.url} alt={lead.coverImage.alt} class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" fetchpriority="high" />}
+            </span>
+            <span>
+              <span class="eyebrow text-muted">{lead.category}{lead.publishedAt ? ` · ${formatDateIST(lead.publishedAt)}` : ''}</span>
+              <span class="display-lg mt-3 block">{lead.title}</span>
+              {lead.excerpt && <span class="mt-3 block text-ink-soft">{lead.excerpt}</span>}
+              <span class="link-underline mt-5">Read the story</span>
+            </span>
+          </a>
+          {rest.length > 0 && (
+            <ul class="mt-16 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {rest.map((p) => (
+                <li>
+                  <a href={`/blogs/${p.slug}`} class="group block">
+                    <span class="relative block aspect-[4/3] overflow-hidden bg-stone">{p.coverImage && <img src={p.coverImage.url} alt={p.coverImage.alt} loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />}</span>
+                    <span class="eyebrow mt-4 block text-muted">{p.category}{p.publishedAt ? ` · ${formatDateIST(p.publishedAt)}` : ''}</span>
+                    <span class="mt-2 block text-lg font-medium group-hover:underline underline-offset-4">{p.title}</span>
+                    {p.excerpt && <span class="mt-1 block text-sm text-ink-soft">{p.excerpt}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
+  )}
+</BaseLayout>

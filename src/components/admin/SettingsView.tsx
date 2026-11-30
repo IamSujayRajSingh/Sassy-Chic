@@ -64,7 +64,8 @@ export default function SettingsView() {
             <Field label="WhatsApp"><TextInput value={s.contact.whatsapp} onChange={(e) => set('contact', { ...s.contact, whatsapp: e.target.value })} /></Field>
             <Field label="Hours"><TextInput value={s.contact.hours} onChange={(e) => set('contact', { ...s.contact, hours: e.target.value })} /></Field>
             <div className="sm:col-span-2"><Field label="Address"><TextInput value={s.contact.address} onChange={(e) => set('contact', { ...s.contact, address: e.target.value })} /></Field></div>
-            {(['instagram', 'facebook', 'youtube', 'pinterest'] as const).map((k) => <Field key={k} label={`${k[0]?.toUpperCase()}${k.slice(1)} URL`}><TextInput value={s.social[k] ?? ''} placeholder="https://" onChange={(e) => set('social', { ...s.social, [k]: e.target.value || undefined })} /></Field>)}
+            <p className="sm:col-span-2 text-xs text-muted">Official Sassy Chic profiles only. Icons appear in the footer “Find us” column only for links entered here.</p>
+            {(['instagram', 'facebook', 'youtube', 'whatsapp', 'linkedin', 'pinterest', 'x'] as const).map((k) => <Field key={k} label={`${k === 'x' ? 'X (Twitter)' : k === 'whatsapp' ? 'WhatsApp (https://wa.me/…)' : k === 'linkedin' ? 'LinkedIn' : k === 'youtube' ? 'YouTube' : `${k[0]?.toUpperCase()}${k.slice(1)}`} URL`}><TextInput value={s.social[k] ?? ''} placeholder="https://" onChange={(e) => set('social', { ...s.social, [k]: e.target.value || undefined })} /></Field>)}
           </div>
         </Card>
         <Card title="Manual delivery zones" actions={<Button size="sm" variant="outline" onClick={() => set('manualZones', [...s.manualZones, { id: `z${Date.now().toString(36)}`, name: 'Metro', pinPrefixes: ['110', '400', '560', '600', '700'], minDays: 2, maxDays: 4, codAvailable: true }])}><Plus className="size-4" /> Add zone</Button>}>

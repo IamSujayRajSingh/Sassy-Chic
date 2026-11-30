@@ -100,6 +100,18 @@ describe('Storage rules', () => {
     await assertFails(uploadBytes(ref(support, name), png, { contentType: 'image/png' }));
   });
 
+  it('accepts collaboration videos and captions from content managers only', async () => {
+    const mp4 = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]);
+    const video = 'public-media/videos/123e4567-e89b-12d3-a456-426614174001.mp4';
+    const vtt = 'public-media/videos/123e4567-e89b-12d3-a456-426614174002.vtt';
+    const content = env.authenticatedContext('cm', { email_verified: true, storeRole: 'content_manager' }).storage();
+    await assertSucceeds(uploadBytes(ref(content, video), mp4, { contentType: 'video/mp4' }));
+    await assertSucceeds(uploadBytes(ref(content, vtt), new TextEncoder().encode('WEBVTT'), { contentType: 'text/vtt' }));
+    const customer = env.authenticatedContext('c2', { email_verified: true }).storage();
+    await assertFails(uploadBytes(ref(customer, video.replace('001', '003')), mp4, { contentType: 'video/mp4' }));
+    await assertFails(uploadBytes(ref(content, 'public-media/videos/123e4567-e89b-12d3-a456-426614174004.mp4'), mp4, { contentType: 'application/octet-stream' }));
+  });
+
   it('serves public media to anyone but denies private files', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await uploadBytes(ref(ctx.storage(), name), png, { contentType: 'image/png' });

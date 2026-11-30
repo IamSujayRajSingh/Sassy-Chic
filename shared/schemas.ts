@@ -66,7 +66,8 @@ export const placeOrderRequest = z.object({
   billingAddress: address.optional(),
   /** Total the customer saw. The order is rejected if the server total differs. */
   expectedTotalPaise: z.number().int().nonnegative(),
-  consent: z.object({ analytics: z.boolean(), marketing: z.boolean(), whatsapp: z.boolean() }),
+  // analytics/marketing mirror the visitor's cookie choices (they gate server-side tracking); emailOffers is the newsletter opt-in.
+  consent: z.object({ analytics: z.boolean(), marketing: z.boolean(), whatsapp: z.boolean(), emailOffers: z.boolean().default(false) }),
   attribution,
   eventId: z.string().max(64).optional(),
 });
@@ -85,7 +86,7 @@ export const trackRequest = z.object({
   contact: z.string().trim().max(254),
 });
 
-export const newsletterRequest = z.object({ email, consent: z.literal(true, { message: 'Please agree to receive emails' }) });
+export const newsletterRequest = z.object({ email, consent: z.literal(true, { message: 'Please tick the box to agree to marketing emails.' }), source: z.enum(['footer', 'homepage', 'account']).default('footer') });
 
 export const profileUpdate = z.object({
   name: text(80).min(2),

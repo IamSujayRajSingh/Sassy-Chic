@@ -4,8 +4,9 @@ import { applyStock, StockError } from '../inventory';
 import { isAdminRole } from '../roles';
 import { couponInput, firstError, id as idSchema, mediaItem, productInput, stockAdjustment, variantInput, email as emailSchema } from '../schemas';
 import { businessDate, mergeSettings, startOfBusinessDay } from '../settings';
+import { BLOG_CATEGORIES, SITE_COPY } from '../sample-data';
 import type {
-  Announcement, Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, Order, PaymentMethod, Product, ProductVariant, ReturnRequest, Review, SizeGuide, StoreSettings,
+  Announcement, BlogPost, SiteCopy, VideoCollaboration, Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, Order, PaymentMethod, Product, ProductVariant, ReturnRequest, Review, SizeGuide, StoreSettings,
 } from '../types';
 import { audit, fail, loadSettings, requirePermission, type Actor, type ServiceContext } from './context';
 import { projectProductById, reprojectAll } from './catalogue';
@@ -325,6 +326,7 @@ export async function saveCoupon(ctx: ServiceContext, actor: Actor, raw: unknown
 
 export async function getContentAdmin(ctx: ServiceContext, actor: Actor) {
   requirePermission(actor, 'products:read');
+  const [siteCopyDoc, blogSettings] = await Promise.all([ctx.db.get<Partial<SiteCopy>>('settings', 'siteCopy'), ctx.db.get<{ categories: string[] }>('settings', 'blog')]);
   const [settings, homepage, categories, collections, pages, sizeGuides, ann, footer, members] = await Promise.all([
     loadSettings(ctx.db),
     ctx.db.query<HomepageSection>('homepageSections', { orderBy: [['sortOrder', 'asc']] }),
@@ -336,7 +338,8 @@ export async function getContentAdmin(ctx: ServiceContext, actor: Actor) {
     ctx.db.get<{ groups: FooterLinkGroup[] }>('settings', 'footer'),
     ctx.db.query<{ collectionId: string; productId: string; position: number }>('collectionProducts', { orderBy: [['position', 'asc']], limit: 2000 }),
   ]);
-  return { settings, homepage, categories, collections, pages, sizeGuides, announcements: ann?.items ?? [], footer: footer?.groups ?? [], members };
+  const siteCopy: SiteCopy = { ...SITE_COPY, ...(siteCopyDoc ?? {}), newsletter: { ...SITE_COPY.newsletter, ...(siteCopyDoc?.newsletter ?? {}) } };
+  return { settings, homepage, categories, collections, pages, sizeGuides, announcements: ann?.items ?? [], footer: footer?.groups ?? [], members, siteCopy, blogCategories: blogSettings?.categories ?? BLOG_CATEGORIES };
 }
 
 const cta = z.object({ label: z.string().trim().max(40), href: z.string().trim().max(300).refine((h) => h.startsWith('/') || h.startsWith('https://'), 'Links must start with / or https://') });
@@ -344,10 +347,20 @@ const slide = z.object({
   id: z.string().min(1).max(40), eyebrow: z.string().max(60).optional(), title: z.string().max(120), subtitle: z.string().max(300).optional(), cta,
   desktop: mediaItem, mobile: mediaItem.nullable(), videoUrl: z.string().max(500).optional(), align: z.enum(['center', 'left', 'right']), tone: z.enum(['light', 'dark']),
   startsAt: z.number().int().nullable().optional(), endsAt: z.number().int().nullable().optional(),
+  hideText: z.boolean().optional(),
+  copyOptions: z.object({ titles: z.array(z.string().max(120)).max(6).optional(), subtitles: z.array(z.string().max(300)).max(6).optional(), ctaLabels: z.array(z.string().max(40)).max(6).optional() }).optional(),
+});
+const requirement = z.union([z.enum(['freeShipping', 'returns', 'exchanges', 'cod']), z.string().regex(/^coupon:[A-Z0-9_-]{3,24}$/)]);
+const messageSchema = z.object({
+  id: z.string().min(1).max(40), text: z.string().trim().min(1).max(140), detail: z.string().max(200).optional(), icon: z.string().max(20).optional(),
+  href: z.string().max(300).refine((h) => !h || h.startsWith('/') || h.startsWith('https://'), 'Links must start with / or https://').optional(),
+  enabled: z.boolean(), requires: z.array(requirement).max(4).optional(),
 });
 const sectionSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]{2,40}$/), type: z.enum(['hero', 'newSeason', 'categories', 'statement', 'splitCampaign', 'productRail', 'occasions', 'editorialGrid', 'seasonal', 'reviews', 'newsletter']),
-  enabled: z.boolean(), sortOrder: z.number().int().min(0).max(1000), title: z.string().max(120).optional(), subtitle: z.string().max(300).optional(),
+  id: z.string().regex(/^[a-z0-9-]{2,40}$/), type: z.enum(['hero', 'newSeason', 'categories', 'statement', 'splitCampaign', 'productRail', 'occasions', 'editorialGrid', 'seasonal', 'reviews', 'newsletter', 'trust', 'videos']),
+  enabled: z.boolean(), sortOrder: z.number().int().min(0).max(1000), eyebrow: z.string().max(60).optional(), title: z.string().max(120).optional(), subtitle: z.string().max(300).optional(),
+  ctaLabel: z.string().max(40).optional(), ctaHref: z.string().max(300).refine((h) => !h || h.startsWith('/') || h.startsWith('https://'), 'Links must start with / or https://').optional(),
+  messages: z.array(messageSchema).max(12).optional(),
   collectionId: z.string().max(64).optional(), slides: z.array(slide).max(8).optional(), panels: z.array(slide).max(8).optional(), text: z.string().max(500).optional(),
   startsAt: z.number().int().nullable().optional(), endsAt: z.number().int().nullable().optional(),
 });
@@ -366,7 +379,7 @@ export async function saveHomepage(ctx: ServiceContext, actor: Actor, raw: unkno
 
 export async function saveAnnouncements(ctx: ServiceContext, actor: Actor, raw: unknown) {
   requirePermission(actor, 'content:write');
-  const items = z.array(z.object({ id: z.string().min(1).max(40), text: z.string().trim().min(1).max(140), href: z.string().max(300).optional(), enabled: z.boolean() })).max(10).parse(raw);
+  const items = z.array(z.object({ id: z.string().min(1).max(40), text: z.string().trim().min(1).max(140), href: z.string().max(300).optional(), enabled: z.boolean(), requires: z.array(requirement).max(4).optional() })).max(10).parse(raw);
   await ctx.db.set('settings', 'announcements', { items });
   await audit(ctx, actor, 'content.announcements', 'announcements');
   return { ok: true };
@@ -393,7 +406,7 @@ const ruleSchema = z.object({ field: z.enum(['label', 'category', 'occasion', 'm
 export async function saveCollection(ctx: ServiceContext, actor: Actor, raw: unknown) {
   requirePermission(actor, 'content:write');
   const c = z.object({
-    id: z.string().regex(/^[a-z0-9-]{2,60}$/), name: z.string().trim().min(2).max(60), description: z.string().max(300), kind: z.enum(['manual', 'rule']), group: z.enum(['occasion', 'edit']),
+    id: z.string().regex(/^[a-z0-9-]{2,60}$/), name: z.string().trim().min(2).max(60), shortName: z.string().trim().max(30).optional(), description: z.string().max(300), kind: z.enum(['manual', 'rule']), group: z.enum(['occasion', 'edit']),
     rules: z.array(ruleSchema).max(5), strategy: z.literal('curated'), banner: z.object({ desktop: mediaItem.nullable(), mobile: mediaItem.nullable() }).nullable(),
     gridBanners: z.array(z.object({ id: z.string().max(40), position: z.number().int().min(0).max(200), image: mediaItem, title: z.string().max(120), linkLabel: z.string().max(40), href: z.string().max(300) })).max(10),
     sortOrder: z.number().int(), visible: z.boolean(), seoTitle: z.string().max(70).optional(), seoDescription: z.string().max(170).optional(),
@@ -444,7 +457,7 @@ const settingsSchema = z.object({
   taxSlabs: z.array(z.object({ maxUnitPricePaise: z.number().int().positive().nullable(), ratePercent: z.number().min(0).max(28) })).min(1).max(5),
   gstin: z.string().max(15), reservationMinutes: z.number().int().min(10).max(120), lowStockDefault: z.number().int().min(0).max(100),
   contact: z.object({ email: z.string().max(120), phone: z.string().max(20), whatsapp: z.string().max(20), address: z.string().max(300), hours: z.string().max(80) }),
-  social: z.object({ instagram: z.string().max(200).optional(), facebook: z.string().max(200).optional(), youtube: z.string().max(200).optional(), pinterest: z.string().max(200).optional(), whatsapp: z.string().max(200).optional() }),
+  social: z.object(Object.fromEntries(['instagram', 'facebook', 'youtube', 'pinterest', 'whatsapp', 'linkedin', 'x'].map((k) => [k, z.string().max(200).refine((u) => !u || u.startsWith('https://'), 'Social links must start with https://').optional()]))),
   promoMessage: z.string().max(140),
   qr: z.object({ enabled: z.boolean(), imageUrl: z.string().max(500), destinationUrl: z.string().max(500), caption: z.string().max(80) }),
   policiesApproved: z.boolean(), codPurchaseMilestone: z.enum(['order_confirmed', 'delivered']),
@@ -643,4 +656,126 @@ export async function importProducts(ctx: ServiceContext, actor: Actor, raw: unk
   for (const id of touched) await projectProductById(ctx, id);
   await audit(ctx, actor, 'products.import', 'products', { created, updated, errors: errors.length });
   return { created, updated, errors };
+}
+
+/* ---------------- Site copy (footer description, newsletter) ---------------- */
+
+export async function saveSiteCopy(ctx: ServiceContext, actor: Actor, raw: unknown) {
+  requirePermission(actor, 'content:write');
+  const c = z.object({
+    footerDescription: z.array(z.string().trim().max(120)).min(1).max(3),
+    newsletter: z.object({ eyebrow: z.string().max(40), title: z.string().trim().min(2).max(80), subtitle: z.string().max(160), ctaLabel: z.string().trim().min(2).max(30), ctaOptions: z.array(z.string().max(30)).max(4) }),
+  }).parse(raw);
+  await ctx.db.set('settings', 'siteCopy', c);
+  await audit(ctx, actor, 'content.siteCopy', 'siteCopy');
+  return { ok: true };
+}
+
+/* ---------------- Videos & collaborations ---------------- */
+
+const httpsOrPath = (max: number) => z.string().max(max).refine((u) => !u || u.startsWith('/') || u.startsWith('https://') || u.startsWith('http://127.0.0.1') || u.startsWith('http://localhost') || /^data:image\//.test(u), 'Use an https:// or /path URL');
+const videoInput = z.object({
+  id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).optional(),
+  title: z.string().trim().min(2).max(100), creatorName: z.string().trim().max(60), description: z.string().max(400),
+  videoType: z.enum(['upload', 'youtube', 'instagram']),
+  videoUrl: httpsOrPath(1000).refine((u) => !u || /\.(mp4|webm)(\?|$)/i.test(u) || u.includes('firebasestorage') || u.includes('storage.googleapis.com'), 'Uploaded videos must be MP4 or WebM'),
+  externalVideoUrl: z.string().max(500).refine((u) => !u || /^https:\/\/(www\.)?(youtube\.com|youtu\.be|instagram\.com)\//.test(u), 'Use a youtube.com, youtu.be or instagram.com link'),
+  thumbnailUrl: httpsOrPath(1_600_000), captionsUrl: httpsOrPath(1000).refine((u) => !u || /\.vtt(\?|$)/i.test(u) || u.includes('firebasestorage'), 'Captions must be a .vtt file'),
+  productId: z.string().max(80), collectionId: z.string().max(60), ctaLabel: z.string().max(40), ctaUrl: z.string().max(300).refine((h) => !h || h.startsWith('/') || h.startsWith('https://'), 'Links must start with / or https://'),
+  displayOrder: z.number().int().min(0).max(10000), isPublished: z.boolean(),
+}).refine((v) => !v.isPublished || (v.videoType === 'upload' ? !!v.videoUrl : !!v.externalVideoUrl), { message: 'Add the video file or link before publishing.', path: ['isPublished'] })
+  .refine((v) => !v.isPublished || !!v.thumbnailUrl, { message: 'Add a thumbnail before publishing.', path: ['thumbnailUrl'] });
+
+export async function listVideos(ctx: ServiceContext, actor: Actor) {
+  requirePermission(actor, 'content:write');
+  return ctx.db.query<VideoCollaboration>('videoCollaborations', { orderBy: [['displayOrder', 'asc']], limit: 200 });
+}
+
+export async function saveVideo(ctx: ServiceContext, actor: Actor, raw: unknown) {
+  requirePermission(actor, 'content:write');
+  const p = videoInput.safeParse(raw);
+  if (!p.success) fail('invalid-argument', firstError(p.error));
+  const now = ctx.now();
+  const id = p.data.id ?? ctx.newId().replace(/-/g, '').slice(0, 20);
+  const existing = await ctx.db.get<VideoCollaboration>('videoCollaborations', id);
+  const { id: _i, ...data } = p.data;
+  void _i;
+  await ctx.db.set('videoCollaborations', id, { ...data, id, archived: existing?.archived ?? false, createdAt: existing?.createdAt ?? now, updatedAt: now });
+  await audit(ctx, actor, existing ? 'video.update' : 'video.create', id, { published: p.data.isPublished });
+  return { id };
+}
+
+export async function reorderVideos(ctx: ServiceContext, actor: Actor, raw: unknown) {
+  requirePermission(actor, 'content:write');
+  const ids = z.array(z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)).max(200).parse(raw);
+  await ctx.db.transaction(async (tx) => {
+    const docs = await tx.getMany<VideoCollaboration>('videoCollaborations', ids);
+    ids.forEach((id, i) => {
+      if (docs[i]) tx.update('videoCollaborations', id, { displayOrder: i + 1, updatedAt: ctx.now() });
+    });
+  });
+  await audit(ctx, actor, 'video.reorder', 'videoCollaborations', { count: ids.length });
+  return { ok: true };
+}
+
+/** Archive hides a video everywhere but keeps the record; delete removes it permanently. */
+export async function archiveVideo(ctx: ServiceContext, actor: Actor, raw: unknown) {
+  requirePermission(actor, 'content:write');
+  const p = z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/), mode: z.enum(['archive', 'restore', 'delete']) }).parse(raw);
+  const v = await ctx.db.get<VideoCollaboration>('videoCollaborations', p.id);
+  if (!v) fail('not-found', 'Video not found.');
+  if (p.mode === 'delete') await ctx.db.delete('videoCollaborations', p.id);
+  else await ctx.db.update('videoCollaborations', p.id, { archived: p.mode === 'archive', isPublished: p.mode === 'archive' ? false : v.isPublished, updatedAt: ctx.now() });
+  await audit(ctx, actor, `video.${p.mode}`, p.id);
+  return { ok: true };
+}
+
+/* ---------------- Blog ---------------- */
+
+const blogInput = z.object({
+  id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).optional(),
+  slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,79}$/, 'Slug: lowercase letters, numbers and hyphens'),
+  title: z.string().trim().min(3).max(140), excerpt: z.string().max(300), body: z.string().max(60_000),
+  coverImage: mediaItem.nullable(), category: z.string().max(40), authorName: z.string().max(60),
+  status: z.enum(['draft', 'published', 'archived']), publishedAt: z.number().int().nullable(),
+  productIds: z.array(z.string().max(80)).max(12), collectionIds: z.array(z.string().max(60)).max(6),
+  seoTitle: z.string().max(70), seoDescription: z.string().max(170),
+});
+
+export async function listPosts(ctx: ServiceContext, actor: Actor) {
+  requirePermission(actor, 'content:write');
+  return ctx.db.query<BlogPost>('blogPosts', { orderBy: [['updatedAt', 'desc']], limit: 300 });
+}
+
+export async function savePost(ctx: ServiceContext, actor: Actor, raw: unknown) {
+  requirePermission(actor, 'content:write');
+  const p = blogInput.safeParse(raw);
+  if (!p.success) fail('invalid-argument', firstError(p.error));
+  const now = ctx.now();
+  const id = p.data.id ?? p.data.slug;
+  const clash = await ctx.db.query<BlogPost>('blogPosts', { where: [['slug', '==', p.data.slug]], limit: 2 });
+  if (clash.some((c) => c.id !== id)) fail('already-exists', 'Another article already uses this URL slug.');
+  const existing = await ctx.db.get<BlogPost>('blogPosts', id);
+  const publishedAt = p.data.status === 'published' ? (p.data.publishedAt ?? existing?.publishedAt ?? now) : p.data.publishedAt;
+  const { id: _i, ...data } = p.data;
+  void _i;
+  await ctx.db.set('blogPosts', id, { ...data, id, publishedAt, createdAt: existing?.createdAt ?? now, updatedAt: now });
+  await audit(ctx, actor, existing ? 'blog.update' : 'blog.create', id, { status: p.data.status });
+  return { id };
+}
+
+export async function deletePost(ctx: ServiceContext, actor: Actor, raw: unknown) {
+  requirePermission(actor, 'content:write');
+  const { id } = z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) }).parse(raw);
+  await ctx.db.delete('blogPosts', id);
+  await audit(ctx, actor, 'blog.delete', id);
+  return { ok: true };
+}
+
+export async function saveBlogCategories(ctx: ServiceContext, actor: Actor, raw: unknown) {
+  requirePermission(actor, 'content:write');
+  const categories = z.array(z.string().trim().min(2).max(40)).min(1).max(20).parse(raw);
+  await ctx.db.set('settings', 'blog', { categories: [...new Set(categories)] });
+  await audit(ctx, actor, 'blog.categories', 'blog');
+  return { ok: true };
 }

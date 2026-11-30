@@ -1,5 +1,5 @@
 import { applyFilters, emptyFilters, matchesQuery, paginate, sortProducts, words, type CatalogueFilters } from '@shared/catalogue';
-import { CATEGORIES, COLLECTIONS, PAGES, SELECTED_FOR_YOU, SIZE_GUIDES, sampleSiteContent, samplePublicProducts } from '@shared/sample-data';
+import { BLOG_CATEGORIES, CATEGORIES, COLLECTIONS, DEV_VIDEO_PLACEHOLDERS, PAGES, SELECTED_FOR_YOU, SIZE_GUIDES, sampleSiteContent, samplePublicProducts } from '@shared/sample-data';
 import type { PublicProduct } from '@shared/types';
 import type { CatalogueSource, ListingScope, Suggestion } from './source';
 
@@ -80,6 +80,18 @@ export class PreviewCatalogueSource implements CatalogueSource {
 
   async reviews() {
     return []; // No fabricated reviews — sample data has none.
+  }
+
+  async videos(limit: number) {
+    return DEV_VIDEO_PLACEHOLDERS.slice(0, limit); // clearly labelled development placeholders
+  }
+
+  async blogs() {
+    return { posts: [], categories: BLOG_CATEGORIES }; // no articles until the client approves them
+  }
+
+  async blog() {
+    return null;
   }
 }
 

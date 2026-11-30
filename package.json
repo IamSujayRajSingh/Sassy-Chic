@@ -27,7 +27,8 @@
     "deploy:staging": "astro build && wrangler deploy --env staging",
     "deploy:production": "astro build && wrangler deploy",
     "verify": "npm run check && npm run lint && npm test && npm run build",
-    "start": "node ./dist/server/entry.mjs"
+    "start": "node ./dist/server/entry.mjs",
+    "migrate:revision-2": "tsx scripts/migrate-revision-2.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

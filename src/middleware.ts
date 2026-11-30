@@ -34,7 +34,7 @@ export function contentSecurityPolicy(): string {
     `media-src 'self' https://firebasestorage.googleapis.com https://storage.googleapis.com${local}`,
     "font-src 'self' data:",
     `connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://firebaseinstallations.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://api.razorpay.com https://lumberjack.razorpay.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com ${functionsOrigins().join(' ')}${local}`,
-    `frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.google.com/recaptcha/ https://recaptcha.google.com https://${env.firebase.authDomain || 'localhost'} https://www.googletagmanager.com`,
+    `frame-src https://www.youtube-nocookie.com https://api.razorpay.com https://checkout.razorpay.com https://www.google.com/recaptcha/ https://recaptcha.google.com https://${env.firebase.authDomain || 'localhost'} https://www.googletagmanager.com`,
     ...(dev ? [] : ['upgrade-insecure-requests']),
   ].join('; ');
 }

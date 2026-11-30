@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { $cartCount } from '../../stores/cart';
 import { $wishlistCount } from '../../stores/wishlist';
 import SearchBox from './SearchBox';
+import MoreMenu from './MoreMenu';
 
 const countLabel = (label: string, n: number) => `${label}, ${n} ${n === 1 ? 'item' : 'items'}`;
 
@@ -50,6 +51,7 @@ export default function HeaderActions() {
         <ShoppingBag className={icon} strokeWidth={1.5} aria-hidden />
         <Count n={c} />
       </a>
+      <MoreMenu />
       {searchOpen && (
         <div className="lg:hidden fixed inset-x-0 top-[var(--sc-mobile-search-top,64px)] z-50 bg-white border-b border-line px-4 py-3 shadow-sm" style={{ top: (document.querySelector('[data-header]') as HTMLElement | null)?.getBoundingClientRect().bottom ?? 64 }}>
           <SearchBox variant="panel" autoFocus onClose={() => setSearchOpen(false)} />

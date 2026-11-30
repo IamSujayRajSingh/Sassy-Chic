@@ -147,8 +147,8 @@ export function createFirebaseApi(cfg: ClientConfig): Api {
     account: ((op: string, data?: unknown) => callable('account', { op, data: data ?? {} })) as Api['account'],
     admin: ((op: string, data?: unknown) => callable('admin', { op, data: data ?? {} })) as Api['admin'],
     async uploadMedia(file, folder): Promise<MediaItem> {
-      if (!/^(image\/(jpeg|png|webp|avif)|video\/(mp4|webm))$/.test(file.type)) throw new ApiError('invalid-argument', 'Use JPEG, PNG, WebP, AVIF, MP4 or WebM files.');
-      const limit = file.type.startsWith('video/') ? 40 : 10;
+      if (!/^(image\/(jpeg|png|webp|avif)|video\/(mp4|webm)|text\/vtt)$/.test(file.type)) throw new ApiError('invalid-argument', 'Use JPEG, PNG, WebP, AVIF, MP4, WebM or VTT files.');
+      const limit = file.type.startsWith('video/') ? 40 : file.type === 'text/vtt' ? 1 : 10;
       if (file.size > limit * 1024 * 1024) throw new ApiError('invalid-argument', `Files must be under ${limit} MB.`);
       const ext = file.type.split('/')[1]?.replace('jpeg', 'jpg') ?? 'bin';
       const path = `public-media/${folder}/${crypto.randomUUID()}.${ext}`;

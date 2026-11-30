@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/products/ProductCard.astro';
+import NotFound from '../../components/ui/NotFound.astro';
+import Unavailable from '../../components/ui/Unavailable.astro';
+import { catalogue } from '../../lib/catalogue/source';
+import { absoluteUrl, breadcrumbLd, SITE_NAME } from '../../lib/seo';
+import { renderMarkdown } from '@shared/markdown';
+import { formatDateIST } from '@shared/settings';
+import type { BlogPost, PublicProduct, SiteContent } from '@shared/types';
+import type { PublicBlogSummary } from '@shared/services/catalogue';
+
+const slug = String(Astro.params.slug ?? '');
+let content: SiteContent | null = null;
+let post: BlogPost | null = null;
+let products: PublicProduct[] = [];
+let related: PublicBlogSummary[] = [];
+let failed = false;
+try {
+  const source = catalogue();
+  [content, post] = await Promise.all([source.content(), /^[a-z0-9][a-z0-9-]{0,79}$/.test(slug) ? source.blog(slug) : Promise.resolve(null)]);
+  if (post) {
+    const [p, r] = await Promise.all([source.byIds(post.productIds), source.blogs(post.category || null)]);
+    products = p;
+    related = r.posts.filter((x) => x.slug !== slug).slice(0, 3);
+  }
+} catch {
+  failed = true;
+}
+if (failed) Astro.response.status = 503;
+else if (!post) Astro.response.status = 404;
+
+const url = post ? absoluteUrl(`/blogs/${post.slug}`) : '';
+const share = post
+  ? [
+      { label: 'WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}` },
+      { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
+      { label: 'Pinterest', href: `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(url)}${post.coverImage ? `&media=${encodeURIComponent(absoluteUrl(post.coverImage.url))}` : ''}&description=${encodeURIComponent(post.title)}` },
+      { label: 'X', href: `https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encodeURIComponent(post.title)}` },
+    ]
+  : [];
+const collections = post && content ? content.collections.filter((c) => post!.collectionIds.includes(c.id)) : [];
+---
+<BaseLayout
+  seo={post ? {
+    title: post.seoTitle || post.title,
+    description: post.seoDescription || post.excerpt,
+    canonicalPath: `/blogs/${post.slug}`,
+    image: post.coverImage?.url,
+    type: 'article',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt,
+        ...(post.coverImage ? { image: absoluteUrl(post.coverImage.url) } : {}),
+        ...(post.publishedAt ? { datePublished: new Date(post.publishedAt).toISOString() } : {}), dateModified: new Date(post.updatedAt).toISOString(),
+        ...(post.authorName ? { author: { '@type': 'Person', name: post.authorName } } : { author: { '@type': 'Organization', name: SITE_NAME } }),
+        publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: absoluteUrl('/favicon.svg') } },
+        mainEntityOfPage: url,
+      },
+      breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Journal', path: '/blogs' }, { name: post.title, path: `/blogs/${post.slug}` }]),
+    ],
+  } : { title: 'Page not found', noindex: true }}
+  content={content}
+>
+  {failed ? <Unavailable /> : !post ? <NotFound /> : (
+    <article>
+      <header class="container-sc pt-10 text-center lg:pt-16">
+        <nav aria-label="Breadcrumb" class="mb-6 text-xs text-muted"><a href="/blogs" class="hover:text-ink">The Journal</a>{post.category && <> · <a href={`/blogs?category=${encodeURIComponent(post.category)}`} class="hover:text-ink">{post.category}</a></>}</nav>
+        <h1 class="display-xl mx-auto max-w-4xl">{post.title}</h1>
+        {post.excerpt && <p class="mx-auto mt-5 max-w-xl text-lg text-ink-soft">{post.excerpt}</p>}
+        <p class="mt-5 text-xs uppercase tracking-[0.14em] text-muted">{[post.authorName, post.publishedAt ? formatDateIST(post.publishedAt) : ''].filter(Boolean).join(' · ')}</p>
+      </header>
+      {post.coverImage && (
+        <div class="container-sc mt-10"><div class="relative aspect-[16/8] overflow-hidden bg-stone"><img src={post.coverImage.url} alt={post.coverImage.alt} class="absolute inset-0 size-full object-cover" fetchpriority="high" /></div></div>
+      )}
+      <div class="container-sc mt-12">
+        <div class="prose-sc mx-auto max-w-[68ch] text-[1.0625rem]" set:html={renderMarkdown(post.body)} />
+        <div class="mx-auto mt-12 flex max-w-[68ch] flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-6 text-sm">
+          <span class="heading-caps">Share</span>
+          {share.map((s) => <a href={s.href} target="_blank" rel="noopener noreferrer" class="link-inline">{s.label}</a>)}
+        </div>
+        {collections.length > 0 && (
+          <p class="mx-auto mt-6 flex max-w-[68ch] flex-wrap gap-2">{collections.map((c) => <a href={`/collections/${c.id}`} class="pill">{c.name}</a>)}</p>
+        )}
+      </div>
+      {products.length > 0 && (
+        <section class="container-sc section-sc" aria-labelledby="shop-story">
+          <h2 id="shop-story" class="display-lg mb-8">Shop the story</h2>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-4 lg:grid-cols-4">{products.slice(0, 4).map((p) => <ProductCard product={p} />)}</div>
+        </section>
+      )}
+      {related.length > 0 && (
+        <section class="container-sc pb-[var(--sc-section)]" aria-labelledby="more-stories">
+          <h2 id="more-stories" class="section-title mb-6">More from the Journal</h2>
+          <ul class="grid gap-6 sm:grid-cols-3">{related.map((r) => <li><a href={`/blogs/${r.slug}`} class="group block"><span class="relative block aspect-[4/3] overflow-hidden bg-stone">{r.coverImage && <img src={r.coverImage.url} alt={r.coverImage.alt} loading="lazy" class="absolute inset-0 size-full object-cover" />}</span><span class="mt-3 block font-medium group-hover:underline underline-offset-4">{r.title}</span></a></li>)}</ul>
+        </section>
+      )}
+    </article>
+  )}
+</BaseLayout>
+<script>
+  import '../../scripts/card-actions';
+</script>

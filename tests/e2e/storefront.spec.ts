@@ -13,7 +13,8 @@ test('homepage renders campaign, navigation and sections without errors', async 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: /Sassy cuts/i })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Command the Room' })).toBeVisible();
+  await expect(page.getByText('For the woman who leads, not follows.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Sassy Chic home' }).first()).toBeVisible();
   if (isMobile(info.project.name) || info.project.name === 'tablet-768') {
     await page.getByRole('button', { name: 'Open menu' }).click();
@@ -25,8 +26,10 @@ test('homepage renders campaign, navigation and sections without errors', async 
     const nav = page.getByRole('navigation', { name: 'Primary' });
     for (const label of ['Home', 'The New', 'Party', 'Selected for You', 'Bestseller']) await expect(nav.getByRole('link', { name: label })).toBeVisible();
   }
-  await expect(page.getByRole('heading', { name: 'Shop by category' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'New arrivals' })).toBeVisible();
+  for (const h of ['Refined Essentials', 'The Collections', 'New In', 'A look for every plan.', 'Our Edit, For You', 'Cult Favourites', 'The Lookbook']) await expect(page.getByRole('heading', { name: h, exact: true })).toBeVisible();
+  // The approved second campaign is unchanged; winterwear copy is withheld for now.
+  await expect(page.getByRole('heading', { name: 'No rules. Just style.' })).toBeVisible();
+  await expect(page.getByText('Layer up. Stay sassy.')).toHaveCount(0);
   // No fabricated reviews in the sample data → the reviews section is hidden.
   await expect(page.getByRole('heading', { name: 'In their words' })).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -191,4 +194,65 @@ test('admin: role-based navigation, product edit and audited stock adjustment', 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page).toHaveURL(/#\/products\/e2e-test-blazer/);
   await expect(page.getByRole('button', { name: /Add variant/ })).toBeVisible();
+});
+
+test('revision 2: filter tags remove individually and Clear all resets', async ({ page }) => {
+  await page.goto('/collections/all?colour=black&size=m&price=under-2000');
+  const tags = page.getByRole('button', { name: /^Remove filter/ });
+  await expect(tags).toHaveText(['Black', 'Size M', 'Under ₹2,000']);
+  await page.getByRole('button', { name: 'Remove filter Size M' }).click();
+  await expect(page).toHaveURL(/colour=black&price=under-2000$/);
+  await expect(page.getByRole('button', { name: /^Remove filter/ })).toHaveCount(2);
+  await page.getByRole('link', { name: 'Clear all' }).click();
+  await expect(page).toHaveURL(/\/collections\/all$/);
+  await expect(page.getByRole('button', { name: /^Remove filter/ })).toHaveCount(0);
+});
+
+test('revision 2: More menu, footer structure, newsletter consent and cookie preferences', async ({ page }, info) => {
+  await page.goto('/');
+  if (!isMobile(info.project.name) && info.project.name !== 'tablet-768') {
+    await page.getByRole('button', { name: 'More' }).click();
+    const menu = page.getByRole('menu', { name: 'More' });
+    for (const l of ['Blogs', 'Find Your Fit', 'About Us', 'My Account', 'The Lookbook', 'Size Guide', 'Track Order', 'Contact Us', 'FAQs']) await expect(menu.getByRole('menuitem', { name: l })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+  }
+  const footer = page.locator('footer');
+  await page.waitForFunction(() => !document.querySelector('astro-island[component-url*="NewsletterForm"][ssr]'));
+  for (const h of ['Customer Service', 'Policies', 'Brand']) await expect(footer.getByRole('heading', { name: h })).toBeVisible();
+  await expect(footer.getByText('Considered design, made accessible.')).toBeVisible();
+  await expect(footer.getByRole('heading', { name: 'Find us' })).toHaveCount(0); // no official social URLs configured yet
+  await expect(footer.getByRole('heading', { name: 'The Season, First' })).toBeVisible();
+  await footer.getByLabel('Email address').fill('list@example.com');
+  await footer.getByRole('button', { name: 'Join the list' }).click();
+  await expect(footer.getByRole('alert')).toContainText('tick the box');
+  await footer.getByRole('checkbox').check();
+  await footer.getByRole('button', { name: 'Join the list' }).click();
+  await expect(footer.getByRole('status')).toContainText('on the list');
+  await footer.getByRole('button', { name: 'Cookie Preferences' }).click();
+  await expect(page.getByText('Your preferences')).toBeVisible();
+  await page.getByRole('button', { name: 'Essential only' }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sc_consent_v1') || '{}'))).toMatchObject({ decided: true, analytics: false, marketing: false });
+});
+
+test('revision 2: video section, blogs and Find Your Fit', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.getByRole('button', { name: /^Play video/ });
+  await expect(cards).toHaveCount(6);
+  await cards.first().scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => !document.querySelector('astro-island[component-url*="VideoSection"][ssr]'));
+  await cards.first().click();
+  const dialog = page.getByRole('dialog', { name: 'Client video pending' });
+  await expect(dialog).toContainText('Development placeholder');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await page.goto('/blogs');
+  await expect(page.getByRole('heading', { level: 1, name: 'The Journal' })).toBeVisible();
+  await expect(page.getByText('New stories are on their way.')).toBeVisible();
+  await page.goto('/find-your-fit');
+  await page.getByLabel('Bust (in)').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => !document.querySelector('astro-island[component-url*="FitFinder"][ssr]'));
+  await page.getByLabel('Bust (in)').fill('35');
+  await page.getByLabel('Waist (in)').fill('28');
+  await expect(page.getByText('Suggested size:')).toContainText('M');
 });

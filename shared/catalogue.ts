@@ -185,7 +185,8 @@ export function sortProducts(products: PublicProduct[], sort: SortKey): PublicPr
     case 'discount':
       return list.sort((a, b) => b.discountPercent - a.discountPercent || byFeatured(a, b));
     case 'bestselling':
-      return list.sort((a, b) => a.salesRank - b.salesRank || byFeatured(a, b));
+      // Recorded sales first; with no sales data, the curated bestseller label decides. Nothing is invented.
+      return list.sort((a, b) => a.salesRank - b.salesRank || Number(b.labels.includes('bestseller')) - Number(a.labels.includes('bestseller')) || byFeatured(a, b));
     default:
       return list.sort(byFeatured);
   }
@@ -213,7 +214,7 @@ export function facetCounts(products: PublicProduct[]): FacetCounts {
       cur.count += 1;
       fc.colour[k] = cur;
     }
-    p.sizes.forEach((s) => inc(fc.size, s));
+    p.sizes.forEach((s) => inc(fc.size, s.toUpperCase()));
     const band = PRICE_BANDS.find((b) => p.sellingPricePaise >= b.min && p.sellingPricePaise <= b.max);
     if (band) inc(fc.price, band.value);
   }

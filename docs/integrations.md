@@ -37,6 +37,10 @@ Test: use Razorpay test cards/UPI ids in staging; verify success, failure, closi
 - WhatsApp Cloud API: approve templates named `sassy_order_confirmation`, `sassy_order_shipped`, `sassy_order_delivered`, `sassy_order_cancelled`, `sassy_refund_initiated`, `sassy_return_update` with two body parameters (first name, order number). Messages are sent only to customers who opted in at checkout.
 - Messages are queued in `notifications` inside the same transaction as the order change and delivered every 2 minutes with exponential backoff (6 attempts).
 
+## Newsletter
+
+Sign-ups are stored in `newsletterSubscribers` with the exact consent sentence, its version and timestamp; repeat sign-ups are de-duplicated. Each subscriber has an unsubscribe token: include `https://www.sassychic.co.in/unsubscribe?id=<docId>&token=<unsubscribeToken>` in marketing emails (or sync subscribers to your email marketing tool and use its unsubscribe, keeping both in step).
+
 ## Analytics & advertising
 
 Consent banner (essential / analytics / marketing). Tags load only after consent.
@@ -51,6 +55,8 @@ Consent banner (essential / analytics / marketing). Tags load only after consent
 | InitiateCheckout | `begin_checkout` | `InitiateCheckout` | Bag → checkout |
 | AddPaymentInfo | `add_payment_info` | `AddPaymentInfo` | Payment window opened / COD chosen |
 | Purchase | `purchase` | `Purchase` | See below |
+
+The order's `consent.analytics` / `consent.marketing` come from the visitor's **cookie choices** (not the checkout email opt-in, which is stored separately as `consent.emailOffers`), so Conversions API events follow the same consent as the browser Pixel. Withdrawing consent later updates Google Consent Mode and revokes Meta Pixel consent in the open page.
 
 All events carry `currency: INR`, product ids, quantities and values only — no names, emails, phone numbers or payment data.
 

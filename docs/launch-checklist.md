@@ -16,6 +16,8 @@
 - [ ] `Policies approved` ticked in Settings after the client signs off.
 - [ ] Development data removed: production must be populated through the admin/CSV only (the seeder cannot target non-demo projects).
 
+- [ ] Client revision 2: confirm chosen alternative copy, supply social URLs, videos, fonts, winterwear copy, blog articles, verified size charts, trust claims; run `npm run migrate:revision-2` on staging (then production with approval).
+
 ## Go-live (needs explicit client approval)
 
 - [ ] Production Firebase deploy (rules, indexes, functions) — wait for indexes to build.

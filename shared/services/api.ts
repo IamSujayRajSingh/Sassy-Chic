@@ -19,6 +19,7 @@ export const STORE_OPS = {
   cancelOrder: (ctx, actor, d) => orders.cancelByCustomer(ctx, actor, d),
   trackOrder: (ctx, _a, d) => orders.trackOrder(ctx, d),
   subscribe: (ctx, _a, d) => account.subscribeNewsletter(ctx, d),
+  unsubscribe: (ctx, _a, d) => account.unsubscribeNewsletter(ctx, d),
 } satisfies Record<string, Handler>;
 
 /** Signed-in customer operations. */
@@ -73,6 +74,15 @@ export const ADMIN_OPS = {
   listTeam: (ctx, actor) => admin.listTeam(ctx, actor),
   setRole: admin.setRole,
   auditLog: (ctx, actor) => admin.auditLog(ctx, actor),
+  saveSiteCopy: admin.saveSiteCopy,
+  listVideos: (ctx, actor) => admin.listVideos(ctx, actor),
+  saveVideo: admin.saveVideo,
+  reorderVideos: admin.reorderVideos,
+  archiveVideo: admin.archiveVideo,
+  listPosts: (ctx, actor) => admin.listPosts(ctx, actor),
+  savePost: admin.savePost,
+  deletePost: admin.deletePost,
+  saveBlogCategories: admin.saveBlogCategories,
 } satisfies Record<string, Handler>;
 
 export type StoreOp = keyof typeof STORE_OPS;

@@ -1,6 +1,6 @@
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { activeFilterCount, filtersToParams, PRICE_BANDS, SIZE_ORDER, SORT_OPTIONS, type CatalogueFilters, type FacetCounts, type SortKey } from '@shared/catalogue';
+import { activeFilterCount, filtersToParams, PRICE_BANDS, sizeRank, SORT_OPTIONS, type CatalogueFilters, type FacetCounts, type SortKey } from '@shared/catalogue';
 
 interface Option {
   value: string;
@@ -51,8 +51,9 @@ export default function FilterBar({ basePath, filters, facets, total, categories
     collection: collections.filter((c) => c.group === 'edit').map((c) => ({ value: c.id, label: c.name, count: facets.collection[c.id] ?? 0 })).filter((o) => o.count),
     occasion: collections.filter((c) => c.group === 'occasion').map((c) => ({ value: c.id, label: c.name, count: facets.occasion[c.id] ?? 0 })).filter((o) => o.count),
     colour: Object.entries(facets.colour).map(([k, v]) => ({ value: k, label: v.label, count: v.count, hex: v.hex })).sort((a, b) => a.label.localeCompare(b.label)),
-    size: [...SIZE_ORDER].filter((s) => facets.size[s]).map((s) => ({ value: s, label: s, count: facets.size[s] })),
-    price: PRICE_BANDS.map((b) => ({ value: b.value, label: b.label, count: facets.price[b.value] ?? 0 })),
+    // Built from the sizes actually stocked in this result set (any size label, not a fixed list).
+    size: Object.keys(facets.size).sort((a, b) => sizeRank(a) - sizeRank(b) || a.localeCompare(b, 'en', { numeric: true })).map((s) => ({ value: s, label: s, count: facets.size[s] })),
+    price: PRICE_BANDS.map((b) => ({ value: b.value, label: b.label, count: facets.price[b.value] ?? 0 })).filter((o) => o.count > 0 || filters.price.includes(o.value)),
   };
   const labels: Record<ListKey, string> = { category: 'Category', colour: 'Colour', size: 'Size', collection: 'Collection', occasion: 'Occasion', price: 'Price' };
   const pills: ListKey[] = (['category', 'colour', 'size', 'collection', 'price'] as ListKey[]).filter((k) => !hide.includes(k as never) && options[k].length > 0);
@@ -87,7 +88,10 @@ export default function FilterBar({ basePath, filters, facets, total, categories
 
   const count = activeFilterCount(filters);
   const chips: { key: ListKey; value: string; label: string }[] = (Object.keys(options) as ListKey[]).flatMap((k) =>
-    (filters[k] as string[]).map((v) => ({ key: k, value: v, label: options[k].find((o) => o.value === v)?.label ?? v })),
+    (filters[k] as string[]).map((v) => {
+      const label = options[k].find((o) => o.value === v)?.label ?? v;
+      return { key: k, value: v, label: k === 'size' ? `Size ${label}` : label };
+    }),
   );
 
   return (

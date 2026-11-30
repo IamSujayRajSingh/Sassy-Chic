@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout seo={{ title: 'Unsubscribe', noindex: true }} content={null}>
+  <section class="container-sc py-20 text-center">
+    <h1 class="display-lg">The Sassy List</h1>
+    <p class="mx-auto mt-4 max-w-md text-ink-soft" data-unsub-status aria-live="polite">Updating your preferences…</p>
+    <a href="/" class="link-underline mt-8">Back to the store</a>
+  </section>
+</BaseLayout>
+<script>
+  import { getApi, ApiError } from '../lib/api/client';
+  const el = document.querySelector('[data-unsub-status]') as HTMLElement;
+  const q = new URLSearchParams(location.search);
+  (async () => {
+    try {
+      const api = await getApi();
+      await api.store('unsubscribe', { id: q.get('id') ?? '', token: q.get('token') ?? '' });
+      el.textContent = 'You’ve been unsubscribed from Sassy Chic marketing emails. Order updates are not affected.';
+    } catch (e) {
+      el.textContent = e instanceof ApiError ? e.message : 'We couldn’t update your preferences. Please try again or contact us.';
+    }
+  })();
+</script>

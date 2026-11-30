@@ -1,5 +1,6 @@
 import type { CatalogueFilters, ListingResult } from '@shared/catalogue';
-import type { ContentPage, PublicProduct, Review, SiteContent, SizeGuide } from '@shared/types';
+import type { BlogPost, ContentPage, PublicProduct, Review, SiteContent, SizeGuide, VideoCollaboration } from '@shared/types';
+import type { PublicBlogSummary } from '@shared/services/catalogue';
 import { env } from '../env';
 import { FirebaseCatalogueSource } from './firebase-source';
 import { PreviewCatalogueSource } from './preview-source';
@@ -33,6 +34,10 @@ export interface CatalogueSource {
   page(slug: string): Promise<ContentPage | null>;
   sizeGuide(id: string): Promise<SizeGuide | null>;
   reviews(productId: string | null, limit: number): Promise<Review[]>;
+  /** Published collaboration videos (development placeholders only in preview/emulator data). */
+  videos(limit: number): Promise<VideoCollaboration[]>;
+  blogs(category: string | null): Promise<{ posts: PublicBlogSummary[]; categories: string[] }>;
+  blog(slug: string): Promise<BlogPost | null>;
 }
 
 let instance: CatalogueSource | null = null;

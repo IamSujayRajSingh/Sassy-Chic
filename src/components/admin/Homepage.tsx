@@ -1,19 +1,22 @@
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { Announcement, HomepageSection, HomepageSectionType, StoreSettings } from '@shared/types';
+import type { Announcement, HomepageSection, HomepageSectionType, SiteCopy, StoreSettings } from '@shared/types';
+import MessagesEditor from './MessagesEditor';
 import SlideEditor from './SlideEditor';
 import MediaManager from './MediaManager';
 import { adminCall, Badge, Button, Card, Field, Loading, Modal, PageHeader, Select, TextInput, useAdmin } from './ui';
 
 const TYPE_LABEL: Record<HomepageSectionType, string> = {
-  hero: 'Hero campaign', newSeason: 'New this season', categories: 'Shop by category', statement: 'Brand statement (marquee)', splitCampaign: 'Split campaigns',
-  productRail: 'Product rail', occasions: 'Shop by occasion', editorialGrid: 'Editorial product grid', seasonal: 'Seasonal campaign', reviews: 'Customer reviews', newsletter: 'Newsletter',
+  hero: 'Hero campaign', newSeason: 'Seasonal banner', categories: 'Collections (categories)', statement: 'Marquee messages', splitCampaign: 'Split campaigns',
+  productRail: 'Product rail', occasions: 'Occasion edits', editorialGrid: 'Editorial product grid', seasonal: 'Full-width campaign', reviews: 'Customer reviews', newsletter: 'Newsletter',
+  trust: 'Trust pillars (Why Sassy Chic)', videos: 'Videos & collaborations',
 };
 
 export default function Homepage() {
   const { value, loading, reload } = useAdmin('getContent');
   const [sections, setSections] = useState<HomepageSection[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [siteCopy, setSiteCopy] = useState<SiteCopy | null>(null);
   const [qr, setQr] = useState<StoreSettings['qr'] | null>(null);
   const [promo, setPromo] = useState('');
   const [editing, setEditing] = useState<number | null>(null);
@@ -23,6 +26,7 @@ export default function Homepage() {
     if (!value) return;
     setSections([...value.homepage].sort((a, b) => a.sortOrder - b.sortOrder));
     setAnnouncements(value.announcements);
+    setSiteCopy(value.siteCopy);
     setQr(value.settings.qr);
     setPromo(value.settings.promoMessage);
   }, [value]);
@@ -65,18 +69,23 @@ export default function Homepage() {
       </Card>
 
       <Card title="Announcement bar" actions={<Button size="sm" onClick={() => adminCall('saveAnnouncements', announcements, 'Announcements saved')}>Save</Button>}>
-        <div className="space-y-2">
-          {announcements.map((a, i) => (
-            <div key={a.id} className="grid gap-2 sm:grid-cols-[auto_1fr_1fr_auto]">
-              <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={a.enabled} onChange={(e) => setAnnouncements(announcements.map((x, j) => (j === i ? { ...x, enabled: e.target.checked } : x)))} /> On</label>
-              <TextInput value={a.text} maxLength={140} aria-label="Announcement text" onChange={(e) => setAnnouncements(announcements.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
-              <TextInput value={a.href ?? ''} placeholder="Link (optional)" aria-label="Announcement link" onChange={(e) => setAnnouncements(announcements.map((x, j) => (j === i ? { ...x, href: e.target.value || undefined } : x)))} />
-              <Button size="sm" variant="ghost" onClick={() => setAnnouncements(announcements.filter((_, j) => j !== i))}>Remove</Button>
-            </div>
-          ))}
-          {announcements.length < 10 && <Button size="sm" variant="outline" onClick={() => setAnnouncements([...announcements, { id: `a${Date.now().toString(36)}`, text: '', enabled: true }])}><Plus className="size-4" /> Add message</Button>}
-        </div>
+        <MessagesEditor items={announcements} onChange={(v) => setAnnouncements(v as Announcement[])} />
       </Card>
+
+      {siteCopy && (
+        <Card title="Footer & newsletter copy" actions={<Button size="sm" onClick={() => adminCall('saveSiteCopy', siteCopy, 'Copy saved')}>Save</Button>}>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Field label="Footer description (one line per row)"><textarea className="w-full border border-line-strong px-3 py-2 text-sm" rows={3} value={siteCopy.footerDescription.join('\n')} onChange={(e) => setSiteCopy({ ...siteCopy, footerDescription: e.target.value.split('\n').slice(0, 3) })} /></Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Newsletter eyebrow"><TextInput value={siteCopy.newsletter.eyebrow} onChange={(e) => setSiteCopy({ ...siteCopy, newsletter: { ...siteCopy.newsletter, eyebrow: e.target.value } })} /></Field>
+              <Field label="Newsletter headline"><TextInput value={siteCopy.newsletter.title} onChange={(e) => setSiteCopy({ ...siteCopy, newsletter: { ...siteCopy.newsletter, title: e.target.value } })} /></Field>
+              <Field label="Newsletter subline"><TextInput value={siteCopy.newsletter.subtitle} onChange={(e) => setSiteCopy({ ...siteCopy, newsletter: { ...siteCopy.newsletter, subtitle: e.target.value } })} /></Field>
+              <Field label="Button" hint={`Approved options: ${siteCopy.newsletter.ctaOptions.join(' · ')}`}><Select value={siteCopy.newsletter.ctaLabel} onChange={(e) => setSiteCopy({ ...siteCopy, newsletter: { ...siteCopy.newsletter, ctaLabel: e.target.value } })}>{[...new Set([siteCopy.newsletter.ctaLabel, ...siteCopy.newsletter.ctaOptions])].map((o) => <option key={o} value={o}>{o}</option>)}</Select></Field>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-muted">The newsletter consent sentence is fixed legal wording and is stored with each sign-up: “I agree to receive marketing emails from Sassy Chic. Unsubscribe anytime. Privacy policy.”</p>
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Product page promotion" actions={<Button size="sm" onClick={() => adminCall('saveSettings', { promoMessage: promo }, 'Saved')}>Save</Button>}>
@@ -111,9 +120,16 @@ function SectionForm({ section: s, collections, onChange }: { section: HomepageS
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Section type"><Select value={s.type} onChange={(e) => onChange({ ...s, type: e.target.value as HomepageSectionType })}>{Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
         <Field label="Heading"><TextInput value={s.title ?? ''} onChange={(e) => onChange({ ...s, title: e.target.value })} /></Field>
-        <div className="sm:col-span-2"><Field label="Subheading"><TextInput value={s.subtitle ?? ''} onChange={(e) => onChange({ ...s, subtitle: e.target.value })} /></Field></div>
+        <Field label="Eyebrow (optional)"><TextInput value={s.eyebrow ?? ''} onChange={(e) => onChange({ ...s, eyebrow: e.target.value || undefined })} /></Field>
+        <Field label="Subheading (optional)"><TextInput value={s.subtitle ?? ''} onChange={(e) => onChange({ ...s, subtitle: e.target.value })} /></Field>
+        {['categories', 'productRail', 'occasions', 'editorialGrid'].includes(s.type) && (
+          <>
+            <Field label="Section link label" hint="e.g. Shop the Edit"><TextInput value={s.ctaLabel ?? ''} onChange={(e) => onChange({ ...s, ctaLabel: e.target.value || undefined })} /></Field>
+            {s.type !== 'occasions' && <Field label="Section link destination (optional)" hint="Defaults to the collection"><TextInput value={s.ctaHref ?? ''} placeholder="/collections/…" onChange={(e) => onChange({ ...s, ctaHref: e.target.value || undefined })} /></Field>}
+          </>
+        )}
         {(s.type === 'productRail' || s.type === 'editorialGrid') && <Field label="Products from collection"><Select value={s.collectionId ?? 'all'} onChange={(e) => onChange({ ...s, collectionId: e.target.value })}>{collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>}
-        {s.type === 'statement' && <div className="sm:col-span-2"><Field label="Statement phrases" hint="Separate phrases with ·"><TextInput value={s.text ?? ''} onChange={(e) => onChange({ ...s, text: e.target.value })} /></Field></div>}
+        {s.type === 'statement' && !s.messages && <div className="sm:col-span-2"><Field label="Statement phrases (legacy)" hint="Separate phrases with ·"><TextInput value={s.text ?? ''} onChange={(e) => onChange({ ...s, text: e.target.value })} /></Field></div>}
         <Field label="Show from (optional)"><TextInput type="datetime-local" value={toLocal(s.startsAt)} onChange={(e) => onChange({ ...s, startsAt: e.target.value ? new Date(e.target.value).getTime() : null })} /></Field>
         <Field label="Until (optional)"><TextInput type="datetime-local" value={toLocal(s.endsAt)} onChange={(e) => onChange({ ...s, endsAt: e.target.value ? new Date(e.target.value).getTime() : null })} /></Field>
       </div>
@@ -121,6 +137,20 @@ function SectionForm({ section: s, collections, onChange }: { section: HomepageS
       {usesPanels && <SlideEditor slides={s.panels ?? []} onChange={(panels) => onChange({ ...s, panels })} label="Panels" max={s.type === 'editorialGrid' ? 3 : s.type === 'splitCampaign' ? 2 : 1} />}
       {s.type === 'editorialGrid' && <p className="text-xs text-muted">Layout: Product · Product · Campaign / Campaign · Product · Product / Product · Product · Campaign. Needs 3 panels and 6 products.</p>}
       {s.type === 'reviews' && <p className="text-xs text-muted">Shows approved, genuine reviews only. Hidden automatically when there are none.</p>}
+      {s.type === 'statement' && (
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Marquee messages</p>
+          <MessagesEditor items={s.messages ?? []} onChange={(messages) => onChange({ ...s, messages })} />
+        </div>
+      )}
+      {s.type === 'trust' && (
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Pillars</p>
+          <p className="mb-2 text-xs text-warning">Only publish claims that are true for Sassy Chic today (no 24/7 support, same-day dispatch or customer-count claims unless verified).</p>
+          <MessagesEditor items={s.messages ?? []} onChange={(messages) => onChange({ ...s, messages })} withDetail max={6} />
+        </div>
+      )}
+      {s.type === 'videos' && <p className="text-xs text-muted">Cards come from <a href="#/videos" className="underline">Videos &amp; Collaborations</a> (published videos only). The section hides itself when none are published.</p>}
     </div>
   );
 }

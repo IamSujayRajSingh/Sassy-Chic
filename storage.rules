@@ -16,6 +16,10 @@ service firebase.storage {
       return request.resource.size < 10 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
     }
+    function validCaptions() {
+      return request.resource.size < 1024 * 1024
+        && request.resource.contentType.matches('text/vtt');
+    }
     function validVideo() {
       return request.resource.size < 40 * 1024 * 1024
         && request.resource.contentType.matches('video/(mp4|webm)');
@@ -25,9 +29,9 @@ service firebase.storage {
       allow get: if true;
       allow list: if false;
       allow create: if mediaEditor()
-        && folder in ['products', 'banners', 'collections', 'lookbook', 'brand']
-        && file.matches('^[0-9a-f-]{36}[.](jpg|png|webp|avif|mp4|webm)$')
-        && (validImage() || validVideo());
+        && folder in ['products', 'banners', 'collections', 'lookbook', 'brand', 'videos', 'blog']
+        && file.matches('^[0-9a-f-]{36}[.](jpg|png|webp|avif|mp4|webm|vtt)$')
+        && (validImage() || validVideo() || validCaptions());
       // Uploaded media is immutable (cache-forever URLs); replace by uploading a new file.
       allow update, delete: if false;
     }

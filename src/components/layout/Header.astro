@@ -3,6 +3,7 @@ import type { SiteContent } from '@shared/types';
 import Wordmark from './Wordmark.astro';
 import HeaderActions from '../navigation/HeaderActions';
 import MobileMenu from '../navigation/MobileMenu';
+import { MORE_LINKS } from '../navigation/MoreMenu';
 
 interface Props {
   content: SiteContent | null;
@@ -24,12 +25,9 @@ const drawer = {
   categories: (content?.categories ?? []).map((c) => ({ label: c.name, href: `/collections/${c.id}` })),
   occasions: (content?.collections ?? []).filter((c) => c.group === 'occasion').map((c) => ({ label: c.name, href: `/collections/${c.id}` })),
   more: [
-    { label: 'Sale', href: '/collections/sale' },
     { label: 'Shop all', href: '/collections/all' },
-    { label: 'Lookbook', href: '/lookbook' },
-    { label: 'Size guide', href: '/size-guide' },
-    { label: 'Track order', href: '/track-order' },
-    { label: 'Contact & FAQs', href: '/contact' },
+    { label: 'Sale', href: '/collections/sale' },
+    ...MORE_LINKS.filter((l) => l.href !== '/account'),
   ],
 };
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));

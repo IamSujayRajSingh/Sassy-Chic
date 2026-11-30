@@ -1,5 +1,6 @@
 import { filtersToParams, type CatalogueFilters, type ListingResult } from '@shared/catalogue';
-import type { ContentPage, PublicProduct, Review, SiteContent, SizeGuide } from '@shared/types';
+import type { BlogPost, ContentPage, PublicProduct, Review, SiteContent, SizeGuide, VideoCollaboration } from '@shared/types';
+import type { PublicBlogSummary } from '@shared/services/catalogue';
 import { CatalogueUnavailableError, type CatalogueSource, type ListingScope, type Suggestion } from './source';
 
 /**
@@ -86,5 +87,17 @@ export class FirebaseCatalogueSource implements CatalogueSource {
 
   async reviews(productId: string | null, limit: number) {
     return (await this.get<{ reviews: Review[] }>('reviews', { ...(productId ? { productId } : {}), limit: String(limit) }, 300))?.reviews ?? [];
+  }
+
+  async videos(limit: number) {
+    return (await this.get<{ videos: VideoCollaboration[] }>('videos', { limit: String(limit) }, 120))?.videos ?? [];
+  }
+
+  async blogs(category: string | null) {
+    return (await this.get<{ posts: PublicBlogSummary[]; categories: string[] }>('blogs', category ? { category } : {}, 120)) ?? { posts: [], categories: [] };
+  }
+
+  async blog(slug: string) {
+    return (await this.get<{ post: BlogPost }>('blog', { slug }, 120))?.post ?? null;
   }
 }

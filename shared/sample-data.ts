@@ -7,9 +7,10 @@
 import { searchTokens, slugify, availabilityFor, sizeRank } from './catalogue';
 import { discountPercent } from './money';
 import { DEFAULT_SETTINGS, publicSettings } from './settings';
+import { activeCouponCodes, resolveAnnouncements, resolveSections } from './content-rules';
 import type {
   Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, MediaItem, Product, ProductLabel,
-  ProductVariant, PublicProduct, SiteContent, SizeGuide, Announcement,
+  ProductVariant, PublicProduct, SiteContent, SizeGuide, Announcement, SiteCopy, VideoCollaboration,
 } from './types';
 
 const T0 = Date.UTC(2026, 9, 1); // 1 Oct 2026
@@ -32,10 +33,11 @@ export const COLLECTIONS: Collection[] = [
   edit('bestsellers', 'Bestsellers', 'The pieces everyone keeps coming back for.', [{ field: 'label', value: 'bestseller' }], 2),
   { ...edit('selected-for-you', 'Selected for You', 'Hand-picked by the Sassy Chic studio.', [], 3), kind: 'manual' },
   edit('sale', 'Sale', 'Best-loved pieces at their best prices.', [{ field: 'label', value: 'sale' }], 4),
-  occasion('work-wear', 'Work Wear', 'Boardroom-ready tailoring and polished separates.', 1),
-  occasion('party-wear', 'Party Wear', 'Satin, slip and statement — made for the late plans.', 2),
-  occasion('casual-outings', 'Casual Outings', 'Weekend denim, easy tees and brunch-ready layers.', 3),
-  occasion('vacation-edit', 'Vacation Edit', 'Linen, ruffles and resort prints for the getaway.', 4),
+  // Client revision 2: editorial display names; ids/URLs unchanged. shortName = client's alternative.
+  { ...occasion('work-wear', 'The Office Edit', 'Boardroom-ready tailoring and polished separates.', 1), shortName: 'Desk' },
+  { ...occasion('party-wear', 'The Evening Edit', 'Satin, slip and statement — made for the late plans.', 2), shortName: 'Dusk' },
+  { ...occasion('casual-outings', 'The Everyday Edit', 'Weekend denim, easy tees and brunch-ready layers.', 3), shortName: 'Weekend' },
+  { ...occasion('vacation-edit', 'The Resort Edit', 'Linen, ruffles and resort prints for the getaway.', 4), shortName: 'Getaway' },
 ];
 
 /** Manual membership for "Selected for You" (curated, not personalised). */
@@ -105,7 +107,8 @@ RAW.forEach((r, index) => {
     modelInformation: 'Model is 5\'8" (173 cm) and wears size S. (Placeholder — replace with actual model details.)', sizeGuideId: r.cat === 'bottoms' ? 'bottoms' : 'apparel',
     specifications: r.specs.map(([label, value]) => ({ label, value })), media, labels: r.label ? [LABEL[r.label] as ProductLabel] : [],
     seoTitle: `${r.name} | Sassy Chic`, seoDescription: r.short, status: 'published', featuredRank: n * 10,
-    salesCount: r.label === 'best' ? 120 - n : 40 - n, hsnCode: '6204', publishedAt: created, createdAt: created, updatedAt: created, devData: true,
+    // No real sales yet: Bestselling sort falls back to the curated bestseller label.
+    salesCount: 0, hsnCode: '6204', publishedAt: created, createdAt: created, updatedAt: created, devData: true,
   });
   r.colours.forEach((ci, cIndex) => {
     const [colour, hex] = COLOURS[ci] ?? COLOURS[0];
@@ -186,14 +189,11 @@ export function projectProduct(p: Product, variants: ProductVariant[], collectio
   };
 }
 
-export function rankBySales(products: Product[]): Map<string, number> {
-  return new Map([...products].sort((a, b) => b.salesCount - a.salesCount || a.featuredRank - b.featuredRank).map((p, i) => [p.id, i + 1]));
-}
 
 export function samplePublicProducts(): PublicProduct[] {
-  const ranks = rankBySales(SAMPLE_PRODUCTS);
+  // Same rank formula as the Firestore projection: lower = more units sold; ties when there are no sales.
   return SAMPLE_PRODUCTS.filter((p) => p.status === 'published').map((p) =>
-    projectProduct(p, SAMPLE_VARIANTS.filter((v) => v.productId === p.id), COLLECTIONS, CATEGORIES, ranks.get(p.id) ?? 999),
+    projectProduct(p, SAMPLE_VARIANTS.filter((v) => v.productId === p.id), COLLECTIONS, CATEGORIES, 1_000_000 - (p.salesCount || 0)),
   );
 }
 
@@ -203,54 +203,100 @@ export const HOMEPAGE: HomepageSection[] = [
   {
     id: 'hero', type: 'hero', enabled: true, sortOrder: 1,
     slides: [{
-      id: 'hero-1', eyebrow: 'The new season', title: 'Sassy cuts. Chic always.', subtitle: 'Sharp tailoring, liquid satin and pieces that walk in like they own the room.',
-      cta: { label: 'Shop the new', href: '/collections/the-new' }, desktop: camp('hero-desktop.webp', 'Two models in black and burgundy tailoring against a sunlit concrete wall', 1920, 1080),
+      id: 'hero-1', eyebrow: 'The new season', title: 'Command the Room', subtitle: 'For the woman who leads, not follows.',
+      cta: { label: 'Explore', href: '/collections/the-new' }, desktop: camp('hero-desktop.webp', 'Two models in black and burgundy tailoring against a sunlit concrete wall', 1920, 1080),
       mobile: camp('hero-mobile.webp', 'Model in a burgundy blazer and black wide-leg trousers', 900, 1440), align: 'center', tone: 'light',
+      copyOptions: {
+        titles: ['Command the Room', 'Poise, Perfected'],
+        subtitles: ['For the woman who leads, not follows.', 'What’s new, what’s next, what’s yours.', 'Made for the woman who knows her style.'],
+        ctaLabels: ['Explore'],
+      },
     }],
   },
   {
-    id: 'new-season', type: 'newSeason', enabled: true, sortOrder: 2, title: 'New this season', subtitle: 'A collection of considered silhouettes — made to be worn your way.',
-    panels: [{ id: 'ns-1', title: 'New this season', subtitle: 'A collection of considered silhouettes — made to be worn your way.', cta: { label: 'Discover', href: '/collections/the-new' }, desktop: camp('new-season.webp', 'Model in a burgundy oversized blazer', 1200, 1500), mobile: null, align: 'left', tone: 'light' }],
+    id: 'new-season', type: 'newSeason', enabled: true, sortOrder: 2, title: 'Refined Essentials', subtitle: 'Considered silhouettes, made to be worn your way.',
+    panels: [{ id: 'ns-1', eyebrow: 'Just dropped', title: 'Refined Essentials', subtitle: 'Considered silhouettes, made to be worn your way.', cta: { label: 'Discover', href: '/collections/the-new' }, desktop: camp('new-season.webp', 'Model in a burgundy oversized blazer', 1200, 1500), mobile: null, align: 'left', tone: 'light' }],
   },
-  { id: 'categories', type: 'categories', enabled: true, sortOrder: 3, title: 'Shop by category' },
-  { id: 'statement', type: 'statement', enabled: true, sortOrder: 4, text: 'No rules. Just style. · Elevate. Express. Own. · Dress loud, live chic. · Sassy cuts. Chic always.' },
+  { id: 'categories', type: 'categories', enabled: true, sortOrder: 3, title: 'The Collections', ctaLabel: 'Shop the Edit', ctaHref: '/collections/all' },
+  {
+    id: 'statement', type: 'statement', enabled: true, sortOrder: 4,
+    text: 'No rules. Just style. · Elevate. Express. Own. · Dress loud, live chic. · Sassy cuts. Chic always.',
+    messages: [
+      { id: 'm1', text: 'The New', href: '/collections/the-new', enabled: true },
+      { id: 'm2', text: 'Free Delivery over {freeShippingThreshold}', enabled: true, requires: ['freeShipping'] },
+      { id: 'm3', text: 'Easy Returns', href: '/policies/returns', enabled: true, requires: ['returns'] },
+      { id: 'm4', text: 'Considered Silhouettes', enabled: true },
+    ],
+  },
   {
     id: 'split', type: 'splitCampaign', enabled: true, sortOrder: 5,
     panels: [
+      // Approved by the client — keep unchanged.
       { id: 'split-1', title: 'No rules. Just style.', subtitle: 'Sassy essentials, made for every you. Elevate. Express. Own.', cta: { label: 'Shop now', href: '/collections/party-wear' }, desktop: camp('split-left.webp', 'Model in a draped black gown and leather boots', 1000, 1300), mobile: null, align: 'center', tone: 'light' },
-      { id: 'split-2', title: 'Classic fashion.', subtitle: 'Made with care, built to stay in your wardrobe.', cta: { label: 'Shop now', href: '/collections/work-wear' }, desktop: camp('split-right.webp', 'Model in a burgundy blazer with hands in pockets', 1000, 1300), mobile: null, align: 'center', tone: 'light' },
+      { id: 'split-2', title: 'Classic fashion.', subtitle: 'Cut to flatter. Made to last.', cta: { label: 'Shop now', href: '/collections/work-wear' }, desktop: camp('split-right.webp', 'Model in a burgundy blazer with hands in pockets', 1000, 1300), mobile: null, align: 'center', tone: 'light' },
     ],
   },
-  { id: 'new-arrivals', type: 'productRail', enabled: true, sortOrder: 6, title: 'New arrivals', subtitle: 'Just landed in the studio.', collectionId: 'the-new' },
-  { id: 'occasions', type: 'occasions', enabled: true, sortOrder: 7, title: 'Dress for every plan' },
-  { id: 'selected', type: 'productRail', enabled: true, sortOrder: 8, title: 'Selected for you', subtitle: 'Hand-picked by our stylists this week.', collectionId: 'selected-for-you' },
-  { id: 'bestsellers', type: 'productRail', enabled: true, sortOrder: 9, title: 'Bestsellers', subtitle: 'The pieces everyone keeps coming back for.', collectionId: 'bestsellers' },
+  { id: 'new-arrivals', type: 'productRail', enabled: true, sortOrder: 6, title: 'New In', collectionId: 'the-new', ctaLabel: 'Shop the Edit' },
+  { id: 'occasions', type: 'occasions', enabled: true, sortOrder: 7, title: 'A look for every plan.', ctaLabel: 'Shop the Edit' },
+  { id: 'selected', type: 'productRail', enabled: true, sortOrder: 8, title: 'Our Edit, For You', collectionId: 'selected-for-you', ctaLabel: 'Shop the Edit' },
+  { id: 'bestsellers', type: 'productRail', enabled: true, sortOrder: 9, title: 'Cult Favourites', collectionId: 'bestsellers', ctaLabel: 'Shop the Edit' },
   {
-    id: 'editorial-grid', type: 'editorialGrid', enabled: true, sortOrder: 10, title: 'Dress the moment', collectionId: 'all',
+    id: 'editorial-grid', type: 'editorialGrid', enabled: true, sortOrder: 10, title: 'The Lookbook', collectionId: 'all', ctaLabel: 'Shop the Edit', ctaHref: '/collections/all',
     panels: [
-      { id: 'eg-1', title: 'Liquid satin, after dark.', cta: { label: 'Shop party wear', href: '/collections/party-wear' }, desktop: camp('editorial-1.webp', 'Black satin slip dress on a model', 900, 1200), mobile: null, align: 'center', tone: 'light' },
-      { id: 'eg-2', title: 'Tailoring with a point of view.', cta: { label: 'Shop work wear', href: '/collections/work-wear' }, desktop: camp('editorial-2.webp', 'Brown three-piece suit on a model', 900, 1200), mobile: null, align: 'center', tone: 'light' },
-      { id: 'eg-3', title: 'Texture, all season.', cta: { label: 'Shop co-ords', href: '/collections/co-ord-sets' }, desktop: camp('editorial-3.webp', 'Ivory tweed jacket and skirt on a model', 900, 1200), mobile: null, align: 'center', tone: 'light' },
+      { id: 'eg-1', title: 'The Evening Slip', cta: { label: 'Discover', href: '/collections/party-wear' }, desktop: camp('editorial-1.webp', 'Black satin slip dress on a model', 900, 1200), mobile: null, align: 'center', tone: 'light' },
+      { id: 'eg-2', title: 'The Art of the Suit', cta: { label: 'Shop tailoring', href: '/collections/work-wear' }, desktop: camp('editorial-2.webp', 'Brown three-piece suit on a model', 900, 1200), mobile: null, align: 'center', tone: 'light' },
+      { id: 'eg-3', title: 'The Tweed Edit', cta: { label: 'Shop co-ords', href: '/collections/co-ord-sets' }, desktop: camp('editorial-3.webp', 'Ivory tweed jacket and skirt on a model', 900, 1200), mobile: null, align: 'center', tone: 'light' },
     ],
   },
   {
+    // Client: no messaging until final winterwear styles are ready. Copy is kept (hidden) for reference only.
     id: 'seasonal', type: 'seasonal', enabled: true, sortOrder: 11,
-    panels: [{ id: 'season-1', eyebrow: 'Winterwear', title: 'Layer up. Stay sassy.', subtitle: 'Longline coats, faux leather and cosy knits.', cta: { label: 'Shop winterwear', href: '/collections/winterwear' }, desktop: camp('seasonal.webp', 'Camel coat, ivory tweed and brown tailoring looks', 1800, 700), mobile: camp('seasonal-mobile.webp', 'Model in a camel longline coat', 900, 1200), align: 'center', tone: 'light' }],
+    panels: [{ id: 'season-1', eyebrow: 'Winterwear', title: 'Layer up. Stay sassy.', subtitle: 'Longline coats, faux leather and cosy knits.', cta: { label: 'Shop winterwear', href: '/collections/winterwear' }, desktop: camp('seasonal.webp', 'Camel coat, ivory tweed and brown tailoring looks', 1800, 700), mobile: camp('seasonal-mobile.webp', 'Model in a camel longline coat', 900, 1200), align: 'center', tone: 'light', hideText: true }],
   },
   { id: 'reviews', type: 'reviews', enabled: true, sortOrder: 12, title: 'In their words' },
+  {
+    // Optional; disabled until Sassy Chic confirms each claim is true for its operations.
+    id: 'trust', type: 'trust', enabled: false, sortOrder: 13, title: 'Why Sassy Chic', subtitle: 'Considered design. Confident style. Everyday versatility.',
+    messages: [
+      { id: 't1', icon: 'design', text: 'Considered Design', detail: 'Cuts, fabrics and finishes chosen to last beyond a season.', enabled: true },
+      { id: 't2', icon: 'support', text: 'Customer Support', detail: 'Real people to help with sizing, orders and returns.', enabled: true },
+      { id: 't3', icon: 'exchange', text: 'Easy Exchanges', detail: 'Exchanges within {exchangeDays} days of delivery.', enabled: true, requires: ['exchanges'] },
+      { id: 't4', icon: 'secure', text: 'Secure Payments', detail: 'UPI, cards, net banking and wallets via a trusted gateway.', enabled: true },
+      { id: 't5', icon: 'delivery', text: 'Delivery Across India', detail: 'Check delivery for your PIN code on any product.', enabled: true },
+    ],
+  },
+  { id: 'videos', type: 'videos', enabled: true, sortOrder: 14, eyebrow: 'The Sassy community', title: 'Chic in Real Life', subtitle: 'Real women. Real style. Worn your way.' },
 ];
 
 export const ANNOUNCEMENTS: Announcement[] = [
-  { id: 'a1', text: 'Free shipping on orders above ₹2,999', enabled: true },
-  { id: 'a2', text: 'Extra 10% off with code SASSY10', href: '/collections/the-new', enabled: true },
-  { id: 'a3', text: '15-day easy exchanges', href: '/policies/returns', enabled: true },
+  { id: 'a1', text: 'Complimentary shipping on orders above {freeShippingThreshold}', enabled: true, requires: ['freeShipping'] },
+  { id: 'a2', text: 'Enjoy 10% off with code SASSY10', href: '/collections/the-new', enabled: true, requires: ['coupon:SASSY10'] },
+  { id: 'a3', text: 'Exchanges within {exchangeDays} days', href: '/policies/returns', enabled: true, requires: ['exchanges'] },
 ];
 
+export const SITE_COPY: SiteCopy = {
+  footerDescription: ['Premium women’s western wear.', 'Considered design, made accessible.'],
+  newsletter: { eyebrow: 'The Sassy list', title: 'The Season, First', subtitle: 'Early access to new collections', ctaLabel: 'Join the list', ctaOptions: ['Join the list', 'Join'] },
+};
+
+/** Footer columns (Underneat reference structure, Sassy Chic content). `#cookie-preferences` opens the consent panel. */
 export const FOOTER: FooterLinkGroup[] = [
-  { title: 'Shop', links: [...CATEGORIES.map((c) => ({ label: c.name, href: `/collections/${c.id}` })), { label: 'Sale', href: '/collections/sale' }] },
-  { title: 'Help', links: [{ label: 'Track order', href: '/track-order' }, { label: 'Size guide', href: '/size-guide' }, { label: 'Returns & exchanges', href: '/policies/returns' }, { label: 'Shipping', href: '/policies/shipping' }, { label: 'Contact & FAQs', href: '/contact' }] },
-  { title: 'Company', links: [{ label: 'About us', href: '/about' }, { label: 'Lookbook', href: '/lookbook' }, { label: 'Privacy policy', href: '/policies/privacy' }, { label: 'Terms & conditions', href: '/policies/terms' }] },
+  { title: 'Customer Service', links: [{ label: 'Track Order', href: '/track-order' }, { label: 'Return / Exchange', href: '/account' }, { label: 'Size Guide', href: '/size-guide' }, { label: 'Find Your Fit', href: '/find-your-fit' }, { label: 'FAQs', href: '/contact#frequently-asked-questions' }, { label: 'Contact Us', href: '/contact' }, { label: 'My Account', href: '/account' }] },
+  { title: 'Policies', links: [{ label: 'Privacy Policy', href: '/policies/privacy' }, { label: 'Terms & Conditions', href: '/policies/terms' }, { label: 'Shipping / Delivery', href: '/policies/shipping' }, { label: 'Returns & Exchange', href: '/policies/returns' }, { label: 'Cookie Preferences', href: '#cookie-preferences' }] },
+  { title: 'Brand', links: [{ label: 'About Us', href: '/about' }, { label: 'The Lookbook', href: '/lookbook' }, { label: 'Blogs', href: '/blogs' }, { label: 'The Collections', href: '/collections/all' }] },
 ];
+
+export const BLOG_CATEGORIES = ['Style Guides', 'Seasonal Trends', 'Fashion Inspiration', 'Wardrobe Essentials', 'Styling Tips', 'Behind the Brand'];
+
+/**
+ * DEVELOPMENT placeholders for the video section. Shown only in the local preview (devData) and clearly
+ * labelled; production shows published client videos only.
+ */
+export const DEV_VIDEO_PLACEHOLDERS: VideoCollaboration[] = ['midnight-slip-dress', 'tailored-blazer-jumpsuit', 'linen-wrap-midi-dress', 'ivory-tweed-co-ord-set', 'high-rise-straight-jeans', 'satin-cowl-neck-top'].map((slug, i) => ({
+  id: `placeholder-${i + 1}`, title: 'Client video pending', creatorName: 'Placeholder', description: 'Development placeholder — replace with an approved creator or customer video in Admin → Videos & Collaborations.',
+  videoType: 'upload', videoUrl: '', externalVideoUrl: '', thumbnailUrl: `/images/dev/p/${slug}-1.webp`, captionsUrl: '', productId: slug, collectionId: '', ctaLabel: 'Shop the look', ctaUrl: `/products/${slug}`,
+  displayOrder: i + 1, isPublished: false, archived: false, createdAt: T0, updatedAt: T0, placeholder: true,
+}));
 
 export const PAGES: ContentPage[] = [
   { slug: 'about', title: 'About Sassy Chic', updatedAt: T0, seoDescription: 'Sassy Chic is accessible premium women’s western wear, designed in India.', body: '## Sassy cuts. Chic always.\n\nSassy Chic designs women’s western wear for the ones who walk in like they own the room — sharp tailoring, liquid satin, considered denim and pieces made to be worn your way.\n\n## Accessible premium\n\nWe obsess over fit, fabric and finish so that each piece earns its place in your wardrobe — at a price that makes sense.\n\n*This page is placeholder copy. Replace it with the brand story approved by Sassy Chic.*' },
@@ -259,7 +305,8 @@ export const PAGES: ContentPage[] = [
   { slug: 'returns', title: 'Returns & exchanges', updatedAt: T0, body: '## Returns & exchanges\n\n**Provisional policy — pending approval by Sassy Chic.**\n\n- Request an exchange or return within 15 days of delivery from your account or the order tracking page.\n- Items must be unworn, unwashed and with all tags attached.\n- Refunds are processed to the original payment method within 5–7 business days of the returned item passing quality checks.\n- Cash on delivery refunds are issued to a bank account or as store credit, as agreed with customer care.' },
   { slug: 'privacy', title: 'Privacy policy', updatedAt: T0, body: '## Privacy policy\n\n**Placeholder — this policy must be drafted or reviewed by the client’s legal adviser before launch, including compliance with India’s Digital Personal Data Protection Act, 2023.**\n\n- We collect the information needed to process your orders: name, contact details and delivery address.\n- Payments are processed by our payment partner; we do not store card numbers or UPI PINs.\n- Analytics and marketing cookies are used only with your consent, which you can change at any time.\n- You can request deletion of your account from your account page.' },
   { slug: 'terms', title: 'Terms & conditions', updatedAt: T0, body: '## Terms & conditions\n\n**Placeholder — to be supplied by the client’s legal adviser before launch.**\n\nPrices are in Indian Rupees and inclusive of applicable taxes. Orders are confirmed once payment is verified or, for cash on delivery, once the order is accepted.' },
-  { slug: 'size-guide', title: 'Size guide', updatedAt: T0, body: '## Find your fit\n\nMeasure over light clothing. If you are between sizes, each product page notes whether to size up or down.' },
+  { slug: 'size-guide', title: 'Size guide', updatedAt: T0, body: '## Find your fit\n\nMeasure over light clothing. If you are between sizes, each product page notes whether to size up or down. For step-by-step measuring help and a size suggestion, see [Find Your Fit](/find-your-fit).' },
+  { slug: 'find-your-fit', title: 'Find Your Fit', updatedAt: T0, seoDescription: 'How to measure yourself and choose your Sassy Chic size.', body: '## How to measure\n\nUse a soft tape measure over light clothing or underwear. Keep the tape level and snug, but not tight.\n\n### Bust\n\nMeasure around the fullest part of your bust, keeping the tape straight across your back.\n\n### Waist\n\nMeasure around your natural waist — the narrowest part of your torso, usually just above the navel.\n\n### Hips\n\nStand with your feet together and measure around the fullest part of your hips and seat.\n\n## Choosing between sizes\n\nEach product page notes how the piece fits (for example relaxed, tailored or bias cut). If you are between sizes, follow that note. For anything else, [contact us](/contact) and we will help you choose.' },
   { slug: 'lookbook', title: 'Lookbook', updatedAt: T0, body: 'Our season, styled. Every look links back to the pieces in it.' },
 ];
 
@@ -267,13 +314,16 @@ export const SAMPLE_COUPONS: Coupon[] = [
   { code: 'SASSY10', description: '10% off your order (provisional promotion)', type: 'percent', value: 10, maxDiscountPaise: null, minOrderPaise: 0, productIds: [], collectionIds: [], categoryIds: [], firstOrderOnly: false, usageLimit: null, perCustomerLimit: 1, usedCount: 0, startsAt: null, endsAt: null, active: true },
 ];
 
-export function sampleSiteContent(): SiteContent {
+export function sampleSiteContent(now = Date.now()): SiteContent {
+  const settings = publicSettings(DEFAULT_SETTINGS);
+  const ctx = { settings, activeCoupons: activeCouponCodes(SAMPLE_COUPONS, now) };
   return {
-    announcements: ANNOUNCEMENTS,
+    announcements: resolveAnnouncements(ANNOUNCEMENTS, ctx),
+    copy: SITE_COPY,
     categories: CATEGORIES,
     collections: COLLECTIONS,
-    homepage: HOMEPAGE,
-    settings: publicSettings(DEFAULT_SETTINGS),
+    homepage: resolveSections(HOMEPAGE, ctx),
+    settings,
     footer: FOOTER,
     devData: true,
   };

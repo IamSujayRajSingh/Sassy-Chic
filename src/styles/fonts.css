@@ -1,0 +1,14 @@
+/*
+ * Licensed brand fonts — enable when Sassy Chic supplies the webfont files.
+ * 1. Put the .woff2 files in public/fonts/ (check the licence covers web use on sassychic.co.in).
+ * 2. Uncomment the blocks below (file names must match).
+ * 3. tokens.css already lists 'Domaine Display' and 'TT Chocolates' first, so no component changes are needed.
+ *    Optionally remove the interim Playfair/Figtree imports from global.css afterwards.
+ *
+ * @font-face { font-family: 'Domaine Display'; src: url('/fonts/DomaineDisplay-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+ * @font-face { font-family: 'Domaine Display'; src: url('/fonts/DomaineDisplay-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+ * @font-face { font-family: 'TT Chocolates'; src: url('/fonts/TTChocolates-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+ * @font-face { font-family: 'TT Chocolates'; src: url('/fonts/TTChocolates-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+ * @font-face { font-family: 'TT Chocolates'; src: url('/fonts/TTChocolates-DemiBold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+ * @font-face { font-family: 'TT Chocolates'; src: url('/fonts/TTChocolates-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+ */

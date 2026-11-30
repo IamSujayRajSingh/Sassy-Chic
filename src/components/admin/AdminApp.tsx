@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react';
-import { Boxes, ClipboardList, FileText, Image, LayoutDashboard, LogOut, MessageSquare, Package, RotateCcw, Settings, ShieldCheck, Tag, Users, FolderTree } from 'lucide-react';
+import { Boxes, ClipboardList, FileText, Film, Image, LayoutDashboard, LogOut, MessageSquare, Newspaper, Package, RotateCcw, Settings, ShieldCheck, Tag, Users, FolderTree } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ADMIN_ROLES, can, type Permission } from '@shared/roles';
 import type { AdminRole } from '@shared/types';
@@ -22,6 +22,8 @@ const Pages = lazy(() => import('./Pages'));
 const SettingsView = lazy(() => import('./SettingsView'));
 const Reviews = lazy(() => import('./Reviews'));
 const Team = lazy(() => import('./Team'));
+const Videos = lazy(() => import('./Videos'));
+const Blog = lazy(() => import('./Blog'));
 
 interface Route {
   path: string;
@@ -40,6 +42,8 @@ const ROUTES: Route[] = [
   { path: 'collections', label: 'Collections', icon: FolderTree, permission: 'content:write', group: 'Catalogue' },
   { path: 'coupons', label: 'Coupons', icon: Tag, permission: 'coupons:write', group: 'Marketing' },
   { path: 'homepage', label: 'Homepage & banners', icon: Image, permission: 'content:write', group: 'Content' },
+  { path: 'videos', label: 'Videos & Collaborations', icon: Film, permission: 'content:write', group: 'Content' },
+  { path: 'blog', label: 'Blog', icon: Newspaper, permission: 'content:write', group: 'Content' },
   { path: 'pages', label: 'Pages & size guides', icon: FileText, permission: 'content:write', group: 'Content' },
   { path: 'reviews', label: 'Reviews', icon: MessageSquare, permission: 'content:write', group: 'Content' },
   { path: 'settings', label: 'Settings', icon: Settings, permission: 'settings:write', group: 'Admin' },
@@ -111,6 +115,8 @@ export default function AdminApp() {
       case 'coupons': return <Coupons />;
       case 'homepage': return <Homepage />;
       case 'collections': return <Collections />;
+      case 'videos': return <Videos />;
+      case 'blog': return <Blog />;
       case 'pages': return <Pages />;
       case 'settings': return <SettingsView />;
       case 'reviews': return <Reviews />;

@@ -19,6 +19,7 @@ export const getOrder = callable({ name: 'getOrder', perMinute: 30 }, (ctx, acto
 export const cancelOrder = callable({ name: 'cancelOrder', perMinute: 5 }, (ctx, actor, data) => STORE_OPS.cancelOrder(ctx, actor, data));
 export const trackOrder = callable({ name: 'trackOrder', perMinute: 6 }, (ctx, actor, data) => STORE_OPS.trackOrder(ctx, actor, data));
 export const subscribe = callable({ name: 'subscribe', perMinute: 4 }, (ctx, actor, data) => STORE_OPS.subscribe(ctx, actor, data));
+export const unsubscribe = callable({ name: 'unsubscribe', perMinute: 6 }, (ctx, actor, data) => STORE_OPS.unsubscribe(ctx, actor, data));
 
 /* ---------- Signed-in customer ---------- */
 const opSchema = z.object({ op: z.string().max(40), data: z.unknown().optional() });

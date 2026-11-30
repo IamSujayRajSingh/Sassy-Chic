@@ -29,6 +29,14 @@ export default function SlideEditor({ slides, onChange, max = 5, label = 'Slides
               <p className="mb-1 text-xs font-medium text-ink-soft">Mobile image (optional)</p>
               <MediaManager value={s.mobile ? [s.mobile] : []} onChange={(m: MediaItem[]) => set(i, { mobile: m[0] ?? null })} folder="banners" max={1} kinds={['campaign']} />
             </div>
+            {(s.copyOptions?.titles?.length || s.copyOptions?.subtitles?.length) ? (
+              <div className="lg:col-span-2 bg-canvas p-3 text-xs">
+                <p className="mb-2 font-medium text-ink-soft">Client-approved alternatives — click to use</p>
+                {s.copyOptions?.titles?.length ? <p className="mb-1 flex flex-wrap gap-1.5"><span className="w-16 text-muted">Headline</span>{s.copyOptions.titles.map((t) => <button key={t} type="button" className={`chip ${s.title === t ? '!bg-ink !text-white' : ''}`} onClick={() => set(i, { title: t })}>{t}</button>)}</p> : null}
+                {s.copyOptions?.subtitles?.length ? <p className="flex flex-wrap gap-1.5"><span className="w-16 text-muted">Subline</span>{s.copyOptions.subtitles.map((t) => <button key={t} type="button" className={`chip ${s.subtitle === t ? '!bg-ink !text-white' : ''}`} onClick={() => set(i, { subtitle: t })}>{t}</button>)}</p> : null}
+              </div>
+            ) : null}
+            <label className="lg:col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={!!s.hideText} onChange={(e) => set(i, { hideText: e.target.checked })} /> Show image only (hide eyebrow, headline, description and link text)</label>
             <Field label="Eyebrow (optional)"><TextInput value={s.eyebrow ?? ''} onChange={(e) => set(i, { eyebrow: e.target.value })} /></Field>
             <Field label="Title"><TextInput value={s.title} onChange={(e) => set(i, { title: e.target.value })} /></Field>
             <div className="lg:col-span-2"><Field label="Description"><TextInput value={s.subtitle ?? ''} onChange={(e) => set(i, { subtitle: e.target.value })} /></Field></div>

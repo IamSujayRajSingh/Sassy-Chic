@@ -8,7 +8,7 @@ import { inputCls } from './ui';
 interface Props {
   value: MediaItem[];
   onChange: (v: MediaItem[]) => void;
-  folder: 'products' | 'banners' | 'collections' | 'lookbook' | 'brand';
+  folder: 'products' | 'banners' | 'collections' | 'lookbook' | 'brand' | 'videos' | 'blog';
   max?: number;
   colours?: string[];
   kinds?: string[];

@@ -25,6 +25,17 @@ All money is integer **paise**; all timestamps are **UTC epoch milliseconds**. T
 | `homepageSections/{id}` | type, enabled, sortOrder, copy, `collectionId`, `slides[]`/`panels[]` (desktop/mobile media, CTA, schedule), schedule |
 | `pages/{slug}` | title, safe-markdown body, SEO |
 
+## Editorial (client revision 2)
+
+| Path | Contents |
+| --- | --- |
+| `settings/siteCopy` | `footerDescription[]`, `newsletter { eyebrow, title, subtitle, ctaLabel, ctaOptions[] }` |
+| `settings/blog` | `categories[]` |
+| `videoCollaborations/{id}` | title, creatorName, description, `videoType` (upload/youtube/instagram), videoUrl, externalVideoUrl, thumbnailUrl, captionsUrl, productId, collectionId, ctaLabel, ctaUrl, displayOrder, isPublished, archived, timestamps |
+| `blogPosts/{id}` | slug, title, excerpt, body (safe markdown), coverImage, category, authorName, status (draft/published/archived), publishedAt, productIds, collectionIds, SEO, timestamps |
+
+Homepage sections may carry `eyebrow`, `ctaLabel`, `ctaHref`, `messages[]` (marquee/trust, each with optional `requires[]`), and slides/panels may carry `hideText` and `copyOptions`. Announcements may carry `requires[]`. Collections may carry `shortName`.
+
 ## Customers
 
 | Path | Contents |
@@ -34,7 +45,7 @@ All money is integer **paise**; all timestamps are **UTC epoch milliseconds**. T
 | `carts/{uid}`, `wishlists/{uid}` | Account copy of the browser cart / wishlist (merged on login) |
 | `customerStats/{customerKey}` | orderCount, lifetimePaise — `customerKey` = `u_{uid}` or `e_{sha256(email)}` |
 | `customerNotes/{id}` | Internal notes (customerKey, text, by, at) |
-| `newsletterSubscribers/{sha256(email)}` | email, consentAt, source |
+| `newsletterSubscribers/{sha256(email)}` | email, state (subscribed/unsubscribed), consentText, consentVersion, consentAt, source, unsubscribeToken, unsubscribedAt |
 | `deletionRequests/{uid}` | Pending account deletion requests |
 
 ## Orders & payments

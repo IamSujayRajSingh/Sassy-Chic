@@ -1,0 +1,31 @@
+---
+import ContentPage from '../components/ui/ContentPage.astro';
+import FitFinder from '../components/fit/FitFinder';
+import { catalogue } from '../lib/catalogue/source';
+import type { SizeGuide } from '@shared/types';
+
+/** Find Your Fit: admin-editable measuring guide + the store's size charts + a chart-based size finder. */
+let guides: SizeGuide[] = [];
+try {
+  guides = (await Promise.all(['apparel', 'bottoms'].map((id) => catalogue().sizeGuide(id)))).filter((g): g is SizeGuide => !!g);
+} catch {
+  /* page still shows the measuring guide */
+}
+---
+<ContentPage slug="find-your-fit" path="/find-your-fit">
+  <div class="mt-10"><FitFinder client:visible guides={guides} /></div>
+  {guides.map((g) => (
+    <section class="mt-10">
+      <h2 class="heading-caps mb-4">{g.name}</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[420px] text-sm">
+          <caption class="sr-only">{g.name} measurements in {g.unit === 'in' ? 'inches' : 'centimetres'}</caption>
+          <thead><tr class="border-b border-ink text-left"><th class="py-2.5 pr-4">Size</th>{g.columns.map((c) => <th class="py-2.5 pr-4">{c} ({g.unit})</th>)}</tr></thead>
+          <tbody>{g.rows.map((r) => <tr class="border-b border-line"><td class="py-2.5 pr-4 font-semibold">{r.size}</td>{r.values.map((v) => <td class="py-2.5 pr-4">{v}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      {g.notes && <p class="mt-3 text-xs text-muted">{g.notes}</p>}
+    </section>
+  ))}
+  <p class="mt-10 text-sm text-ink-soft">Still unsure? <a href="/size-guide" class="link-inline">See the size guide</a> or <a href="/contact" class="link-inline">contact us</a>.</p>
+</ContentPage>

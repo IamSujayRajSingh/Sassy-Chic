@@ -3,22 +3,26 @@
  * Renders admin-managed homepage sections in their configured order.
  * Sections can be enabled, disabled, reordered, scheduled and edited from /admin → Homepage.
  */
-import type { HomepageSection, PublicProduct, Review, SiteContent } from '@shared/types';
+import type { HomepageSection, PublicProduct, Review, SiteContent, VideoCollaboration } from '@shared/types';
 import Hero from './Hero.astro';
 import CampaignPanel from './CampaignPanel.astro';
 import ProductCard from '../products/ProductCard.astro';
 import ProductRail from './ProductRail.astro';
+import TrustSection from './TrustSection.astro';
+import VideoSection from './VideoSection';
 
 interface Props {
   content: SiteContent;
   rails: Record<string, PublicProduct[]>;
   reviews: Review[];
+  videos: VideoCollaboration[];
 }
-const { content, rails, reviews } = Astro.props;
+const { content, rails, reviews, videos } = Astro.props;
 const sections = [...content.homepage].filter((s) => s.enabled).sort((a, b) => a.sortOrder - b.sortOrder);
 const occasions = content.collections.filter((c) => c.group === 'occasion' && c.visible);
 const categories = content.categories.filter((c) => c.visible);
 const railFor = (s: HomepageSection) => rails[s.id] ?? [];
+const sectionLink = (s: HomepageSection, fallback: string) => ({ label: s.ctaLabel || 'Shop the Edit', href: s.ctaHref || fallback });
 ---
 {sections.map((s) => {
   switch (s.type) {
@@ -30,10 +34,10 @@ const railFor = (s: HomepageSection) => rails[s.id] ?? [];
       return p ? (
         <section class="grid lg:grid-cols-[1.05fr_1fr] bg-wine text-white" aria-labelledby={`h-${s.id}`}>
           <div class="flex flex-col items-center justify-center gap-5 px-8 py-16 text-center lg:py-0">
-            <p class="eyebrow text-white/70">{p.eyebrow ?? 'Season edit'}</p>
+            {p.eyebrow && <p class="eyebrow text-white/70">{p.eyebrow}</p>}
             <h2 id={`h-${s.id}`} class="display-xl max-w-xl">{p.title}</h2>
             {p.subtitle && <p class="max-w-md text-white/80">{p.subtitle}</p>}
-            <a href={p.cta.href} class="link-underline mt-3">{p.cta.label}</a>
+            {p.cta.label && <a href={p.cta.href} class="link-underline mt-3">{p.cta.label}</a>}
           </div>
           <div class="relative aspect-[4/5] lg:aspect-auto lg:min-h-[640px]">
             <img src={p.desktop.url} alt={p.desktop.alt} width={p.desktop.width} height={p.desktop.height} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />
@@ -42,12 +46,16 @@ const railFor = (s: HomepageSection) => rails[s.id] ?? [];
       ) : null;
     }
 
-    case 'categories':
+    case 'categories': {
+      const link = sectionLink(s, '/collections/all');
       return (
         <section class="section-sc container-sc" aria-labelledby={`h-${s.id}`}>
           <div class="mb-8 flex items-end justify-between gap-4">
-            <h2 id={`h-${s.id}`} class="display-lg">{s.title ?? 'Shop by category'}</h2>
-            <a href="/collections/all" class="link-underline shrink-0">Shop all</a>
+            <div>
+              {s.eyebrow && <p class="eyebrow text-muted mb-3">{s.eyebrow}</p>}
+              <h2 id={`h-${s.id}`} class="display-lg">{s.title ?? 'The Collections'}</h2>
+            </div>
+            <a href={link.href} class="link-underline shrink-0">{link.label}</a>
           </div>
           <ul class="-mx-[var(--sc-gutter)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[var(--sc-gutter)] pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-5 [scrollbar-width:none]">
             {categories.map((c) => (
@@ -65,16 +73,22 @@ const railFor = (s: HomepageSection) => rails[s.id] ?? [];
           </ul>
         </section>
       );
+    }
 
     case 'statement': {
-      const phrases = (s.text ?? '').split('·').map((t) => t.trim()).filter(Boolean);
-      const loop = [...phrases, ...phrases, ...phrases];
+      // Messages (with business-setting checks already applied) or the legacy "·"-separated text.
+      const items = s.messages?.length ? s.messages.map((m) => ({ text: m.text, href: m.href })) : (s.text ?? '').split('·').map((t) => ({ text: t.trim(), href: undefined as string | undefined })).filter((m) => m.text);
+      if (!items.length) return null;
+      const loop = Array.from({ length: Math.max(3, Math.ceil(12 / items.length)) }, () => items).flat();
       return (
-        <section class="border-y border-line py-5 overflow-hidden" aria-label="Brand statement">
-          <p class="sr-only">{phrases.join('. ')}</p>
+        <section class="marquee-group border-y border-line py-5 overflow-hidden" aria-label="Brand messages">
+          <ul class="sr-only">{items.map((m) => <li>{m.href ? <a href={m.href}>{m.text}</a> : m.text}</li>)}</ul>
           <div class="marquee-track flex w-max gap-12 whitespace-nowrap" aria-hidden="true">
-            {[...loop, ...loop].map((t) => (
-              <span class="flex items-center gap-12 font-display text-[clamp(1.25rem,1rem+1vw,1.9rem)] italic text-ink">{t}<span class="not-italic text-brass text-base">✦</span></span>
+            {[...loop, ...loop].map((m) => (
+              <span class="flex items-center gap-12 font-display text-[clamp(1.15rem,0.95rem+0.9vw,1.75rem)] italic text-ink">
+                {m.href ? <a href={m.href} tabindex="-1" class="hover:underline underline-offset-4">{m.text}</a> : m.text}
+                <span class="not-italic text-brass text-base">✦</span>
+              </span>
             ))}
           </div>
         </section>
@@ -89,14 +103,15 @@ const railFor = (s: HomepageSection) => rails[s.id] ?? [];
       );
 
     case 'productRail':
-      return railFor(s).length > 0 ? <ProductRail id={s.id} title={s.title ?? ''} subtitle={s.subtitle} href={`/collections/${s.collectionId}`} products={railFor(s)} /> : null;
+      return railFor(s).length > 0 ? <ProductRail id={s.id} eyebrow={s.eyebrow} title={s.title ?? ''} subtitle={s.subtitle} href={s.ctaHref || `/collections/${s.collectionId}`} linkLabel={s.ctaLabel || 'Shop the Edit'} products={railFor(s)} /> : null;
 
     case 'occasions':
       return (
         <section class="section-sc container-sc" aria-labelledby={`h-${s.id}`}>
           <div class="mb-8 text-center">
-            <p class="eyebrow text-muted mb-3">Shop by occasion</p>
-            <h2 id={`h-${s.id}`} class="display-lg">{s.title ?? 'Dress for every plan'}</h2>
+            {s.eyebrow && <p class="eyebrow text-muted mb-3">{s.eyebrow}</p>}
+            <h2 id={`h-${s.id}`} class="display-lg">{s.title ?? 'A look for every plan.'}</h2>
+            {s.subtitle && <p class="mt-3 text-ink-soft">{s.subtitle}</p>}
           </div>
           <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {occasions.map((o, i) => (
@@ -105,8 +120,8 @@ const railFor = (s: HomepageSection) => rails[s.id] ?? [];
                   {o.banner?.desktop && <img src={o.banner.desktop.url} alt={o.banner.desktop.alt} width={o.banner.desktop.width} height={o.banner.desktop.height} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]" />}
                   <span class="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors"></span>
                   <span class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
-                    <span class="display text-[clamp(1.4rem,1.1rem+1vw,2.1rem)]">{o.name}</span>
-                    <span class="link-underline">Shop the edit</span>
+                    <span class="display text-[clamp(1.3rem,1rem+1vw,2rem)]">{o.name}</span>
+                    <span class="link-underline">{s.ctaLabel || 'Shop the Edit'}</span>
                   </span>
                 </a>
               </li>
@@ -119,6 +134,7 @@ const railFor = (s: HomepageSection) => rails[s.id] ?? [];
       const items = railFor(s).slice(0, 6);
       const panels = s.panels ?? [];
       if (items.length < 6 || panels.length < 3) return null;
+      const link = sectionLink(s, '/collections/all');
       const row = (a: PublicProduct, b: PublicProduct, panel: (typeof panels)[number], campaignFirst: boolean) => (
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {campaignFirst && <CampaignPanel panel={panel} heading="h3" class="col-span-2 aspect-[4/5] lg:aspect-auto lg:min-h-full" sizes="50vw" />}
@@ -130,8 +146,8 @@ const railFor = (s: HomepageSection) => rails[s.id] ?? [];
       return (
         <section class="section-sc container-sc space-y-10" aria-labelledby={`h-${s.id}`}>
           <div class="flex items-end justify-between gap-4">
-            <h2 id={`h-${s.id}`} class="display-lg">{s.title ?? 'The edit'}</h2>
-            <a href="/collections/all" class="link-underline shrink-0">Shop all</a>
+            <h2 id={`h-${s.id}`} class="display-lg">{s.title ?? 'The Lookbook'}</h2>
+            <a href={link.href} class="link-underline shrink-0">{link.label}</a>
           </div>
           {row(items[0]!, items[1]!, panels[0]!, false)}
           {row(items[2]!, items[3]!, panels[1]!, true)}
@@ -142,23 +158,30 @@ const railFor = (s: HomepageSection) => rails[s.id] ?? [];
 
     case 'seasonal': {
       const p = s.panels?.[0];
-      return p ? (
+      if (!p) return null;
+      const image = (
+        <picture>
+          {p.mobile && <source media="(max-width: 767px)" srcset={p.mobile.url} />}
+          <img src={p.desktop.url} alt={p.desktop.alt} width={p.desktop.width} height={p.desktop.height} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />
+        </picture>
+      );
+      // hideText: image only, while final campaign messaging is pending (client revision 2).
+      return p.hideText ? (
+        <section class="relative h-[60svh] min-h-[380px] lg:h-[560px] overflow-hidden bg-stone" aria-label={p.desktop.alt}>{image}</section>
+      ) : (
         <section class="relative" aria-labelledby={`h-${s.id}`}>
           <a href={p.cta.href} class="group relative block h-[70svh] min-h-[460px] lg:h-[620px] overflow-hidden bg-stone">
-            <picture>
-              {p.mobile && <source media="(max-width: 767px)" srcset={p.mobile.url} />}
-              <img src={p.desktop.url} alt={p.desktop.alt} width={p.desktop.width} height={p.desktop.height} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />
-            </picture>
+            {image}
             <span class="absolute inset-0 bg-black/35"></span>
             <span class="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-white">
               {p.eyebrow && <span class="eyebrow">{p.eyebrow}</span>}
               <h2 id={`h-${s.id}`} class="display-xl max-w-3xl">{p.title}</h2>
               {p.subtitle && <span class="max-w-md opacity-90">{p.subtitle}</span>}
-              <span class="link-underline mt-3">{p.cta.label}</span>
+              {p.cta.label && <span class="link-underline mt-3">{p.cta.label}</span>}
             </span>
           </a>
         </section>
-      ) : null;
+      );
     }
 
     case 'reviews':
@@ -177,6 +200,14 @@ const railFor = (s: HomepageSection) => rails[s.id] ?? [];
             ))}
           </ul>
         </section>
+      ) : null;
+
+    case 'trust':
+      return (s.messages ?? []).length > 0 ? <TrustSection section={s} /> : null;
+
+    case 'videos':
+      return videos.length > 0 ? (
+        <VideoSection client:visible id={s.id} eyebrow={s.eyebrow} title={s.title ?? 'Chic in Real Life'} subtitle={s.subtitle} videos={videos} />
       ) : null;
 
     default:

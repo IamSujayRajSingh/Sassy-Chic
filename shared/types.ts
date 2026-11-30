@@ -158,6 +158,8 @@ export interface Collection {
   kind: CollectionKind;
   /** 'occasion' collections appear in occasion navigation; 'edit' are merchandising edits. */
   group: 'occasion' | 'edit';
+  /** Optional alternative short display name (e.g. "Dusk"). */
+  shortName?: string;
   /** For rule collections: all rules must match. */
   rules: CollectionRule[];
   /** For recommendation-ready collections (e.g. "Selected for You"). Only 'curated' exists today. */
@@ -208,6 +210,27 @@ export interface CampaignSlide {
   tone: 'light' | 'dark';
   startsAt?: EpochMs | null;
   endsAt?: EpochMs | null;
+  /** Show the image only (copy is kept but hidden), e.g. while final campaign messaging is pending. */
+  hideText?: boolean;
+  /** Client-approved alternative copy, selectable in the admin editor. */
+  copyOptions?: { titles?: string[]; subtitles?: string[]; ctaLabels?: string[] };
+}
+
+/**
+ * A short message (announcement bar, marquee, trust pillar) that may depend on a business setting.
+ * Tokens: {freeShippingThreshold} {exchangeDays} {returnDays}. A message whose requirement is not met is hidden.
+ */
+export type MessageRequirement = 'freeShipping' | 'returns' | 'exchanges' | 'cod' | `coupon:${string}`;
+export interface SiteMessage {
+  id: string;
+  text: string;
+  /** Optional supporting line (trust pillars). */
+  detail?: string;
+  /** Optional icon key (trust pillars): design | support | exchange | secure | delivery */
+  icon?: string;
+  href?: string;
+  enabled: boolean;
+  requires?: MessageRequirement[];
 }
 
 export type HomepageSectionType =
@@ -221,20 +244,29 @@ export type HomepageSectionType =
   | 'editorialGrid'
   | 'seasonal'
   | 'reviews'
-  | 'newsletter';
+  | 'newsletter'
+  | 'trust'
+  | 'videos';
 
 export interface HomepageSection {
   id: string;
   type: HomepageSectionType;
   enabled: boolean;
   sortOrder: number;
+  eyebrow?: string;
   title?: string;
   subtitle?: string;
+  /** Section-level link label, e.g. "Shop the Edit". */
+  ctaLabel?: string;
+  ctaHref?: string;
   /** productRail / editorialGrid source collection */
   collectionId?: string;
   slides?: CampaignSlide[];
   panels?: CampaignSlide[];
+  /** Legacy marquee text separated by "·" (used when `messages` is absent). */
   text?: string;
+  /** Marquee messages or trust pillars. */
+  messages?: SiteMessage[];
   startsAt?: EpochMs | null;
   endsAt?: EpochMs | null;
 }
@@ -244,6 +276,7 @@ export interface Announcement {
   text: string;
   href?: string;
   enabled: boolean;
+  requires?: MessageRequirement[];
 }
 
 export interface SocialLinks {
@@ -252,6 +285,59 @@ export interface SocialLinks {
   youtube?: string;
   pinterest?: string;
   whatsapp?: string;
+  linkedin?: string;
+  x?: string;
+}
+
+/** Customer-facing site copy that is not tied to a homepage section (`settings/siteCopy`). */
+export interface SiteCopy {
+  footerDescription: string[];
+  newsletter: { eyebrow: string; title: string; subtitle: string; ctaLabel: string; ctaOptions: string[] };
+}
+
+/** A creator video or collaboration card (`videoCollaborations/{id}`). */
+export interface VideoCollaboration {
+  id: string;
+  title: string;
+  creatorName: string;
+  description: string;
+  /** upload = file in Cloud Storage; youtube / instagram = external link. */
+  videoType: 'upload' | 'youtube' | 'instagram';
+  videoUrl: string;
+  externalVideoUrl: string;
+  thumbnailUrl: string;
+  captionsUrl: string;
+  productId: string;
+  collectionId: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  displayOrder: number;
+  isPublished: boolean;
+  archived: boolean;
+  createdAt: EpochMs;
+  updatedAt: EpochMs;
+  /** Development placeholder (never published in production). */
+  placeholder?: boolean;
+}
+
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  /** Safe markdown (see shared/markdown.ts). */
+  body: string;
+  coverImage: MediaItem | null;
+  category: string;
+  authorName: string;
+  status: 'draft' | 'published' | 'archived';
+  publishedAt: EpochMs | null;
+  productIds: string[];
+  collectionIds: string[];
+  seoTitle: string;
+  seoDescription: string;
+  createdAt: EpochMs;
+  updatedAt: EpochMs;
 }
 
 export interface ShippingZone {
@@ -328,7 +414,9 @@ export interface FooterLinkGroup {
 
 /** Public site content bundle used to render layout and homepage. */
 export interface SiteContent {
+  /** Announcements with requirements already applied and tokens resolved. */
   announcements: Announcement[];
+  copy: SiteCopy;
   categories: Category[];
   collections: Collection[];
   homepage: HomepageSection[];
@@ -514,7 +602,8 @@ export interface Order {
   } | null;
   razorpayOrderId: string | null;
   attribution: Record<string, string>;
-  consent: { analytics: boolean; marketing: boolean; whatsapp: boolean };
+  /** analytics/marketing = cookie consent (also gates server-side tracking); emailOffers = newsletter opt-in. */
+  consent: { analytics: boolean; marketing: boolean; whatsapp: boolean; emailOffers?: boolean };
   history: StatusEvent[];
   reservationExpiresAt: EpochMs | null;
   purchaseEventSent: boolean;

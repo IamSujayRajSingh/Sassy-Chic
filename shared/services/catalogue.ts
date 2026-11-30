@@ -1,7 +1,8 @@
 import { anchorToken, CANDIDATE_LIMIT, emptyFilters, matchesQuery, paginate, parseFilters, sortProducts, words, type ListingResult } from '../catalogue';
-import { projectProduct } from '../sample-data';
+import { BLOG_CATEGORIES, DEV_VIDEO_PLACEHOLDERS, projectProduct, SITE_COPY } from '../sample-data';
+import { activeCouponCodes, resolveAnnouncements, resolveSections } from '../content-rules';
 import { publicSettings } from '../settings';
-import type { Announcement, Category, Collection, ContentPage, FooterLinkGroup, HomepageSection, Product, ProductVariant, PublicProduct, Review, SiteContent, SizeGuide } from '../types';
+import type { Announcement, BlogPost, Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, Product, ProductVariant, PublicProduct, Review, SiteContent, SiteCopy, SizeGuide, VideoCollaboration } from '../types';
 import { loadSettings, type ServiceContext } from './context';
 
 const PUB = 'publicProducts';
@@ -51,24 +52,58 @@ function live(section: { startsAt?: number | null; endsAt?: number | null }, now
 
 export async function siteContent(ctx: ServiceContext): Promise<SiteContent> {
   const now = ctx.now();
-  const [settings, t, homepage, ann, footer] = await Promise.all([
+  const [settings, t, homepage, ann, footer, copy, coupons] = await Promise.all([
     loadSettings(ctx.db),
     taxonomy(ctx),
     ctx.db.query<HomepageSection>('homepageSections', { orderBy: [['sortOrder', 'asc']] }),
     ctx.db.get<{ items: Announcement[] }>('settings', 'announcements'),
     ctx.db.get<{ groups: FooterLinkGroup[] }>('settings', 'footer'),
+    ctx.db.get<Partial<SiteCopy>>('settings', 'siteCopy'),
+    ctx.db.query<Coupon>('coupons', { where: [['active', '==', true]], limit: 100 }),
   ]);
+  const pub = publicSettings(settings);
+  const rules = { settings: pub, activeCoupons: activeCouponCodes(coupons, now) };
+  const sections = homepage
+    .filter((s) => s.enabled && live(s, now))
+    .map((s) => ({ ...s, slides: s.slides?.filter((x) => live(x, now)), panels: s.panels?.filter((x) => live(x, now)) }));
   return {
-    announcements: (ann?.items ?? []).filter((a) => a.enabled),
+    announcements: resolveAnnouncements(ann?.items ?? [], rules),
+    copy: { ...SITE_COPY, ...(copy ?? {}), newsletter: { ...SITE_COPY.newsletter, ...(copy?.newsletter ?? {}) } },
     categories: t.categories.filter((c) => c.visible),
     collections: t.collections.filter((c) => c.visible),
-    homepage: homepage
-      .filter((s) => s.enabled && live(s, now))
-      .map((s) => ({ ...s, slides: s.slides?.filter((x) => live(x, now)), panels: s.panels?.filter((x) => live(x, now)) })),
-    settings: publicSettings(settings),
+    homepage: resolveSections(sections, rules),
+    settings: pub,
     footer: footer?.groups ?? [],
     devData: !!ctx.devData,
   };
+}
+
+/** Published creator/collaboration videos only, in display order. */
+export async function publishedVideos(ctx: ServiceContext, limit = 12): Promise<VideoCollaboration[]> {
+  const rows = await ctx.db.query<VideoCollaboration>('videoCollaborations', { where: [['isPublished', '==', true]], orderBy: [['displayOrder', 'asc']], limit: Math.min(limit, 24) });
+  const published = rows.filter((v) => !v.archived && !v.placeholder);
+  // Local emulator only: labelled placeholders so the section can be reviewed. Never in deployed projects.
+  return published.length || !ctx.devData ? published : DEV_VIDEO_PLACEHOLDERS;
+}
+
+export type PublicBlogSummary = Pick<BlogPost, 'id' | 'slug' | 'title' | 'excerpt' | 'coverImage' | 'category' | 'authorName' | 'publishedAt' | 'updatedAt'>;
+
+const summary = (p: BlogPost): PublicBlogSummary => ({ id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, coverImage: p.coverImage, category: p.category, authorName: p.authorName, publishedAt: p.publishedAt, updatedAt: p.updatedAt });
+
+export async function publishedPosts(ctx: ServiceContext, category: string | null, limit = 24): Promise<PublicBlogSummary[]> {
+  const where: [string, '==', unknown][] = [['status', '==', 'published']];
+  if (category) where.push(['category', '==', category]);
+  const rows = await ctx.db.query<BlogPost>('blogPosts', { where, orderBy: [['publishedAt', 'desc']], limit: Math.min(limit, 100) });
+  return rows.filter((p) => !p.publishedAt || p.publishedAt <= ctx.now()).map(summary);
+}
+
+export async function publishedPost(ctx: ServiceContext, slug: string): Promise<BlogPost | null> {
+  const [p] = await ctx.db.query<BlogPost>('blogPosts', { where: [['slug', '==', slug], ['status', '==', 'published']], limit: 1 });
+  return p && (!p.publishedAt || p.publishedAt <= ctx.now()) ? p : null;
+}
+
+export async function blogCategories(ctx: ServiceContext): Promise<string[]> {
+  return (await ctx.db.get<{ categories: string[] }>('settings', 'blog'))?.categories ?? BLOG_CATEGORIES;
 }
 
 export async function productBySlug(ctx: ServiceContext, slug: string): Promise<PublicProduct | null> {

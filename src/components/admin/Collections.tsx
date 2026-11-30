@@ -40,7 +40,7 @@ export default function Collections() {
         <ul className="divide-y divide-line">
           {value.collections.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
-              <span className="flex-1"><span className="font-medium">{c.name}</span> <span className="text-xs text-muted">/{c.id}</span></span>
+              <span className="flex-1"><span className="font-medium">{c.name}</span>{c.shortName && <span className="ml-1 text-xs text-muted">({c.shortName})</span>} <span className="text-xs text-muted">/{c.id}</span></span>
               <Badge tone="info">{c.group}</Badge>
               <Badge>{c.kind === 'manual' ? 'Manual' : `Rules: ${c.rules.map((r) => `${r.field}=${r.value}`).join(', ') || 'none'}`}</Badge>
               {!c.visible && <Badge tone="warn">Hidden</Badge>}
@@ -68,7 +68,8 @@ export default function Collections() {
         <Modal title={col.id ? `Collection · ${col.name}` : 'New collection'} onClose={() => setCol(null)} wide>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Id (URL)"><TextInput value={col.id} disabled={value.collections.some((c) => c.id === col.id)} onChange={(e) => setCol({ ...col, id: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} /></Field>
-            <Field label="Name"><TextInput value={col.name} onChange={(e) => setCol({ ...col, name: e.target.value })} /></Field>
+            <Field label="Display name"><TextInput value={col.name} onChange={(e) => setCol({ ...col, name: e.target.value })} /></Field>
+            <Field label="Short name (alternative)" hint="e.g. Desk, Dusk — the id and URL never change"><TextInput value={col.shortName ?? ''} maxLength={30} onChange={(e) => setCol({ ...col, shortName: e.target.value || undefined })} /></Field>
             <div className="sm:col-span-2"><Field label="Description"><TextInput value={col.description} onChange={(e) => setCol({ ...col, description: e.target.value })} /></Field></div>
             <Field label="Type"><Select value={col.kind} onChange={(e) => setCol({ ...col, kind: e.target.value as Collection['kind'] })}><option value="manual">Manually curated</option><option value="rule">Rule-based</option></Select></Field>
             <Field label="Group"><Select value={col.group} onChange={(e) => setCol({ ...col, group: e.target.value as Collection['group'] })}><option value="edit">Edit / merchandising</option><option value="occasion">Occasion</option></Select></Field>

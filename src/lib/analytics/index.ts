@@ -53,6 +53,11 @@ export function loadTags(): void {
   const consent = $consent.get();
   const { analytics: ids } = getClientConfig();
   const w = window as W;
+  // Withdrawal / re-grant after tags were loaded in this page view.
+  if (loaded.analytics && w.gtag) {
+    w.gtag('consent', 'update', { analytics_storage: consent.analytics ? 'granted' : 'denied', ad_storage: consent.marketing ? 'granted' : 'denied', ad_user_data: consent.marketing ? 'granted' : 'denied', ad_personalization: consent.marketing ? 'granted' : 'denied' });
+  }
+  if (loaded.marketing && w.fbq) w.fbq('consent', consent.marketing ? 'grant' : 'revoke');
   if (consent.analytics && !loaded.analytics && (ids.gtm || ids.ga)) {
     loaded.analytics = true;
     w.dataLayer = w.dataLayer || [];

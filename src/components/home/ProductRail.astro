@@ -3,20 +3,23 @@ import type { PublicProduct } from '@shared/types';
 import ProductCard from '../products/ProductCard.astro';
 interface Props {
   id: string;
+  eyebrow?: string;
   title: string;
+  linkLabel?: string;
   subtitle?: string;
   href?: string;
   products: PublicProduct[];
 }
-const { id, title, subtitle, href, products } = Astro.props;
+const { id, eyebrow, title, subtitle, href, products, linkLabel = 'Shop the Edit' } = Astro.props;
 ---
 <section class="section-sc" aria-labelledby={`h-${id}`}>
   <div class="container-sc mb-8 flex items-end justify-between gap-4">
     <div>
+      {eyebrow && <p class="eyebrow text-muted mb-3">{eyebrow}</p>}
       <h2 id={`h-${id}`} class="display-lg">{title}</h2>
       {subtitle && <p class="mt-2 text-ink-soft">{subtitle}</p>}
     </div>
-    {href && <a href={href} class="link-underline shrink-0">View all</a>}
+    {href && <a href={href} class="link-underline shrink-0">{linkLabel}</a>}
   </div>
   <div class="container-sc">
     <ul class="-mx-[var(--sc-gutter)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[var(--sc-gutter)] pb-4 sm:gap-4 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 [scrollbar-width:thin]">

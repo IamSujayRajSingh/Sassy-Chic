@@ -57,7 +57,7 @@ export interface Api {
   store<K extends keyof StoreOps>(op: K, data?: unknown): Promise<OpResult<StoreOps, K>>;
   account<K extends keyof AccountOps>(op: K, data?: unknown): Promise<OpResult<AccountOps, K>>;
   admin<K extends keyof AdminOps>(op: K, data?: unknown): Promise<OpResult<AdminOps, K>>;
-  uploadMedia(file: File, folder: 'products' | 'banners' | 'collections' | 'lookbook' | 'brand'): Promise<MediaItem>;
+  uploadMedia(file: File, folder: 'products' | 'banners' | 'collections' | 'lookbook' | 'brand' | 'videos' | 'blog'): Promise<MediaItem>;
   /** Preview mode only: completes the labelled demo payment dialog. */
   demoPay?(providerOrderId: string, amountPaise: number, outcome: 'success' | 'failure'): Promise<RazorpaySuccess>;
   /** Preview mode only: wipes the in-browser demo database. */

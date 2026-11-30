@@ -49,12 +49,22 @@ Percentage or fixed; optional max discount, minimum order, product/collection/ca
 
 - Show/hide, reorder (arrows) and edit sections; schedule campaigns with *Show from / Until*. Click **Publish homepage** to go live (≈1 minute).
 - Hero and campaign panels: desktop image, optional mobile image or video, eyebrow, title, description, link label and destination, text alignment and colour.
-- Announcement bar messages, product-page promotion text and the optional footer **QR code** (shown only with an image and an https link — don’t advertise an app that doesn’t exist).
+- Marquee and announcement messages can say “only show when…” (free shipping set, returns/exchanges offered, COD on, or a coupon active) and use `{freeShippingThreshold}`, `{exchangeDays}`, `{returnDays}` so the numbers always match Settings.
+- Campaign slides list the client-approved alternative headlines/sublines — click one to use it. **Show image only** hides a campaign's text (used for winterwear until final copy arrives).
+- **Footer & newsletter copy**, announcement bar messages, product-page promotion text and the optional footer **QR code** (shown only with an image and an https link — don’t advertise an app that doesn’t exist).
 
 ## Collections & categories
 
 - Categories: name, description, tile image, order, visibility.
 - Collections: **Manual** (add products and drag order with arrows) or **Rule-based** (e.g. label = new, discount ≥ 20%). Group *Occasion* collections appear under “Shop by occasion”. Add a banner and **editorial tiles** that appear inside the product grid after a given product position.
+
+## Videos & Collaborations
+
+Add vertical (9:16) creator or customer videos for the homepage “community” section: upload an MP4/WebM (compressed, under 40 MB) or paste a YouTube/Instagram link, add a thumbnail and optional captions (.vtt), link a product or collection, then **Publish**. Use the arrows to reorder. **Archive** hides a video but keeps it; **Delete** (from the archived list) removes the record. Only publish videos you have the creator’s permission to use. YouTube videos play on the site only for visitors who accept marketing cookies; others get a “Watch on YouTube” link.
+
+## Blog
+
+Write articles for `/blogs`: title, URL slug, excerpt, category, author, body (same simple formatting as pages, with live preview), cover image, SEO fields, related collections and up to four “Shop the story” products. Save as draft, then **Publish**. Manage the category list at the bottom of the page.
 
 ## Pages, size guides, footer
 

@@ -33,14 +33,19 @@ function inline(text: string): string {
   return out;
 }
 
+/** Heading anchor, e.g. "Frequently asked questions" → "frequently-asked-questions". */
+export function anchor(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+}
+
 export function renderMarkdown(source: string): string {
   const blocks = source.replace(/\r\n/g, '\n').split(/\n{2,}/);
   const html: string[] = [];
   for (const raw of blocks) {
     const block = raw.trim();
     if (!block) continue;
-    if (block.startsWith('### ')) html.push(`<h3>${inline(block.slice(4))}</h3>`);
-    else if (block.startsWith('## ')) html.push(`<h2>${inline(block.slice(3))}</h2>`);
+    if (block.startsWith('### ')) html.push(`<h3 id="${anchor(block.slice(4))}">${inline(block.slice(4))}</h3>`);
+    else if (block.startsWith('## ')) html.push(`<h2 id="${anchor(block.slice(3))}">${inline(block.slice(3))}</h2>`);
     else if (block.split('\n').every((l) => l.trim().startsWith('- '))) {
       html.push(`<ul>${block.split('\n').map((l) => `<li>${inline(l.trim().slice(2))}</li>`).join('')}</ul>`);
     } else html.push(`<p>${block.split('\n').map(inline).join('<br>')}</p>`);
