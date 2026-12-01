@@ -46,7 +46,8 @@ describe('truthful promotional messages', () => {
     const marquee = content.homepage.find((s) => s.type === 'statement');
     expect(marquee?.messages?.map((m) => m.text)).toEqual(['The New', 'Free Delivery over ₹2,999', 'Easy Returns', 'Considered Silhouettes']);
     expect(content.copy.newsletter.title).toBe('The Season, First');
-    expect(content.homepage.some((s) => s.type === 'trust')).toBe(false); // disabled until claims are confirmed
+    // Revision 3 enables the trust section ("Why People Choose Sassy Chic") at the client's request.
+    expect(content.homepage.find((s) => s.type === 'trust')?.messages?.map((m) => m.text)).toEqual(['Considered Design', 'Easy Exchanges', 'Customer Support']);
   });
 });
 

@@ -1,0 +1,28 @@
+---
+import type { GridBanner } from '@shared/types';
+
+/**
+ * Two-column campaign tile inside a product grid (revision 3). The invisible spacer has the same 3:4
+ * shape as one product image, so the tile's photograph lines up exactly with the cards beside it.
+ * Tiles are links, never products — they are not counted in results.
+ */
+interface Props {
+  tile: GridBanner;
+}
+const { tile } = Astro.props;
+---
+<div class="col-span-2 flex flex-col" data-editorial-tile>
+  <a href={tile.href || '#'} class="group/tile relative grid grid-cols-2 gap-x-1 overflow-hidden bg-stone" aria-label={[tile.title, tile.linkLabel].filter(Boolean).join(' — ') || tile.image.alt}>
+    <span class="col-start-1 row-start-1 aspect-[3/4]" aria-hidden="true"></span>
+    <img src={tile.image.url} alt={tile.image.alt} width={tile.image.width ?? 1200} height={tile.image.height ?? 900} loading="lazy" decoding="async" sizes="(min-width:1024px) 50vw, 100vw" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover/tile:scale-[1.02]" />
+    {(tile.title || tile.description) && (
+      <span class="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/45 via-black/5 to-transparent p-5 text-white sm:p-8">
+        {tile.title && <span class="max-w-sm text-[clamp(1.15rem,0.95rem+0.9vw,1.75rem)] font-medium leading-snug">{tile.title}</span>}
+        {tile.description && <span class="mt-1.5 max-w-sm text-sm text-white/85">{tile.description}</span>}
+      </span>
+    )}
+  </a>
+  {tile.linkLabel && tile.href && (
+    <p class="px-1 pt-3 text-[0.875rem]"><a href={tile.href} class="underline underline-offset-4 hover:no-underline">{tile.linkLabel}</a></p>
+  )}
+</div>

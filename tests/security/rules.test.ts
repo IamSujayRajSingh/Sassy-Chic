@@ -77,6 +77,24 @@ describe('Firestore rules', () => {
     await assertFails(getDoc(doc(mallory, 'admins/alice')));
     await assertFails(getDoc(doc(mallory, 'products/p1')));
   });
+  it('keeps product questions, support settings and migration backups server-only (revision 3)', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'productQuestions/q_1'), { email: 'asha@example.com', question: 'Is it lined?', uid: 'alice' });
+      await setDoc(doc(db, 'settings/support'), { enabled: true });
+      await setDoc(doc(db, 'migrations/revision-3'), { docs: [] });
+    });
+    const anon = env.unauthenticatedContext().firestore();
+    const alice = env.authenticatedContext('alice', { email_verified: true }).firestore();
+    for (const db of [anon, alice]) {
+      await assertFails(getDoc(doc(db, 'productQuestions/q_1')));
+      await assertFails(getDocs(collection(db, 'productQuestions')));
+      await assertFails(setDoc(doc(db, 'productQuestions/q_2'), { question: 'spam' }));
+      await assertFails(getDoc(doc(db, 'settings/support')));
+      await assertFails(setDoc(doc(db, 'settings/support'), { enabled: false }));
+      await assertFails(getDoc(doc(db, 'migrations/revision-3')));
+    }
+  });
 });
 
 describe('Storage rules', () => {

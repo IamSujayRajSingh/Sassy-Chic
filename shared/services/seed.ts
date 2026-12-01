@@ -2,6 +2,7 @@ import { DEFAULT_SETTINGS } from '../settings';
 import {
   ANNOUNCEMENTS, BLOG_CATEGORIES, CATEGORIES, COLLECTIONS, FOOTER, HOMEPAGE, SITE_COPY, PAGES, SAMPLE_COUPONS, SAMPLE_PRODUCTS, SAMPLE_VARIANTS, SELECTED_FOR_YOU, SIZE_GUIDES,
 } from '../sample-data';
+import { DEFAULT_SUPPORT } from '../support';
 import type { Db } from './db';
 import { reprojectAll } from './catalogue';
 import type { ServiceContext } from './context';
@@ -18,6 +19,7 @@ export async function seedDevelopmentData(ctx: ServiceContext): Promise<{ produc
   await db.set('settings', 'footer', { groups: FOOTER });
   await db.set('settings', 'siteCopy', { ...SITE_COPY });
   await db.set('settings', 'blog', { categories: BLOG_CATEGORIES });
+  await db.set('settings', 'support', { ...DEFAULT_SUPPORT });
   for (const c of CATEGORIES) await db.set('categories', c.id, { ...c });
   for (const c of COLLECTIONS) await db.set('collections', c.id, { ...c });
   for (const s of HOMEPAGE) await db.set('homepageSections', s.id, { ...s });

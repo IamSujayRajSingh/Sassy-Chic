@@ -32,7 +32,17 @@ export default function ConsentBanner() {
     return () => document.removeEventListener('click', open);
   }, []);
 
-  if (!mounted || (consent.decided && !forced)) return null;
+  const visible = mounted && (!consent.decided || forced);
+  // Floating widgets (QR, support launcher) hide while the banner is on screen so nothing overlaps it.
+  useEffect(() => {
+    if (visible) document.body.dataset.consentOpen = '';
+    else delete document.body.dataset.consentOpen;
+    return () => {
+      delete document.body.dataset.consentOpen;
+    };
+  }, [visible]);
+
+  if (!visible) return null;
 
   const decide = (a: boolean, m: boolean) => {
     $consent.set({ decided: true, analytics: a, marketing: m, at: Date.now() });

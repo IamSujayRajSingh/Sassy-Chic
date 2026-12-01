@@ -31,7 +31,8 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   contact: { email: '', phone: '', whatsapp: '', address: '', hours: '' },
   social: {},
   promoMessage: 'Extra 10% off with code SASSY10 at checkout',
-  qr: { enabled: false, imageUrl: '', destinationUrl: '', caption: 'Scan to shop on your phone' },
+  // Revision 3: homepage-only fixed QR widget. Stays off until a real destination exists.
+  qr: { enabled: false, imageUrl: '', destinationUrl: '', caption: 'Scan to shop on your phone', mode: 'auto', showOnMobile: false },
   policiesApproved: false,
   codPurchaseMilestone: 'order_confirmed',
 };
@@ -55,9 +56,13 @@ export function publicSettings(s: StoreSettings): PublicSettings {
   };
 }
 
-/** The QR card is shown only when an image and a valid https destination are both supplied. */
+/**
+ * The QR widget is shown only when enabled with a valid https destination, and — for an uploaded code —
+ * an image. Automatic codes are generated from the destination itself, so they always encode it.
+ */
 export function qrVisible(qr: StoreSettings['qr']): boolean {
-  if (!qr.enabled || !qr.imageUrl) return false;
+  if (!qr.enabled) return false;
+  if ((qr.mode ?? 'image') === 'image' && !qr.imageUrl) return false;
   try {
     const u = new URL(qr.destinationUrl);
     return u.protocol === 'https:';
@@ -66,8 +71,28 @@ export function qrVisible(qr: StoreSettings['qr']): boolean {
   }
 }
 
+/** App-store hosts that make an "app" label truthful. */
+const APP_HOSTS = ['apps.apple.com', 'itunes.apple.com', 'play.google.com', 'onelink.me', 'app.link', 'page.link'];
+
+/** True when the destination is an app download link (App Store, Google Play or a store smart link). */
+export function isAppDownloadUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && APP_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`));
+  } catch {
+    return false;
+  }
+}
+
+/** A caption may mention an app only when the code actually points to an app download. */
+export function qrCaptionProblem(caption: string, destinationUrl: string): string | null {
+  return /\bapps?\b/i.test(caption) && !isAppDownloadUrl(destinationUrl)
+    ? 'Only mention an app when the destination is an App Store or Google Play link.'
+    : null;
+}
+
 export function mergeSettings(stored: Partial<StoreSettings> | undefined): StoreSettings {
-  return { ...DEFAULT_SETTINGS, ...(stored ?? {}), contact: { ...DEFAULT_SETTINGS.contact, ...(stored?.contact ?? {}) }, qr: { ...DEFAULT_SETTINGS.qr, ...(stored?.qr ?? {}) } };
+  return { ...DEFAULT_SETTINGS, ...(stored ?? {}), contact: { ...DEFAULT_SETTINGS.contact, ...(stored?.contact ?? {}) }, qr: { ...DEFAULT_SETTINGS.qr, ...(stored?.qr ?? {}), mode: stored?.qr?.mode ?? (stored?.qr?.imageUrl ? 'image' : DEFAULT_SETTINGS.qr.mode) } };
 }
 
 /** Business date (Asia/Kolkata) for reporting, e.g. "2026-11-27". */

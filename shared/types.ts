@@ -20,6 +20,18 @@ export interface MediaItem {
   height?: number;
   /** Optional colour this image belongs to (variant-specific photography). */
   colour?: string;
+  /** Revision 3: the image shown when a shopper hovers a product card (defaults to the second image). */
+  hover?: boolean;
+}
+
+/** Revision 3: one short product motion clip (uploaded to Cloud Storage; only the URL is stored). */
+export interface ProductVideo {
+  url: string;
+  /** Poster image shown before playback (required so nothing loads until a shopper presses play). */
+  posterUrl: string;
+  alt: string;
+  width?: number;
+  height?: number;
 }
 
 export interface SizeGuide {
@@ -59,6 +71,10 @@ export interface Product {
   /** Units sold in paid/accepted orders; maintained by Functions only. */
   salesCount: number;
   hsnCode?: string;
+  /** Revision 3: optional motion clip shown in the product gallery. */
+  video?: ProductVideo | null;
+  /** Revision 3: administrator-selected "You may also like" products (shown first, in this order). */
+  relatedProductIds?: string[];
   publishedAt: EpochMs | null;
   createdAt: EpochMs;
   updatedAt: EpochMs;
@@ -131,6 +147,8 @@ export interface PublicProduct {
   featuredRank: number;
   salesRank: number;
   rating: { average: number; count: number } | null;
+  video?: ProductVideo | null;
+  relatedProductIds?: string[];
   searchTokens: string[];
   publishedAt: EpochMs;
   updatedAt: EpochMs;
@@ -167,6 +185,11 @@ export interface Collection {
   banner: { desktop: MediaItem | null; mobile: MediaItem | null } | null;
   /** Editorial tiles inserted into the product grid at a position (0-based card index). */
   gridBanners: GridBanner[];
+  /**
+   * Revision 3: 'editorial' alternates two-column campaign tiles (right, then left) between rows of
+   * product cards; 'regular' (default for existing collections) places tiles after a product position.
+   */
+  gridLayout?: 'regular' | 'editorial';
   sortOrder: number;
   visible: boolean;
   seoTitle?: string;
@@ -175,11 +198,16 @@ export interface Collection {
 
 export interface GridBanner {
   id: string;
+  /** Regular layout: inserted after this many products. Editorial layout: earliest product position for the tile. */
   position: number;
   image: MediaItem;
   title: string;
   linkLabel: string;
   href: string;
+  /** Revision 3 (editorial layout): optional campaign description under the headline. */
+  description?: string;
+  /** Revision 3 (editorial layout): force the tile to the left or right; alternates when not set. */
+  side?: 'left' | 'right';
 }
 
 /** `collectionProducts/{collectionId}_{productId}` — manual collection membership with ordering. */
@@ -379,11 +407,75 @@ export interface StoreSettings {
   contact: { email: string; phone: string; whatsapp: string; address: string; hours: string };
   social: SocialLinks;
   promoMessage: string;
-  qr: { enabled: boolean; imageUrl: string; destinationUrl: string; caption: string };
+  qr: QrSettings;
   /** Business rules confirmed by the client. Until true the storefront shows nothing different, but admin warns. */
   policiesApproved: boolean;
   /** Purchase event milestone for COD orders. */
   codPurchaseMilestone: 'order_confirmed' | 'delivered';
+}
+
+/**
+ * Homepage QR widget (revision 3: fixed lower-left on the homepage only). Shown only when enabled with a
+ * valid https destination; "auto" generates the code from the destination, "image" uses an uploaded code.
+ */
+export interface QrSettings {
+  enabled: boolean;
+  imageUrl: string;
+  destinationUrl: string;
+  caption: string;
+  mode?: 'auto' | 'image';
+  /** Also show on phones (off by default — scanning your own screen is rarely useful). */
+  showOnMobile?: boolean;
+}
+
+/** Revision 3: "Sassy Chic Concierge" support assistant settings (`settings/support`). */
+export interface SupportFaq {
+  id: string;
+  question: string;
+  answer: string;
+  /** Extra words shoppers might use ("delivery", "courier"…). */
+  keywords: string[];
+  href?: string;
+  enabled: boolean;
+}
+export type SupportActionId = 'track' | 'returns' | 'fit' | 'shipping' | 'productQuestions' | 'contact';
+export interface SupportSettings {
+  enabled: boolean;
+  name: string;
+  /** Launcher / header logo. Empty = the Sassy Chic monogram. */
+  logoUrl: string;
+  welcomeMessage: string;
+  quickActions: { id: SupportActionId; label: string; enabled: boolean }[];
+  faqs: SupportFaq[];
+  /** Overrides for the store contact details (blank = use Settings → Contact). */
+  email: string;
+  phone: string;
+  whatsapp: string;
+  hours: string;
+  /** Optional human-support page or form (https:// or /path). */
+  escalationUrl: string;
+}
+
+/** Revision 3: a shopper's product question or support message (`productQuestions/{id}`, staff-only). */
+export interface ProductQuestion {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  question: string;
+  productId: string;
+  productName: string;
+  productSlug: string;
+  variantId: string;
+  variantLabel: string;
+  source: 'product_page' | 'assistant';
+  status: 'open' | 'resolved';
+  note: string;
+  uid: string | null;
+  createdAt: EpochMs;
+  updatedAt: EpochMs;
+  resolvedAt: EpochMs | null;
+  resolvedBy: string | null;
 }
 
 export interface ContentPage {
@@ -422,6 +514,8 @@ export interface SiteContent {
   homepage: HomepageSection[];
   settings: PublicSettings;
   footer: FooterLinkGroup[];
+  /** Revision 3: public support assistant configuration (null when switched off). */
+  support: SupportSettings | null;
   devData: boolean;
 }
 

@@ -1,0 +1,11 @@
+---
+import ContentPage from '../components/ui/ContentPage.astro';
+import { PAGES } from '@shared/sample-data';
+
+/**
+ * Careers (revision 3, More menu). Content is the admin-editable `pages/careers` document (Admin → Pages).
+ * Until it is saved, the default page explains there are no open roles — vacancies are never invented.
+ */
+const fallback = PAGES.find((p) => p.slug === 'careers') ?? null;
+---
+<ContentPage slug="careers" path="/careers" fallback={fallback} />

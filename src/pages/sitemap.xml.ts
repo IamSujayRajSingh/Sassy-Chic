@@ -15,7 +15,7 @@ export const GET: APIRoute = async () => {
       ...products.map((p) => ({ loc: `/products/${p.slug}`, lastmod: p.updatedAt })),
       ...blog.posts.map((p) => ({ loc: `/blogs/${p.slug}`, lastmod: p.updatedAt })),
       ...(blog.posts.length ? [{ loc: '/blogs' }] : []),
-      ...['/about', '/contact', '/lookbook', '/size-guide', '/find-your-fit', '/policies/shipping', '/policies/returns', '/policies/privacy', '/policies/terms'].map((loc) => ({ loc })),
+      ...['/about', '/contact', '/lookbook', '/size-guide', '/find-your-fit', '/careers', '/policies/shipping', '/policies/returns', '/policies/privacy', '/policies/terms'].map((loc) => ({ loc })),
     ];
     const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
       .map((u) => `  <url><loc>${xmlEscape(env.siteUrl + u.loc)}</loc>${u.lastmod ? `<lastmod>${new Date(u.lastmod).toISOString()}</lastmod>` : ''}</url>`)

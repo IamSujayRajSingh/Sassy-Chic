@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react';
-import { Boxes, ClipboardList, FileText, Film, Image, LayoutDashboard, LogOut, MessageSquare, Newspaper, Package, RotateCcw, Settings, ShieldCheck, Tag, Users, FolderTree } from 'lucide-react';
+import { Boxes, ClipboardList, FileText, Film, Image, LayoutDashboard, LifeBuoy, LogOut, MessageCircleQuestion, MessageSquare, Newspaper, Package, RotateCcw, Settings, ShieldCheck, Tag, Users, FolderTree } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ADMIN_ROLES, can, type Permission } from '@shared/roles';
 import type { AdminRole } from '@shared/types';
@@ -24,6 +24,8 @@ const Reviews = lazy(() => import('./Reviews'));
 const Team = lazy(() => import('./Team'));
 const Videos = lazy(() => import('./Videos'));
 const Blog = lazy(() => import('./Blog'));
+const Questions = lazy(() => import('./Questions'));
+const SupportAdmin = lazy(() => import('./SupportAdmin'));
 
 interface Route {
   path: string;
@@ -37,6 +39,7 @@ const ROUTES: Route[] = [
   { path: 'orders', label: 'Orders', icon: ClipboardList, permission: 'orders:read', group: 'Store' },
   { path: 'returns', label: 'Returns', icon: RotateCcw, permission: 'orders:read', group: 'Store' },
   { path: 'customers', label: 'Customers', icon: Users, permission: 'customers:read', group: 'Store' },
+  { path: 'questions', label: 'Customer questions', icon: MessageCircleQuestion, permission: 'customers:read', group: 'Store' },
   { path: 'products', label: 'Products', icon: Package, permission: 'products:read', group: 'Catalogue' },
   { path: 'inventory', label: 'Inventory', icon: Boxes, permission: 'inventory:read', group: 'Catalogue' },
   { path: 'collections', label: 'Collections', icon: FolderTree, permission: 'content:write', group: 'Catalogue' },
@@ -45,6 +48,7 @@ const ROUTES: Route[] = [
   { path: 'videos', label: 'Videos & Collaborations', icon: Film, permission: 'content:write', group: 'Content' },
   { path: 'blog', label: 'Blog', icon: Newspaper, permission: 'content:write', group: 'Content' },
   { path: 'pages', label: 'Pages & size guides', icon: FileText, permission: 'content:write', group: 'Content' },
+  { path: 'support', label: 'Support assistant', icon: LifeBuoy, permission: 'content:write', group: 'Content' },
   { path: 'reviews', label: 'Reviews', icon: MessageSquare, permission: 'content:write', group: 'Content' },
   { path: 'settings', label: 'Settings', icon: Settings, permission: 'settings:write', group: 'Admin' },
   { path: 'team', label: 'Team & audit log', icon: ShieldCheck, permission: 'team:write', group: 'Admin' },
@@ -117,6 +121,8 @@ export default function AdminApp() {
       case 'collections': return <Collections />;
       case 'videos': return <Videos />;
       case 'blog': return <Blog />;
+      case 'questions': return <Questions role={role} />;
+      case 'support': return <SupportAdmin />;
       case 'pages': return <Pages />;
       case 'settings': return <SettingsView />;
       case 'reviews': return <Reviews />;

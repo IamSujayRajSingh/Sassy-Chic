@@ -1,8 +1,10 @@
 import { anchorToken, CANDIDATE_LIMIT, emptyFilters, matchesQuery, paginate, parseFilters, sortProducts, words, type ListingResult } from '../catalogue';
 import { BLOG_CATEGORIES, DEV_VIDEO_PLACEHOLDERS, projectProduct, SITE_COPY } from '../sample-data';
 import { activeCouponCodes, resolveAnnouncements, resolveSections } from '../content-rules';
+import { rankRelated } from '../merchandising';
+import { faqsFromPage, mergeSupport } from '../support';
 import { publicSettings } from '../settings';
-import type { Announcement, BlogPost, Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, Product, ProductVariant, PublicProduct, Review, SiteContent, SiteCopy, SizeGuide, VideoCollaboration } from '../types';
+import type { Announcement, BlogPost, Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, Product, ProductVariant, PublicProduct, Review, SiteContent, SiteCopy, SizeGuide, SupportSettings, VideoCollaboration } from '../types';
 import { loadSettings, type ServiceContext } from './context';
 
 const PUB = 'publicProducts';
@@ -52,7 +54,7 @@ function live(section: { startsAt?: number | null; endsAt?: number | null }, now
 
 export async function siteContent(ctx: ServiceContext): Promise<SiteContent> {
   const now = ctx.now();
-  const [settings, t, homepage, ann, footer, copy, coupons] = await Promise.all([
+  const [settings, t, homepage, ann, footer, copy, coupons, support, contactPage] = await Promise.all([
     loadSettings(ctx.db),
     taxonomy(ctx),
     ctx.db.query<HomepageSection>('homepageSections', { orderBy: [['sortOrder', 'asc']] }),
@@ -60,7 +62,12 @@ export async function siteContent(ctx: ServiceContext): Promise<SiteContent> {
     ctx.db.get<{ groups: FooterLinkGroup[] }>('settings', 'footer'),
     ctx.db.get<Partial<SiteCopy>>('settings', 'siteCopy'),
     ctx.db.query<Coupon>('coupons', { where: [['active', '==', true]], limit: 100 }),
+    ctx.db.get<Partial<SupportSettings>>('settings', 'support'),
+    ctx.db.get<ContentPage>('pages', 'contact'),
   ]);
+  const assistant = mergeSupport(support);
+  // Store-written FAQs first, then the questions already published on the Contact & FAQs page.
+  const pageFaqs = faqsFromPage(contactPage).filter((f) => !assistant.faqs.some((x) => x.question.toLowerCase() === f.question.toLowerCase()));
   const pub = publicSettings(settings);
   const rules = { settings: pub, activeCoupons: activeCouponCodes(coupons, now) };
   const sections = homepage
@@ -74,6 +81,7 @@ export async function siteContent(ctx: ServiceContext): Promise<SiteContent> {
     homepage: resolveSections(sections, rules),
     settings: pub,
     footer: footer?.groups ?? [],
+    support: assistant.enabled ? { ...assistant, faqs: [...assistant.faqs.filter((f) => f.enabled), ...pageFaqs] } : null,
     devData: !!ctx.devData,
   };
 }
@@ -158,11 +166,23 @@ export async function byIds(ctx: ServiceContext, ids: string[]): Promise<PublicP
   return docs.filter((d): d is PublicProduct => !!d);
 }
 
+/**
+ * "You may also like" (revision 3): admin picks, same category, shared collections and complementary styles
+ * for the same occasion — each from one indexed query, ranked by `rankRelated`. Only published products exist
+ * in the projection, so unpublished or deleted products can never appear.
+ */
 export async function related(ctx: ServiceContext, productId: string, limit: number): Promise<PublicProduct[]> {
   const p = await ctx.db.get<PublicProduct>(PUB, productId);
   if (!p) return [];
-  const same = await ctx.db.query<PublicProduct>(PUB, { where: [['categoryId', '==', p.categoryId]], limit: limit + 1 });
-  return same.filter((x) => x.id !== productId).slice(0, limit);
+  const edit = p.collectionIds.find((c) => !p.occasions.includes(c));
+  const [picks, sameCategory, sameCollection, sameOccasion] = await Promise.all([
+    p.relatedProductIds?.length ? ctx.db.getMany<PublicProduct>(PUB, p.relatedProductIds.slice(0, 12)) : Promise.resolve([]),
+    ctx.db.query<PublicProduct>(PUB, { where: [['categoryId', '==', p.categoryId]], limit: 24 }),
+    edit ? ctx.db.query<PublicProduct>(PUB, { where: [['collectionIds', 'array-contains', edit]], limit: 24 }) : Promise.resolve([]),
+    p.occasions[0] ? ctx.db.query<PublicProduct>(PUB, { where: [['occasions', 'array-contains', p.occasions[0]]], limit: 24 }) : Promise.resolve([]),
+  ]);
+  const pool = [...picks.filter((x): x is PublicProduct => !!x), ...sameCategory, ...sameCollection, ...sameOccasion];
+  return rankRelated(p, pool.filter((x, i) => pool.findIndex((y) => y.id === x.id) === i), limit);
 }
 
 export async function suggest(ctx: ServiceContext, query: string) {

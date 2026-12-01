@@ -207,7 +207,7 @@ const sectionLink = (s: HomepageSection, fallback: string) => ({ label: s.ctaLab
 
     case 'videos':
       return videos.length > 0 ? (
-        <VideoSection client:visible id={s.id} eyebrow={s.eyebrow} title={s.title ?? 'Chic in Real Life'} subtitle={s.subtitle} videos={videos} />
+        <VideoSection client:visible id={s.id} eyebrow={s.eyebrow} title={s.title ?? 'In Her Words'} subtitle={s.subtitle} videos={videos} />
       ) : null;
 
     default:

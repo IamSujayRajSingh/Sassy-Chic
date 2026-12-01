@@ -1,5 +1,6 @@
 import { applyFilters, emptyFilters, matchesQuery, paginate, sortProducts, words, type CatalogueFilters } from '@shared/catalogue';
 import { BLOG_CATEGORIES, CATEGORIES, COLLECTIONS, DEV_VIDEO_PLACEHOLDERS, PAGES, SELECTED_FOR_YOU, SIZE_GUIDES, sampleSiteContent, samplePublicProducts } from '@shared/sample-data';
+import { rankRelated } from '@shared/merchandising';
 import type { PublicProduct } from '@shared/types';
 import type { CatalogueSource, ListingScope, Suggestion } from './source';
 
@@ -48,9 +49,7 @@ export class PreviewCatalogueSource implements CatalogueSource {
   }
 
   async related(product: PublicProduct, limit: number) {
-    const same = this.products.filter((p) => p.id !== product.id && p.categoryId === product.categoryId);
-    const occ = this.products.filter((p) => p.id !== product.id && p.categoryId !== product.categoryId && p.occasions.some((o) => product.occasions.includes(o)));
-    return [...same, ...occ].slice(0, limit);
+    return rankRelated(product, this.products, limit);
   }
 
   async suggest(query: string) {

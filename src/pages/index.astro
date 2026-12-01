@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Sections from '../components/home/Sections.astro';
 import Unavailable from '../components/ui/Unavailable.astro';
+import HomeQr from '../components/home/HomeQr.astro';
 import { catalogue } from '../lib/catalogue/source';
 import { organizationLd } from '../lib/seo';
 import type { PublicProduct, Review, SiteContent, VideoCollaboration } from '@shared/types';
@@ -26,4 +27,6 @@ const social = Object.values(content?.settings.social ?? {}).filter((u): u is st
 ---
 <BaseLayout seo={{ title: 'Sassy Chic', canonicalPath: '/', jsonLd: [organizationLd(social)] }} content={content}>
   {content ? <Sections content={content} rails={rails} reviews={reviews} videos={videos} /> : <Unavailable />}
+  {/* Revision 3: homepage-only fixed QR widget (shown only when configured with a real destination). */}
+  {content && <HomeQr slot="floating" qr={content.settings.qr} />}
 </BaseLayout>

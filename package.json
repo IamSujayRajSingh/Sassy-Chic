@@ -28,7 +28,8 @@
     "deploy:production": "astro build && wrangler deploy",
     "verify": "npm run check && npm run lint && npm test && npm run build",
     "start": "node ./dist/server/entry.mjs",
-    "migrate:revision-2": "tsx scripts/migrate-revision-2.ts"
+    "migrate:revision-2": "tsx scripts/migrate-revision-2.ts",
+    "migrate:revision-3": "tsx scripts/migrate-revision-3.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
@@ -42,6 +43,7 @@
     "firebase": "^13.4.0",
     "lucide-react": "^1.82.0",
     "nanostores": "^1.5.5",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",

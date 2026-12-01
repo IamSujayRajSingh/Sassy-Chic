@@ -20,6 +20,8 @@ export const cancelOrder = callable({ name: 'cancelOrder', perMinute: 5 }, (ctx,
 export const trackOrder = callable({ name: 'trackOrder', perMinute: 6 }, (ctx, actor, data) => STORE_OPS.trackOrder(ctx, actor, data));
 export const subscribe = callable({ name: 'subscribe', perMinute: 4 }, (ctx, actor, data) => STORE_OPS.subscribe(ctx, actor, data));
 export const unsubscribe = callable({ name: 'unsubscribe', perMinute: 6 }, (ctx, actor, data) => STORE_OPS.unsubscribe(ctx, actor, data));
+// Revision 3: product questions / support messages — strict per-client rate limit (plus honeypot and de-duplication in the service).
+export const askQuestion = callable({ name: 'askQuestion', perMinute: 3 }, (ctx, actor, data) => STORE_OPS.askQuestion(ctx, actor, data));
 
 /* ---------- Signed-in customer ---------- */
 const opSchema = z.object({ op: z.string().max(40), data: z.unknown().optional() });

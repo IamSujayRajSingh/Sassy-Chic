@@ -11,14 +11,17 @@ import type { ContentPage, SiteContent } from '@shared/types';
 interface Props {
   slug: string;
   path: string;
+  /** Default copy used until the page has been saved in Firestore (e.g. Careers before migration). */
+  fallback?: ContentPage | null;
 }
-const { slug, path } = Astro.props;
+const { slug, path, fallback = null } = Astro.props;
 let content: SiteContent | null = null;
 let page: ContentPage | null = null;
 let failed = false;
 try {
   const source = catalogue();
   [content, page] = await Promise.all([source.content(), source.page(slug)]);
+  page ??= fallback;
 } catch {
   failed = true;
 }

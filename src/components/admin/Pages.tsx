@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { renderMarkdown } from '@shared/markdown';
+import { PAGES } from '@shared/sample-data';
 import type { ContentPage, FooterLinkGroup, SizeGuide } from '@shared/types';
 import { adminCall, Button, Card, Field, Loading, Modal, PageHeader, Select, TextArea, TextInput, useAdmin } from './ui';
 
@@ -17,6 +18,8 @@ export default function Pages() {
       <Card title="Pages">
         <ul className="divide-y divide-line">
           {value.pages.map((p) => <li key={p.slug} className="flex items-center justify-between py-2 text-sm"><span>{p.title} <span className="text-xs text-muted">/{p.slug}</span></span><Button size="sm" variant="ghost" onClick={() => setPage(p)}>Edit</Button></li>)}
+          {/* Standard pages not yet saved (e.g. Careers from revision 3) show their default copy on the site until created here. */}
+          {PAGES.filter((d) => !value.pages.some((p) => p.slug === d.slug)).map((d) => <li key={d.slug} className="flex items-center justify-between py-2 text-sm"><span>{d.title} <span className="text-xs text-muted">/{d.slug} · showing default copy</span></span><Button size="sm" variant="outline" onClick={() => setPage({ slug: d.slug, title: d.title, body: d.body, seoDescription: d.seoDescription })}>Create</Button></li>)}
         </ul>
       </Card>
       <Card title="Size guides" actions={<Button size="sm" variant="outline" onClick={() => setGuide({ id: '', name: '', unit: 'in', columns: ['Bust', 'Waist', 'Hip'], rows: ['XS', 'S', 'M', 'L', 'XL'].map((s) => ({ size: s, values: ['', '', ''] })) })}>Add size guide</Button>}>

@@ -1,0 +1,44 @@
+---
+import type { PublicSettings } from '@shared/types';
+import { qrSvg } from '../../lib/qr';
+
+/**
+ * Revision 3: one static QR widget, fixed to the lower-left of the viewport, rendered on the HOMEPAGE ONLY
+ * (it is not part of the shared layout, so it disappears on every other page). Hidden for the rest of the
+ * browsing session once closed. The code always encodes the configured destination (generated here on the
+ * server, or the admin-uploaded image). Shown only when enabled with a valid https destination.
+ */
+interface Props {
+  qr: PublicSettings['qr'];
+}
+const { qr } = Astro.props;
+const auto = (qr.mode ?? 'image') === 'auto';
+const svg = qr.enabled && auto ? qrSvg(qr.destinationUrl, { title: `QR code: ${qr.caption}` }) : '';
+---
+{qr.enabled && (
+  <aside
+    class:list={['sc-float fixed left-4 z-[55] w-[15rem] items-center gap-3 border border-line bg-white p-3 pr-4 shadow-[0_12px_32px_-14px_rgba(14,23,48,0.35)] sm:left-6', qr.showOnMobile ? 'flex' : 'hidden md:flex']}
+    style="bottom: var(--sc-float-bottom)"
+    aria-label="QR code"
+    data-home-qr
+  >
+    <a href={qr.destinationUrl} rel="noopener" class="block size-[5.25rem] shrink-0 bg-white" aria-label={`${qr.caption} (opens ${new URL(qr.destinationUrl).hostname})`}>
+      {auto ? <span class="block size-full [&>svg]:size-full" set:html={svg} /> : <img src={qr.imageUrl} alt={`QR code: ${qr.caption}`} width="84" height="84" class="size-full object-contain" loading="lazy" />}
+    </a>
+    <p class="text-[0.9375rem] font-medium leading-snug text-ink">{qr.caption}</p>
+    <button type="button" class="absolute -right-2.5 -top-2.5 grid size-7 place-items-center rounded-full border border-line-strong bg-white text-ink hover:bg-canvas" aria-label="Close QR code" data-qr-close>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </aside>
+  <script is:inline>
+    (function () {
+      var el = document.querySelector('[data-home-qr]');
+      if (!el) return;
+      try { if (sessionStorage.getItem('sc_qr_dismissed')) { el.remove(); return; } } catch (e) {}
+      el.querySelector('[data-qr-close]').addEventListener('click', function () {
+        try { sessionStorage.setItem('sc_qr_dismissed', '1'); } catch (e) {}
+        el.remove();
+      });
+    })();
+  </script>
+)}

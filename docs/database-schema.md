@@ -36,6 +36,18 @@ All money is integer **paise**; all timestamps are **UTC epoch milliseconds**. T
 
 Homepage sections may carry `eyebrow`, `ctaLabel`, `ctaHref`, `messages[]` (marquee/trust, each with optional `requires[]`), and slides/panels may carry `hideText` and `copyOptions`. Announcements may carry `requires[]`. Collections may carry `shortName`.
 
+## Client revision 3 (all fields optional — older records work unchanged)
+
+| Path | Contents |
+| --- | --- |
+| `products/{id}` / `publicProducts/{id}` | `video { url, posterUrl, alt, width?, height? }` (file in Cloud Storage), `relatedProductIds[]` (admin “You may also like” picks), `media[].hover` (card hover image) |
+| `collections/{id}` | `gridLayout` (`regular` or `editorial`), `gridBanners[].description`, `gridBanners[].side` |
+| `settings/store.qr` | `mode` (`auto` = generated from `destinationUrl`, `image`), `showOnMobile` |
+| `settings/support` | Assistant: enabled, name, logoUrl, welcomeMessage, quickActions[], faqs[] { question, answer, keywords[], href, enabled }, email, phone, whatsapp, hours, escalationUrl |
+| `productQuestions/{q_hash}` | name, email, phone, question, productId/Name/Slug, variantId/Label, source (product_page/assistant), status (open/resolved), note, uid, createdAt, updatedAt, resolvedAt, resolvedBy. Id = hash of email + product + question (de-duplication). Staff-only. |
+| `pages/careers` | Careers page (default copy shown until created) |
+| `migrations/revision-3` | Backup of documents changed by `migrate:revision-3` (used by `--rollback`) |
+
 ## Customers
 
 | Path | Contents |

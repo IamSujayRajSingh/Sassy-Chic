@@ -19,6 +19,7 @@ export default defineConfig({
     { name: 'tablet-768', use: { viewport: { width: 768, height: 1024 } } },
     { name: 'laptop-1024', use: { viewport: { width: 1024, height: 768 } } },
     { name: 'desktop-1440', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'desktop-1920', use: { viewport: { width: 1920, height: 1080 } } },
   ],
   webServer: {
     command: `npx astro preview --port ${PORT}`,

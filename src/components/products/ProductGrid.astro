@@ -1,37 +1,51 @@
 ---
 import type { GridBanner, PublicProduct } from '@shared/types';
+import { editorialRows } from '@shared/merchandising';
 import ProductCard from './ProductCard.astro';
+import EditorialTile from './EditorialTile.astro';
 
+/**
+ * Product listing grid. Four columns on desktop, two on phones, minimal gutters.
+ *  - layout "editorial" (revision 3): rows alternate 4 products / 2 products + tile (right) / tile (left) + 2 products.
+ *  - layout "regular": tiles (if any) are inserted after a product position (original behaviour).
+ * Tiles span two columns and are never counted as products.
+ */
 interface Props {
   products: PublicProduct[];
-  /** Editorial tiles inserted at card positions; each spans two columns on desktop (client change #8). */
   banners?: GridBanner[];
+  layout?: 'regular' | 'editorial';
+  /** Global index of the first product on this page (tiles are placed by global position). */
+  offset?: number;
   eagerCount?: number;
   columns?: 3 | 4;
+  offer?: string;
 }
-const { products, banners = [], eagerCount = 0, columns = 4 } = Astro.props;
+const { products, banners = [], layout = 'regular', offset = 0, eagerCount = 0, columns = 4, offer } = Astro.props;
 type Cell = { kind: 'product'; product: PublicProduct; index: number } | { kind: 'banner'; banner: GridBanner };
-const sorted = [...banners].sort((a, b) => a.position - b.position);
 const cells: Cell[] = [];
-products.forEach((product, index) => {
-  for (const b of sorted.filter((x) => x.position === index)) cells.push({ kind: 'banner', banner: b });
-  cells.push({ kind: 'product', product, index });
-});
-for (const b of sorted.filter((x) => x.position >= products.length)) cells.push({ kind: 'banner', banner: b });
+if (layout === 'editorial') {
+  for (const row of editorialRows(products, banners, offset)) {
+    const items: Cell[] = row.products.map((x) => ({ kind: 'product', product: x.product, index: x.index }));
+    if (row.kind === 'editorial') {
+      if (row.side === 'left') cells.push({ kind: 'banner', banner: row.tile }, ...items);
+      else cells.push(...items, { kind: 'banner', banner: row.tile });
+    } else cells.push(...items);
+  }
+} else {
+  const sorted = [...banners].filter((b) => b.image?.url).sort((a, b) => a.position - b.position);
+  products.forEach((product, index) => {
+    for (const b of sorted.filter((x) => x.position === index)) cells.push({ kind: 'banner', banner: b });
+    cells.push({ kind: 'product', product, index });
+  });
+  for (const b of sorted.filter((x) => x.position >= products.length)) cells.push({ kind: 'banner', banner: b });
+}
 ---
-<div class:list={['grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-4 grid-flow-dense', columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3']}>
+<div class:list={['grid grid-cols-2 gap-x-1 gap-y-9 lg:gap-y-12', layout === 'editorial' ? '' : 'grid-flow-dense', columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3']} data-grid-layout={layout}>
   {cells.map((cell) =>
     cell.kind === 'product' ? (
-      <ProductCard product={cell.product} eager={cell.index < eagerCount} />
+      <ProductCard product={cell.product} eager={cell.index < eagerCount} offer={offer} />
     ) : (
-      <a href={cell.banner.href} class="group relative col-span-2 row-span-1 block overflow-hidden bg-stone min-h-[22rem]">
-        <img src={cell.banner.image.url} alt={cell.banner.image.alt} width={cell.banner.image.width ?? 1200} height={cell.banner.image.height ?? 1200} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
-        <span class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent"></span>
-        <span class="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 p-6 text-center text-white">
-          <span class="display text-[clamp(1.5rem,1.1rem+1.5vw,2.4rem)] max-w-md">{cell.banner.title}</span>
-          <span class="link-underline">{cell.banner.linkLabel}</span>
-        </span>
-      </a>
+      <EditorialTile tile={cell.banner} />
     ),
   )}
 </div>

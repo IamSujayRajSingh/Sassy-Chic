@@ -1,0 +1,36 @@
+---
+import type { PublicProduct } from '@shared/types';
+import Price from './Price.astro';
+
+/**
+ * "You may also like" (revision 3): large photography, title and price only. Three columns on desktop,
+ * a swipeable row on phones.
+ */
+interface Props {
+  id: string;
+  title: string;
+  products: PublicProduct[];
+}
+const { id, title, products } = Astro.props;
+---
+{products.length > 0 && (
+  <section class="section-sc" aria-labelledby={`h-${id}`} data-recommendations={id}>
+    <div class="container-sc">
+      <h2 id={`h-${id}`} class="mb-6 text-[clamp(1.35rem,1.1rem+0.9vw,1.9rem)] font-medium">{title}</h2>
+      <ul class="-mx-[var(--sc-gutter)] flex snap-x snap-mandatory gap-1 overflow-x-auto px-[var(--sc-gutter)] pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:gap-y-10">
+        {products.map((p) => (
+          <li class="relative w-[72vw] shrink-0 snap-start sm:w-[46vw] md:w-auto">
+            <a href={`/products/${p.slug}`} class="group block">
+              <span class="relative block aspect-[3/4] overflow-hidden bg-stone">
+                {p.media[0] && <img src={p.media[0].url} alt={p.media[0].alt} width={p.media[0].width ?? 900} height={p.media[0].height ?? 1200} loading="lazy" decoding="async" sizes="(min-width:768px) 33vw, 72vw" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />}
+                {!p.inStock && <span class="badge absolute left-2.5 top-2.5 bg-ink! text-white!">Sold out</span>}
+              </span>
+              <span class="block px-1 pt-3 text-[0.9375rem] leading-snug group-hover:underline underline-offset-4">{p.name}</span>
+            </a>
+            <div class="px-1 pt-1"><Price price={p.sellingPricePaise} mrp={p.mrpPaise} /></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

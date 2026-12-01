@@ -17,6 +17,7 @@
 - [ ] Development data removed: production must be populated through the admin/CSV only (the seeder cannot target non-demo projects).
 
 - [ ] Client revision 2: confirm chosen alternative copy, supply social URLs, videos, fonts, winterwear copy, blog articles, verified size charts, trust claims; run `npm run migrate:revision-2` on staging (then production with approval).
+- [ ] Client revision 3 ([delta report](client-revision-3-delta.md)): 4–5 photos + motion clip per product, colour photography, editorial tile campaigns, QR destination (app links), model height/worn size, support contacts/hours/FAQs, Careers copy, trust pillar confirmation; deploy Functions (`askQuestion`) and the `productQuestions` index to staging; run `npm run migrate:revision-3` on staging (dry run → `--apply`; `--rollback` to undo), then production with approval.
 
 ## Go-live (needs explicit client approval)
 

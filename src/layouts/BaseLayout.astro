@@ -8,6 +8,8 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import Toaster from '../components/ui/Toaster';
 import ConsentBanner from '../components/ui/ConsentBanner';
+import QuickViewRoot from '../components/products/QuickViewRoot';
+import SupportLauncher from '../components/support/SupportLauncher';
 
 interface Props {
   seo: SeoProps;
@@ -67,6 +69,10 @@ const devData = content?.devData ?? isPreview;
       </footer>
     )}
     <Toaster client:idle />
+    {variant === 'default' && <QuickViewRoot client:idle offer={content?.settings.promoMessage || undefined} />}
+    {/* Revision 3: support assistant — not on checkout (keeps payment controls clear) or admin. */}
+    {variant === 'default' && content?.support && <SupportLauncher client:idle name={content.support.name} logoUrl={content.support.logoUrl} />}
+    <slot name="floating" />
     {variant !== 'admin' && <ConsentBanner client:idle />}
     <script>
       import { captureAttribution, loadTags, track } from '../lib/analytics';

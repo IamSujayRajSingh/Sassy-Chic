@@ -66,11 +66,14 @@ test('product page: variant selection, out-of-stock sizes, add to bag and wishli
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(ld.join('')).toContain('"ProductGroup"');
   expect(ld.join('')).not.toContain('aggregateRating');
-  await page.getByRole('button', { name: /Add to bag/i }).first().click();
+  await page.waitForFunction(() => !document.querySelector('astro-island[component-url*="ProductDetail"][ssr]'));
+  // Revision 3: the primary button reads "Select a size" until a size is chosen, then "Add to bag".
+  await page.locator('[data-primary-cta]').click();
   await expect(page.getByText('Please select a size.')).toBeVisible();
-  const sizes = page.getByRole('group').filter({ hasText: 'Select size' }).getByRole('button', { name: /^Size /, disabled: false });
+  const sizes = page.getByRole('group', { name: 'Select size' }).getByRole('button', { name: /^Size /, disabled: false });
   await page.getByRole('button', { name: /^Size [A-Z]+(, only a few left)?$/ }).first().click();
-  await page.getByRole('button', { name: /Add to bag/i }).first().click();
+  await expect(page.locator('[data-primary-cta]')).toHaveText(/add to bag/i);
+  await page.locator('[data-primary-cta]').click();
   await expect(page.getByRole('link', { name: /Shopping bag, 1 item/ })).toBeAttached();
   await page.getByRole('button', { name: 'Save to wishlist' }).click();
   await page.goto('/wishlist');

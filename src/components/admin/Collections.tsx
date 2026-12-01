@@ -113,20 +113,28 @@ export default function Collections() {
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <div><p className="mb-1 text-xs font-medium text-ink-soft">Collection banner</p><MediaManager value={col.banner?.desktop ? [col.banner.desktop] : []} onChange={(m) => setCol({ ...col, banner: { desktop: m[0] ?? null, mobile: col.banner?.mobile ?? null } })} folder="collections" max={1} kinds={['campaign']} /></div>
             <div>
-              <p className="mb-1 text-xs font-medium text-ink-soft">Editorial tiles inside the product grid</p>
+              <p className="mb-1 text-xs font-medium text-ink-soft">Product grid</p>
+              <Field label="Grid layout" hint={col.gridLayout === 'editorial' ? 'Rows: 4 products · 2 products + tile (right) · tile (left) + 2 products · 4 products — repeating.' : 'Four products per row; tiles (if any) appear after the product number you choose.'}>
+                <Select value={col.gridLayout ?? 'regular'} onChange={(e) => setCol({ ...col, gridLayout: e.target.value as 'regular' | 'editorial' })}><option value="regular">Regular grid</option><option value="editorial">Editorial grid (alternating campaign tiles)</option></Select>
+              </Field>
+              <p className="mb-1 mt-4 text-xs font-medium text-ink-soft">Editorial tiles ({col.gridBanners.length}) — large two-column images; never counted as products</p>
               {col.gridBanners.map((b, i) => (
                 <div key={b.id} className="mb-3 border border-line p-3">
                   <div className="grid grid-cols-2 gap-2">
-                    <Field label="After product #"><TextInput type="number" min={0} value={b.position} onChange={(e) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, position: Number(e.target.value) } : x)) })} /></Field>
-                    <Field label="Title"><TextInput value={b.title} onChange={(e) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)) })} /></Field>
-                    <Field label="Link label"><TextInput value={b.linkLabel} onChange={(e) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, linkLabel: e.target.value } : x)) })} /></Field>
-                    <Field label="Link"><TextInput value={b.href} onChange={(e) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)) })} /></Field>
+                    <Field label={col.gridLayout === 'editorial' ? 'Show from product #' : 'After product #'} hint={col.gridLayout === 'editorial' ? '4 and 6 fill page 1; 16 and 18 page 2…' : undefined}><TextInput type="number" min={0} value={b.position} onChange={(e) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, position: Number(e.target.value) } : x)) })} /></Field>
+                    {col.gridLayout === 'editorial' ? (
+                      <Field label="Side"><Select value={b.side ?? ''} onChange={(e) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, side: (e.target.value || undefined) as GridBanner['side'] } : x)) })}><option value="">Alternate automatically</option><option value="right">Right</option><option value="left">Left</option></Select></Field>
+                    ) : <span />}
+                    <Field label="Campaign headline"><TextInput value={b.title} maxLength={120} onChange={(e) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)) })} /></Field>
+                    <Field label="Description (optional)"><TextInput value={b.description ?? ''} maxLength={200} onChange={(e) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, description: e.target.value || undefined } : x)) })} /></Field>
+                    <Field label="CTA label"><TextInput value={b.linkLabel} maxLength={40} onChange={(e) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, linkLabel: e.target.value } : x)) })} /></Field>
+                    <Field label="CTA destination"><TextInput value={b.href} placeholder="/collections/…" onChange={(e) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)) })} /></Field>
                   </div>
                   <MediaManager value={b.image.url ? [b.image] : []} onChange={(m) => setCol({ ...col, gridBanners: col.gridBanners.map((x, j) => (j === i ? { ...x, image: m[0] ?? { url: '', alt: '' } } : x)) })} folder="banners" max={1} kinds={['campaign']} />
                   <Button size="sm" variant="ghost" onClick={() => setCol({ ...col, gridBanners: col.gridBanners.filter((_, j) => j !== i) })}>Remove tile</Button>
                 </div>
               ))}
-              <Button size="sm" variant="outline" onClick={() => setCol({ ...col, gridBanners: [...col.gridBanners, { id: `g${Date.now().toString(36)}`, position: 2, image: { url: '', alt: '' }, title: 'Classic silhouettes, reimagined.', linkLabel: 'Shop now', href: `/collections/${col.id || 'all'}` } as GridBanner] })}><Plus className="size-4" /> Add grid tile</Button>
+              {col.gridBanners.length < 24 && <Button size="sm" variant="outline" onClick={() => setCol({ ...col, gridBanners: [...col.gridBanners, { id: `g${Date.now().toString(36)}`, position: col.gridLayout === 'editorial' ? [4, 6, 16, 18, 28, 30][col.gridBanners.length] ?? 4 : 2, image: { url: '', alt: '' }, title: '', linkLabel: 'Shop now', href: `/collections/${col.id || 'all'}` } as GridBanner] })}><Plus className="size-4" /> Add editorial tile</Button>}
             </div>
           </div>
           <div className="mt-5 flex gap-2"><Button onClick={async () => { const payload = { ...col, gridBanners: col.gridBanners.filter((b) => b.image.url) }; if (await adminCall('saveCollection', payload, 'Collection saved')) { setCol(null); void reload(); } }}>Save collection</Button><Button variant="outline" onClick={() => setCol(null)}>Cancel</Button></div>

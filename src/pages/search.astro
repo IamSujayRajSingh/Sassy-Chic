@@ -35,7 +35,7 @@ const params = filtersToParams(filters);
       {content && result && result.total > 0 && (
         <div class="mt-8">
           <FilterBar client:load basePath={`/search`} filters={filters} facets={result.facets} total={result.total} categories={content.categories.map((c) => ({ id: c.id, name: c.name }))} collections={content.collections.map((c) => ({ id: c.id, name: c.name, group: c.group }))} />
-          <div class="pt-8"><ProductGrid products={result.products} eagerCount={4} /></div>
+          <div class="pt-8"><ProductGrid products={result.products} eagerCount={4} offer={content?.settings.promoMessage} /></div>
           <Pagination page={result.page} pageCount={result.pageCount} basePath="/search" params={params} />
         </div>
       )}

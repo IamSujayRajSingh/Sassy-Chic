@@ -12,7 +12,9 @@ Choose a date range (Asia/Kolkata business days). Figures come only from real or
 ## Products
 
 - **New product** → name (slug fills automatically), descriptions, fabric, care, fit, model information, specifications, category, occasions, curated collections, labels, size guide, prices (selling price includes GST; MRP ≥ price), SEO title/description. **Save** creates a draft.
-- **Images** → upload (JPEG/PNG/WebP/AVIF, ≤10 MB). First image = primary, second = hover image. Use arrows to reorder; write alt text; tag an image with a colour to show it when that colour is selected.
+- **Images** → upload (JPEG/PNG/WebP/AVIF, ≤10 MB). Aim for 4–5 large vertical (3:4) photos: front, back, side/three-quarter, fabric detail and a styled full-length look. The first image is the primary card image (★ makes any image primary); pick which image shows **on hover**; use arrows to reorder, the ↻ button to replace a photo, and write alt text. Tag an image with a colour to show it when that colour is selected — two or more colours with their own photos turn on **Compare colours**.
+- **Motion video (optional)** → upload one short MP4/WebM (≤ 40 MB, about 5–10 seconds, vertical) and a poster image. Shoppers press play to load it; it never plays with sound by itself.
+- **You may also like** → hand-pick up to 12 products to show first on this product's page; the rest are filled from the same category, collections and occasions.
 - **Variants** → *Add variant* per colour × size: SKU (unique), colour name + swatch, size, prices, low-stock threshold, weight, optional variant photos, opening stock.
 - **Publish / Unpublish / Archive / Duplicate** from the product header. A product needs one active variant and one image to publish.
 - **CSV**: *Export CSV* for a full variant sheet; *Import CSV* with the same columns creates drafts and updates prices. Stock is not imported — use Inventory.
@@ -56,7 +58,20 @@ Percentage or fixed; optional max discount, minimum order, product/collection/ca
 ## Collections & categories
 
 - Categories: name, description, tile image, order, visibility.
-- Collections: **Manual** (add products and drag order with arrows) or **Rule-based** (e.g. label = new, discount ≥ 20%). Group *Occasion* collections appear under “Shop by occasion”. Add a banner and **editorial tiles** that appear inside the product grid after a given product position.
+- Collections: **Manual** (add products and drag order with arrows) or **Rule-based** (e.g. label = new, discount ≥ 20%). Group *Occasion* collections appear under “Shop by occasion”. Add a banner and **editorial tiles** (image, headline, description, CTA label and link).
+- **Grid layout**: *Regular* (four products per row; tiles after a chosen product number) or *Editorial* (rows alternate: 4 products · 2 products + large tile on the right · large tile on the left + 2 products). In the editorial grid, “Show from product #” places tiles: 4 and 6 fill page one, 16 and 18 page two. Tiles never count as products and appear only on the unfiltered listing.
+
+## Homepage QR widget
+
+Homepage & banners → **Homepage QR widget**: one QR code fixed to the lower-left of the homepage only. Turn it on only with a real https:// destination. The code can be generated automatically from the link (recommended) or uploaded as an image. “Download our app” is accepted only for App Store / Google Play links. Visitors can close it for their visit; it is hidden on phones unless you tick “Also show on phones”.
+
+## Support assistant
+
+Admin → **Support assistant** controls the floating *Sassy Chic Concierge*: on/off, name, logo, welcome message, quick actions (labels, order, visibility), FAQs (only write answers that are true today) and the human-support channels (email, phone, WhatsApp, hours, a help page). The assistant answers only from these FAQs, the Contact & FAQs page, your live shipping/returns settings and the catalogue; it never changes orders or promises refunds.
+
+## Customer questions
+
+Admin → **Customer questions** lists *Ask a question* submissions from product pages and messages sent through the assistant: product, chosen colour/size, the shopper's name and contact details. Reply with **Reply by email** or **WhatsApp**, add an internal note, then **Mark resolved**. Contact details are personal data — don't copy them outside the system.
 
 ## Videos & Collaborations
 
@@ -68,7 +83,7 @@ Write articles for `/blogs`: title, URL slug, excerpt, category, author, body (s
 
 ## Pages, size guides, footer
 
-Edit About, Contact & FAQs, policies, lookbook copy, size guides (table editor) and footer links. Formatting: `## Heading`, `- bullet`, `**bold**`, `[link text](/path)`. HTML is not allowed (for security).
+Edit About, Contact & FAQs, Careers (use **Create** the first time; list open roles when you have them), policies, lookbook copy, size guides (table editor) and footer links. Size charts also power *Discover your size* on product pages. Formatting: `## Heading`, `- bullet`, `**bold**`, `[link text](/path)`. HTML is not allowed (for security).
 
 ## Reviews
 

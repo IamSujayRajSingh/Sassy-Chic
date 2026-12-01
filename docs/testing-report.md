@@ -60,3 +60,20 @@ Visual review in the browser at 1440 px and 375 px: homepage sections, product p
 ## Not yet verified
 
 Live provider sandboxes, Firebase Auth phone/Google flows, App Check enforcement, Cloudflare production deployment, real-device performance and accessibility audit with assistive technology. These are listed in the [launch checklist](launch-checklist.md).
+
+## Client revision 3 (1 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | ✅ 0 errors, 0 warnings (184 files) |
+| `npm run lint` | ✅ 0 problems |
+| `npm test` | ✅ 75 passed (5 files; 20 new revision 3 service/unit tests) |
+| `npm run functions:build` | ✅ 219.7 KB; 28 exports incl. `askQuestion` |
+| `npm run build` / `npm run build:firebase` | ✅ / ✅ |
+| `npx wrangler deploy --dry-run` | ✅ 2,402 KB (558 KB gzip) |
+| `npm run test:e2e` | ✅ 88 passed, 20 skipped by design, 0 failed — 360 / 390 / 768 / 1024 / 1440 / 1920 px (1920 added) |
+| `npm run test:rules` | ✅ 10 passed |
+| `npm run test:integration` | ✅ 1 passed (one earlier run logged a transient emulator discovery timeout; re-run loaded all 28 functions) |
+| `migrate:revision-3` on the local emulator | ✅ dry run, apply (4 changes) and exact rollback |
+
+Details, coverage and the bugs fixed during testing are in [client-revision-3-delta.md](client-revision-3-delta.md#5-test-results). Not yet verified: physical devices, a live Firebase project (staging), real product photos/videos.

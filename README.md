@@ -118,6 +118,8 @@ npm run test:integration
 
 Client revision 2 changed homepage copy that lives in Firestore. For a project that already has content, run `npm run migrate:revision-2 -- --project <id>` (dry run) and then add `--apply` — see [docs/client-revision-2.md](docs/client-revision-2.md).
 
+Client revision 3 (editorial grid, Quick View, product page, QR widget, support assistant, product questions, Careers) adds optional fields only. For existing content run `npm run migrate:revision-3 -- --project <id>` (dry run), then `--apply`; `--rollback` restores the backed-up documents — see [docs/client-revision-3-delta.md](docs/client-revision-3-delta.md).
+
 Deploy commands (only after staging sign-off; production requires explicit approval):
 
 ```powershell

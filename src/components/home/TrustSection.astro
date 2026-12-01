@@ -1,29 +1,37 @@
 ---
 import type { HomepageSection } from '@shared/types';
-import { Gem, Headphones, RefreshCcw, ShieldCheck, Truck, Sparkles } from 'lucide-react';
+import { Gem, Headphones, RefreshCcw, ShieldCheck, Truck, Sparkles, Ruler, Leaf, Heart } from 'lucide-react';
 
-/** Optional "Why Sassy Chic" pillars. Messages whose policy is switched off are already removed. */
+/**
+ * "Why People Choose Sassy Chic" (revision 3, Underneat reference structure, Sassy Chic palette).
+ * Pillars are admin-managed; a pillar whose policy is switched off (e.g. exchanges) is already removed.
+ */
 interface Props {
   section: HomepageSection;
 }
 const { section: s } = Astro.props;
-const icons = { design: Gem, support: Headphones, exchange: RefreshCcw, secure: ShieldCheck, delivery: Truck } as const;
+const icons = { design: Gem, support: Headphones, exchange: RefreshCcw, secure: ShieldCheck, delivery: Truck, fit: Ruler, quality: Sparkles, conscious: Leaf, care: Heart } as const;
+const pillars = s.messages ?? [];
+const cols = pillars.length >= 5 ? 'lg:grid-cols-5' : pillars.length === 4 ? 'lg:grid-cols-4' : pillars.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3';
 ---
-<section class="section-sc border-y border-line bg-canvas" aria-labelledby={`h-${s.id}`}>
+<section class="section-sc" aria-labelledby={`h-${s.id}`} data-trust-section>
   <div class="container-sc">
-    <div class="mx-auto mb-12 max-w-2xl text-center">
+    <div class="mx-auto mb-12 max-w-3xl text-center">
       {s.eyebrow && <p class="eyebrow text-muted mb-3">{s.eyebrow}</p>}
-      <h2 id={`h-${s.id}`} class="display-lg">{s.title ?? 'Why Sassy Chic'}</h2>
+      <h2 id={`h-${s.id}`} class="display-lg">{s.title ?? 'Why People Choose Sassy Chic'}</h2>
       {s.subtitle && <p class="mt-3 text-ink-soft">{s.subtitle}</p>}
+      <span class="mx-auto mt-6 block h-px w-16 bg-brass" aria-hidden="true"></span>
     </div>
-    <ul class="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
-      {(s.messages ?? []).map((m) => {
+    <ul class:list={['mx-auto grid max-w-5xl gap-10', cols]}>
+      {pillars.map((m) => {
         const Icon = icons[m.icon as keyof typeof icons] ?? Sparkles;
         return (
           <li class="text-center">
-            <Icon className="mx-auto size-6 text-ink" strokeWidth={1.25} aria-hidden="true" />
-            <h3 class="mt-4 heading-caps">{m.href ? <a href={m.href} class="hover:underline underline-offset-4">{m.text}</a> : m.text}</h3>
-            {m.detail && <p class="mx-auto mt-2 max-w-[16rem] text-sm text-ink-soft">{m.detail}</p>}
+            <span class="mx-auto grid size-20 place-items-center rounded-full bg-canvas text-wine">
+              <Icon className="size-7" strokeWidth={1.25} aria-hidden="true" />
+            </span>
+            <h3 class="mt-5 text-[1.0625rem] font-medium">{m.href ? <a href={m.href} class="hover:underline underline-offset-4">{m.text}</a> : m.text}</h3>
+            {m.detail && <p class="mx-auto mt-2 max-w-[17rem] text-sm text-ink-soft">{m.detail}</p>}
           </li>
         );
       })}

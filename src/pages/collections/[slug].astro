@@ -7,7 +7,7 @@ import Unavailable from '../../components/ui/Unavailable.astro';
 import NotFound from '../../components/ui/NotFound.astro';
 import { catalogue, type ListingScope } from '../../lib/catalogue/source';
 import { breadcrumbLd } from '../../lib/seo';
-import { activeFilterCount, filtersToParams, parseFilters, type ListingResult } from '@shared/catalogue';
+import { activeFilterCount, filtersToParams, PAGE_SIZE, parseFilters, type ListingResult } from '@shared/catalogue';
 import type { Collection, SiteContent } from '@shared/types';
 
 const slug = String(Astro.params.slug ?? '').toLowerCase();
@@ -54,7 +54,10 @@ const filtered = activeFilterCount(filters) > 0 || filters.sort !== 'featured';
 const params = filtersToParams(filters);
 const canonicalPath = filters.page > 1 && !filtered ? `${basePath}?page=${filters.page}` : basePath;
 const banner = collection?.banner?.desktop ?? null;
-const gridBanners = !filtered && filters.page === 1 ? (collection?.gridBanners ?? []) : [];
+// Editorial tiles appear on the curated (unfiltered, featured-sort) listing only. The editorial layout places
+// tiles by overall product position, so later pages can carry their own tiles; the regular layout uses page 1.
+const layout = collection?.gridLayout === 'editorial' ? 'editorial' : 'regular';
+const gridBanners = filtered ? [] : layout === 'editorial' ? (collection?.gridBanners ?? []) : filters.page === 1 ? (collection?.gridBanners ?? []) : [];
 const hide = scope?.kind === 'category' ? (['category'] as const) : collection?.group === 'occasion' ? (['occasion'] as const) : [];
 ---
 <BaseLayout
@@ -99,7 +102,7 @@ const hide = scope?.kind === 'category' ? (['category'] as const) : collection?.
         />
         <div class="pt-8">
           {result.products.length > 0 ? (
-            <ProductGrid products={result.products} banners={gridBanners} eagerCount={4} />
+            <ProductGrid products={result.products} banners={gridBanners} layout={layout} offset={(result.page - 1) * PAGE_SIZE} eagerCount={4} offer={content.settings.promoMessage} />
           ) : (
             <div class="py-24 text-center">
               <h2 class="section-title">No styles match these filters</h2>

@@ -5,6 +5,8 @@ import MessagesEditor from './MessagesEditor';
 import SlideEditor from './SlideEditor';
 import MediaManager from './MediaManager';
 import { adminCall, Badge, Button, Card, Field, Loading, Modal, PageHeader, Select, TextInput, useAdmin } from './ui';
+import { isAppDownloadUrl, qrCaptionProblem } from '@shared/settings';
+import { qrSvg } from '../../lib/qr';
 
 const TYPE_LABEL: Record<HomepageSectionType, string> = {
   hero: 'Hero campaign', newSeason: 'Seasonal banner', categories: 'Collections (categories)', statement: 'Marquee messages', splitCampaign: 'Split campaigns',
@@ -91,13 +93,18 @@ export default function Homepage() {
         <Card title="Product page promotion" actions={<Button size="sm" onClick={() => adminCall('saveSettings', { promoMessage: promo }, 'Saved')}>Save</Button>}>
           <Field label="Offer message shown on product pages" hint="Leave blank to hide"><TextInput value={promo} maxLength={140} onChange={(e) => setPromo(e.target.value)} /></Field>
         </Card>
-        <Card title="Footer QR code" actions={<Button size="sm" onClick={() => adminCall('saveSettings', { qr }, 'QR settings saved')}>Save</Button>}>
-          <p className="mb-3 text-xs text-muted">Shown only when enabled with both an image and an https:// destination. Do not claim an app unless app links exist.</p>
+        <Card title="Homepage QR widget" actions={<Button size="sm" onClick={() => adminCall('saveSettings', { qr }, 'QR settings saved')}>Save</Button>}>
+          <p className="mb-3 text-xs text-muted">A single QR code fixed to the lower-left of the homepage only (never on product, collection, checkout or account pages). Visitors can close it for their visit. It stays hidden until it is switched on with a real https:// destination.</p>
           <div className="space-y-3">
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={qr.enabled} onChange={(e) => setQr({ ...qr, enabled: e.target.checked })} /> Show QR card</label>
-            <Field label="Destination URL"><TextInput value={qr.destinationUrl} placeholder="https://" onChange={(e) => setQr({ ...qr, destinationUrl: e.target.value })} /></Field>
-            <Field label="Caption"><TextInput value={qr.caption} maxLength={80} onChange={(e) => setQr({ ...qr, caption: e.target.value })} /></Field>
-            <MediaManager value={qr.imageUrl ? [{ url: qr.imageUrl, alt: 'QR code' }] : []} onChange={(m) => setQr({ ...qr, imageUrl: m[0]?.url ?? '' })} folder="brand" max={1} kinds={['campaign']} />
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={qr.enabled} onChange={(e) => setQr({ ...qr, enabled: e.target.checked })} /> Show on the homepage</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!qr.showOnMobile} onChange={(e) => setQr({ ...qr, showOnMobile: e.target.checked })} /> Also show on phones</label>
+            <Field label="Destination URL" hint={isAppDownloadUrl(qr.destinationUrl) ? 'App download link detected.' : 'The code opens this address.'}><TextInput value={qr.destinationUrl} placeholder="https://" onChange={(e) => setQr({ ...qr, destinationUrl: e.target.value.trim() })} /></Field>
+            <Field label="Supporting text" hint="Use “Download our app” only with an App Store / Google Play link."><TextInput value={qr.caption} maxLength={80} onChange={(e) => setQr({ ...qr, caption: e.target.value })} /></Field>
+            {qrCaptionProblem(qr.caption, qr.destinationUrl) && <p className="text-xs text-error">{qrCaptionProblem(qr.caption, qr.destinationUrl)}</p>}
+            <Field label="QR image"><Select value={qr.mode ?? 'image'} onChange={(e) => setQr({ ...qr, mode: e.target.value as 'auto' | 'image' })}><option value="auto">Generate automatically from the destination</option><option value="image">Upload a QR image</option></Select></Field>
+            {(qr.mode ?? 'image') === 'image'
+              ? <MediaManager value={qr.imageUrl ? [{ url: qr.imageUrl, alt: 'QR code' }] : []} onChange={(m) => setQr({ ...qr, imageUrl: m[0]?.url ?? '' })} folder="brand" max={1} kinds={['campaign']} />
+              : /^https:\/\/\S+$/.test(qr.destinationUrl) && <div className="flex items-center gap-3"><span className="block size-24 border border-line [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: qrSvg(qr.destinationUrl) }} /><span className="text-xs text-muted">Preview — encodes {qr.destinationUrl}</span></div>}
           </div>
         </Card>
       </div>

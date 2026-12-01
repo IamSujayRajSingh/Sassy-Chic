@@ -330,29 +330,156 @@
   }
 }
 
-/* Product card hover image swap */
-.card-media .img-secondary {
+/* Product card (revision 3): hover image, in-card photo browsing and Quick View. */
+.card-media .img-secondary,
+.card-media .img-gallery {
   opacity: 0;
   transition: opacity var(--sc-dur) var(--sc-ease);
 }
-@media (hover: hover) {
-  .card-media:hover .img-secondary {
-    opacity: 1;
-  }
-  .card-media:hover .quick-add,
-  .card-media:focus-within .quick-add {
-    transform: translateY(0);
-    opacity: 1;
-  }
+.card-media[data-browsing] .img-gallery[data-loaded] {
+  opacity: 1;
 }
-.quick-add {
-  transform: translateY(8px);
+.card-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--sc-ink);
+  transform: translateY(-50%);
   opacity: 0;
-  transition: transform var(--sc-dur) var(--sc-ease), opacity var(--sc-dur) var(--sc-ease);
+  transition: opacity var(--sc-dur-fast) var(--sc-ease);
 }
-/* Touch screens: keep product photography clear; size selection happens on the product page. */
-@media (hover: none) {
-  .quick-add {
+.card-nav-prev {
+  left: 0.6rem;
+}
+.card-nav-next {
+  right: 0.6rem;
+}
+.card-dots {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.6rem;
+  z-index: 1;
+  display: none;
+  justify-content: center;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity var(--sc-dur-fast) var(--sc-ease);
+}
+.card-dots span {
+  height: 2px;
+  width: 1.1rem;
+  background: rgb(255 255 255 / 0.65);
+}
+.card-dots span.is-active {
+  background: var(--sc-ink);
+}
+.card-qv {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Mouse / trackpad: reveal arrows + Quick View on hover or keyboard focus. */
+@media (hover: hover) and (pointer: fine) {
+  .card-media:hover .img-secondary[data-loaded] {
+    opacity: 1;
+  }
+  .card-media[data-browsing] .img-secondary {
+    opacity: 0 !important;
+  }
+  .card-nav,
+  .card-dots {
+    display: grid;
+  }
+  .card-dots {
+    display: flex;
+  }
+  .card-media:hover .card-nav,
+  .card-media:focus-within .card-nav,
+  .card-media:hover .card-dots,
+  .card-media:focus-within .card-dots {
+    opacity: 1;
+  }
+  .card-qv {
+    left: 50%;
+    bottom: 1.6rem;
+    min-width: 8.5rem;
+    height: 2.5rem;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    background: var(--sc-ink);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transform: translate(-50%, 6px);
+    opacity: 0;
+    transition: opacity var(--sc-dur) var(--sc-ease), transform var(--sc-dur) var(--sc-ease);
+  }
+  .card-media:hover .card-qv,
+  .card-qv:focus-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .card-qv .card-qv-icon {
     display: none;
+  }
+}
+/* Touch screens: a small circular "+" at the bottom right opens the mobile Quick View. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .card-qv {
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.95);
+    color: var(--sc-ink);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+  }
+  .card-qv .card-qv-label {
+    display: none;
+  }
+}
+
+/* Floating widgets (homepage QR, support launcher) step aside for the cookie banner, dialogs and sticky bars. */
+:root {
+  --sc-float-bottom: 1.25rem;
+}
+body[data-sticky-cta] {
+  --sc-float-bottom: 5.75rem;
+}
+.sc-float {
+  transition: opacity var(--sc-dur) var(--sc-ease), transform var(--sc-dur) var(--sc-ease), bottom var(--sc-dur) var(--sc-ease);
+}
+body[data-consent-open] .sc-float,
+body[data-dialog-open] .sc-float {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@keyframes sc-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sc-pop {
+  animation: sc-pop var(--sc-dur) var(--sc-ease) both;
+}
+/* Room for the phone/tablet sticky purchase bar so it never covers the end of the page. */
+@media (max-width: 1023px) {
+  body[data-sticky-cta] {
+    padding-bottom: 4.5rem;
   }
 }

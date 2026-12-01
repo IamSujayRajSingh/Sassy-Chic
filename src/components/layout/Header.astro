@@ -40,7 +40,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       <span class="text-xs text-muted">Secure checkout</span>
     </div>
   ) : (
-    <div class="container-sc grid h-16 lg:h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-4">
+    <div class="container-sc grid h-16 lg:h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
       <div class="flex items-center gap-1">
         <div class="lg:hidden"><MobileMenu client:idle links={drawer} /></div>
         <nav aria-label="Primary" class="hidden lg:block">

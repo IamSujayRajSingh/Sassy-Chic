@@ -12,6 +12,8 @@ export interface EditableMessage {
   requires?: MessageRequirement[];
 }
 
+const ICONS: [string, string][] = [['design', 'gem (design)'], ['support', 'headset (support)'], ['exchange', 'arrows (exchanges)'], ['fit', 'ruler (fit)'], ['quality', 'sparkle (quality)'], ['care', 'heart (care)'], ['conscious', 'leaf'], ['secure', 'shield (payments)'], ['delivery', 'truck (delivery)']];
+
 const REQUIREMENTS: { value: string; label: string }[] = [
   { value: '', label: 'Always show' },
   { value: 'freeShipping', label: 'Only if free shipping threshold is set' },
@@ -45,6 +47,12 @@ export default function MessagesEditor({ items, onChange, withDetail = false, ma
             <div className="space-y-1">
               <input className={`${inputCls} py-1.5`} value={m.text} maxLength={140} aria-label="Message text" onChange={(e) => set(i, { text: e.target.value })} />
               {withDetail && <input className={`${inputCls} py-1.5 text-xs`} value={m.detail ?? ''} maxLength={200} placeholder="Supporting line" aria-label="Supporting line" onChange={(e) => set(i, { detail: e.target.value })} />}
+              {withDetail && (
+                <select className={`${inputCls} py-1 text-xs`} value={m.icon ?? ''} aria-label="Icon" onChange={(e) => set(i, { icon: e.target.value || undefined })}>
+                  <option value="">Icon: sparkle</option>
+                  {ICONS.map(([k, label]) => <option key={k} value={k}>Icon: {label}</option>)}
+                </select>
+              )}
             </div>
             <input className={`${inputCls} py-1.5`} value={m.href ?? ''} placeholder="Link (optional)" aria-label="Link" onChange={(e) => set(i, { href: e.target.value || undefined })} />
             <div className="flex gap-1">

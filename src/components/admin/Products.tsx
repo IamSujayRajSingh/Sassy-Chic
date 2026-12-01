@@ -1,4 +1,4 @@
-import { Copy, Download, Plus, Upload } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, Download, Plus, Trash2, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { slugify } from '@shared/catalogue';
 import { formatINR } from '@shared/money';
@@ -6,6 +6,7 @@ import { can } from '@shared/roles';
 import type { AdminRole, Product, ProductVariant } from '@shared/types';
 import { go } from './AdminApp';
 import MediaManager from './MediaManager';
+import ProductVideoEditor from './ProductVideoEditor';
 import { adminCall, Badge, Button, Card, downloadCsv, ErrorNote, Field, Loading, Modal, MoneyInput, PageHeader, parseCsv, Select, Table, TextArea, TextInput, useAdmin } from './ui';
 
 const statusTone = { published: 'good', draft: 'warn', archived: 'neutral' } as const;
@@ -84,11 +85,12 @@ type Draft = Omit<Product, 'createdAt' | 'updatedAt' | 'publishedAt' | 'salesCou
 const blank = (): Draft => ({
   name: '', slug: '', description: '', shortDescription: '', categoryId: '', collectionIds: [], occasions: [], brand: 'Sassy Chic',
   sellingPricePaise: 0, mrpPaise: 0, fabric: '', careInstructions: '', fit: '', modelInformation: '', sizeGuideId: 'apparel', specifications: [],
-  media: [], labels: [], seoTitle: '', seoDescription: '', status: 'draft', featuredRank: 1000, hsnCode: '',
+  media: [], labels: [], seoTitle: '', seoDescription: '', status: 'draft', featuredRank: 1000, hsnCode: '', video: null, relatedProductIds: [],
 });
 
 function ProductEditor({ id, role }: { id: string | null; role: AdminRole }) {
   const content = useAdmin('getContent');
+  const allProducts = useAdmin('listProducts', { search: '', status: '' });
   const [draft, setDraft] = useState<Draft | null>(id ? null : blank());
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [editingVariant, setEditingVariant] = useState<Partial<ProductVariant> & { initialStock?: number } | null>(null);
@@ -169,8 +171,34 @@ function ProductEditor({ id, role }: { id: string | null; role: AdminRole }) {
           </Card>
 
           <Card title="Images">
-            <MediaManager value={draft.media} onChange={(m) => set('media', m)} folder="products" colours={colours} />
-            <p className="mt-2 text-xs text-muted">First image is the primary card image; the second is shown on hover. Tag images with a colour to show them for that variant.</p>
+            <MediaManager value={draft.media} onChange={(m) => set('media', m)} folder="products" colours={colours} hoverSelect max={12} />
+            <p className="mt-2 text-xs text-muted">Recommended: 4–5 large vertical (3:4) photographs — front, back, side or three-quarter, a fabric/detail close-up and a styled full-length look. The first image is the primary card image (★ makes any image primary); choose which one appears on hover. Tag images with a colour to show them for that colour (used by Compare colours).</p>
+          </Card>
+
+          <Card title="Motion video (optional)">
+            <ProductVideoEditor value={draft.video} productName={draft.name || 'Product'} onChange={(v) => set('video', v)} />
+          </Card>
+
+          <Card title="You may also like">
+            <p className="mb-3 text-xs text-muted">Hand-picked products shown first on this product's page (up to 12). The rest are filled automatically from the same category, collections and occasions.</p>
+            <ol className="mb-3 divide-y divide-line border border-line">
+              {(draft.relatedProductIds ?? []).map((rid, i, arr) => (
+                <li key={rid} className="flex items-center gap-2 px-3 py-1.5 text-sm">
+                  <span className="w-5 text-xs text-muted">{i + 1}</span>
+                  <span className="flex-1">{allProducts.value?.find((x) => x.id === rid)?.name ?? rid}</span>
+                  <button type="button" disabled={i === 0} aria-label="Move up" onClick={() => { const m = [...arr]; m.splice(i - 1, 0, ...m.splice(i, 1)); set('relatedProductIds', m); }}><ArrowUp className="size-3.5" /></button>
+                  <button type="button" disabled={i === arr.length - 1} aria-label="Move down" onClick={() => { const m = [...arr]; m.splice(i + 1, 0, ...m.splice(i, 1)); set('relatedProductIds', m); }}><ArrowDown className="size-3.5" /></button>
+                  <button type="button" aria-label="Remove" onClick={() => set('relatedProductIds', arr.filter((x) => x !== rid))}><Trash2 className="size-3.5 text-error" /></button>
+                </li>
+              ))}
+              {!(draft.relatedProductIds ?? []).length && <li className="px-3 py-2 text-xs text-muted">No hand-picked products — automatic recommendations only.</li>}
+            </ol>
+            {(draft.relatedProductIds ?? []).length < 12 && (
+              <Select aria-label="Add a recommended product" value="" onChange={(e) => e.target.value && set('relatedProductIds', [...(draft.relatedProductIds ?? []), e.target.value])}>
+                <option value="">Add a product…</option>
+                {allProducts.value?.filter((x) => x.id !== id && !(draft.relatedProductIds ?? []).includes(x.id)).map((x) => <option key={x.id} value={x.id}>{x.name} ({x.status})</option>)}
+              </Select>
+            )}
           </Card>
 
           {id ? (

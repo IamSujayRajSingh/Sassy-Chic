@@ -1,55 +1,60 @@
 ---
 import type { PublicProduct } from '@shared/types';
-import { Heart, Star } from 'lucide-react';
+import { cardImages } from '@shared/merchandising';
+import { ChevronLeft, ChevronRight, Heart, Plus, Star } from 'lucide-react';
 import Price from './Price.astro';
 
+/**
+ * Product card (revision 3, Calvin Klein interaction reference).
+ * Desktop (hover pointer): hover shows the hover image, previous/next arrows to browse the photographs
+ * in place, and a Quick View button. Touch screens: a "+" button opens the mobile Quick View instead.
+ * Only the primary image loads with the page; the hover image and the rest of the gallery are fetched
+ * when a shopper hovers or browses (see src/scripts/card-actions.ts).
+ */
 interface Props {
   product: PublicProduct;
   eager?: boolean;
   sizes?: string;
+  /** Store promotion shown under the price (Settings → product page promotion). */
+  offer?: string;
 }
-const { product: p, eager = false, sizes = '(min-width:1024px) 25vw, 50vw' } = Astro.props;
-const primary = p.media[0];
-const secondary = p.media[1];
+const { product: p, eager = false, sizes = '(min-width:1024px) 25vw, 50vw', offer } = Astro.props;
+const { primary, hover } = cardImages(p.media);
+const gallery = p.media.slice(0, 8).map((m) => ({ url: m.url, alt: m.alt }));
 const href = `/products/${p.slug}`;
 const label = p.labels.includes('new') ? 'New' : p.labels.includes('bestseller') ? 'Bestseller' : null;
-const firstColour = p.colours[0]?.name;
-const quick = p.variants
-  .filter((v) => v.colour === firstColour)
-  .map((v) => ({ id: v.id, size: v.size, colour: v.colour, out: v.availability === 'out_of_stock', price: v.sellingPricePaise, mrp: v.mrpPaise }));
-const cardData = JSON.stringify({ productId: p.id, slug: p.slug, name: p.name, image: primary?.url ?? '', variants: quick });
 ---
-<article class="group relative flex flex-col" data-product-card data-product-id={p.id}>
-  <div class="card-media relative aspect-[3/4] overflow-hidden bg-stone">
+<article class="group/card relative flex flex-col" data-product-card data-product-id={p.id}>
+  <div class="card-media relative aspect-[3/4] overflow-hidden bg-stone" data-gallery={gallery.length > 1 ? JSON.stringify(gallery) : undefined} data-index="0">
     <a href={href} class="block size-full" tabindex="-1" aria-hidden="true">
       {primary && (
         <img src={primary.url} alt="" width={primary.width ?? 900} height={primary.height ?? 1200} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : 'auto'} sizes={sizes} class="absolute inset-0 size-full object-cover" />
       )}
-      {secondary && <img src={secondary.url} alt="" width={secondary.width ?? 900} height={secondary.height ?? 1200} loading="lazy" decoding="async" class="img-secondary absolute inset-0 size-full object-cover" />}
+      {hover && <img data-src={hover.url} alt="" width={hover.width ?? 900} height={hover.height ?? 1200} decoding="async" class="img-secondary absolute inset-0 size-full object-cover" />}
+      {gallery.length > 1 && <img data-gallery-img alt="" decoding="async" class="img-gallery absolute inset-0 size-full object-cover" />}
     </a>
     <div class="pointer-events-none absolute left-2.5 top-2.5 flex flex-col gap-1">
       {label && <span class="badge">{label}</span>}
       {!p.inStock && <span class="badge bg-ink! text-white!">Sold out</span>}
     </div>
-    <button type="button" data-wish={p.id} aria-pressed="false" aria-label={`Save ${p.name} to wishlist`} class="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-white/85 text-ink hover:bg-white transition-colors [&[aria-pressed=true]_svg]:fill-wine [&[aria-pressed=true]_svg]:stroke-wine">
+    <button type="button" data-wish={p.id} aria-pressed="false" aria-label={`Save ${p.name} to wishlist`} class="absolute right-2 top-2 z-[2] grid size-9 place-items-center rounded-full bg-white/85 text-ink hover:bg-white transition-colors [&[aria-pressed=true]_svg]:fill-wine [&[aria-pressed=true]_svg]:stroke-wine">
       <Heart className="size-4" strokeWidth={1.6} aria-hidden="true" />
     </button>
-    {p.inStock && quick.length > 0 && (
-      <div class="quick-add absolute inset-x-2 bottom-2 bg-white/95 px-3 py-2.5" data-quick-add={cardData}>
-        <p class="mb-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink-soft">Quick add · {firstColour}</p>
-        <div class="flex flex-wrap gap-1.5" role="group" aria-label={`Quick add ${p.name} in ${firstColour}`}>
-          {quick.map((v) => (
-            <button type="button" data-variant={v.id} disabled={v.out} aria-label={`Add size ${v.size} to bag${v.out ? ' (sold out)' : ''}`} class="min-w-9 h-8 px-2 border border-line-strong text-xs font-medium hover:border-ink hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:text-muted disabled:line-through disabled:hover:bg-transparent disabled:hover:border-line-strong">
-              {v.size}
-            </button>
-          ))}
-        </div>
-      </div>
+    {gallery.length > 1 && (
+      <>
+        <button type="button" class="card-nav card-nav-prev" data-card-nav="-1" aria-label={`Previous photo of ${p.name}`}><ChevronLeft className="size-4" strokeWidth={1.6} aria-hidden="true" /></button>
+        <button type="button" class="card-nav card-nav-next" data-card-nav="1" aria-label={`Next photo of ${p.name}`}><ChevronRight className="size-4" strokeWidth={1.6} aria-hidden="true" /></button>
+        <div class="card-dots" aria-hidden="true">{gallery.map((_, i) => <span data-dot={i} class:list={[i === 0 && 'is-active']}></span>)}</div>
+      </>
     )}
+    <button type="button" class="card-qv" data-quick-view={p.id} aria-haspopup="dialog" aria-label={`Quick view: ${p.name}`}>
+      <span class="card-qv-label">Quick View</span>
+      <Plus className="card-qv-icon size-4" strokeWidth={1.6} aria-hidden="true" />
+    </button>
   </div>
-  <div class="pt-3 space-y-1">
+  <div class="space-y-1 px-1 pt-3">
     {p.colours.length > 1 && (
-      <ul class="flex gap-1.5 mb-2" aria-label={`${p.colours.length} colours`}>
+      <ul class="mb-2 hidden gap-1.5 sm:flex" aria-label={`${p.colours.length} colours`}>
         {p.colours.map((c) => (
           <li><span class="block size-3 rounded-full ring-1 ring-black/15" style={`background:${c.hex}`} title={c.name}><span class="sr-only">{c.name}</span></span></li>
         ))}
@@ -57,6 +62,8 @@ const cardData = JSON.stringify({ productId: p.id, slug: p.slug, name: p.name, i
     )}
     <h3 class="text-[0.9375rem] leading-snug"><a href={href} class="hover:underline underline-offset-4">{p.name}</a></h3>
     <Price price={p.sellingPricePaise} mrp={p.mrpPaise} />
+    {p.colours.length > 1 && <p class="text-xs text-ink-soft sm:hidden">+ {p.colours.length - 1} more {p.colours.length - 1 === 1 ? 'colour' : 'colours'}</p>}
+    {offer && <p class="text-xs text-sale">{offer}</p>}
     {p.rating && p.rating.count > 0 && (
       <p class="flex items-center gap-1 text-xs text-ink-soft"><Star className="size-3 fill-ink" aria-hidden="true" /> {p.rating.average.toFixed(1)} <span class="text-muted">({p.rating.count})</span><span class="sr-only"> verified reviews</span></p>
     )}

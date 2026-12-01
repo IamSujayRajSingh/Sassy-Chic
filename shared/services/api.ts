@@ -4,6 +4,7 @@ import * as admin from './admin';
 import * as checkout from './checkout';
 import * as orders from './orders';
 import * as payments from './payments';
+import * as support from './support';
 
 type Handler = (ctx: ServiceContext, actor: Actor, data: unknown) => Promise<unknown>;
 
@@ -20,6 +21,7 @@ export const STORE_OPS = {
   trackOrder: (ctx, _a, d) => orders.trackOrder(ctx, d),
   subscribe: (ctx, _a, d) => account.subscribeNewsletter(ctx, d),
   unsubscribe: (ctx, _a, d) => account.unsubscribeNewsletter(ctx, d),
+  askQuestion: (ctx, actor, d) => support.askQuestion(ctx, actor, d),
 } satisfies Record<string, Handler>;
 
 /** Signed-in customer operations. */
@@ -83,6 +85,10 @@ export const ADMIN_OPS = {
   savePost: admin.savePost,
   deletePost: admin.deletePost,
   saveBlogCategories: admin.saveBlogCategories,
+  listQuestions: support.listQuestions,
+  updateQuestion: support.updateQuestion,
+  getSupport: (ctx, actor) => support.getSupportAdmin(ctx, actor),
+  saveSupport: support.saveSupport,
 } satisfies Record<string, Handler>;
 
 export type StoreOp = keyof typeof STORE_OPS;

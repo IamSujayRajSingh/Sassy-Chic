@@ -88,6 +88,23 @@ export const trackRequest = z.object({
 
 export const newsletterRequest = z.object({ email, consent: z.literal(true, { message: 'Please tick the box to agree to marketing emails.' }), source: z.enum(['footer', 'homepage', 'account']).default('footer') });
 
+/**
+ * Revision 3: product question / support message. `website` is a honeypot (must stay empty) and
+ * `elapsedMs` is how long the form was open — both are used to drop automated spam quietly.
+ */
+export const questionRequest = z.object({
+  name: text(80).min(2, 'Enter your name'),
+  email,
+  phone: phone.optional().or(z.literal('')).default(''),
+  question: text(1000).min(10, 'Please write a little more about your question (at least 10 characters).')
+    .refine((q) => (q.match(/https?:\/\//gi) ?? []).length <= 2, 'Please remove the extra links from your question.'),
+  productId: z.union([id, z.literal('')]).default(''),
+  variantId: z.union([id, z.literal('')]).default(''),
+  source: z.enum(['product_page', 'assistant']).default('product_page'),
+  website: z.string().max(200).optional().default(''),
+  elapsedMs: z.number().int().min(0).max(86_400_000).optional(),
+});
+
 export const profileUpdate = z.object({
   name: text(80).min(2),
   phone: phone.optional().or(z.literal('')),
@@ -119,6 +136,18 @@ export const mediaItem = z.object({
   width: z.number().int().positive().max(10000).optional(),
   height: z.number().int().positive().max(10000).optional(),
   colour: text(40).optional(),
+  hover: z.boolean().optional(),
+});
+
+/** Revision 3: product motion clip — an uploaded MP4/WebM (Cloud Storage URL) with a poster image. */
+export const productVideo = z.object({
+  url: z.string().max(1000).refine((u) => u.startsWith('https://') || u.startsWith('/') || u.startsWith('http://127.0.0.1') || u.startsWith('http://localhost'), 'Use an uploaded video (https URL)')
+    .refine((u) => /\.(mp4|webm)(\?|$)/i.test(u) || u.includes('firebasestorage') || u.includes('storage.googleapis.com'), 'Product videos must be MP4 or WebM'),
+  // A clip without a poster is kept but not shown on the storefront until the poster is added.
+  posterUrl: z.union([z.literal(''), mediaItem.shape.url]),
+  alt: text(200),
+  width: z.number().int().positive().max(10000).optional(),
+  height: z.number().int().positive().max(10000).optional(),
 });
 
 export const productInput = z.object({
@@ -139,7 +168,9 @@ export const productInput = z.object({
   modelInformation: text(300),
   sizeGuideId: text(64),
   specifications: z.array(z.object({ label: text(60), value: text(200) })).max(30),
-  media: z.array(mediaItem).max(20),
+  media: z.array(mediaItem).max(20).refine((m) => m.filter((x) => x.hover).length <= 1, 'Choose only one hover image'),
+  video: productVideo.nullable().optional(),
+  relatedProductIds: z.array(id).max(12).optional(),
   labels: z.array(z.enum(['new', 'bestseller', 'sale'])).max(3),
   seoTitle: text(70),
   seoDescription: text(170),

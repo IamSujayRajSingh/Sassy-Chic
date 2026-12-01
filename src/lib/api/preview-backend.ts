@@ -11,7 +11,7 @@ import { seedDevelopmentData } from '@shared/services/seed';
 import type { AdminRole, MediaItem } from '@shared/types';
 import { ApiError, type Api, type AuthApi, type Session } from './types';
 
-const DB_KEY = 'sc_preview_db_v3'; // bumped for client revision 2 defaults
+const DB_KEY = 'sc_preview_db_v4'; // bumped for client revision 3 defaults
 const SESSION_KEY = 'sc_preview_session_v1';
 const USERS_KEY = 'sc_preview_users_v1';
 const PAY_KEY = 'sc_preview_payments_v1';

@@ -8,6 +8,7 @@ import { searchTokens, slugify, availabilityFor, sizeRank } from './catalogue';
 import { discountPercent } from './money';
 import { DEFAULT_SETTINGS, publicSettings } from './settings';
 import { activeCouponCodes, resolveAnnouncements, resolveSections } from './content-rules';
+import { DEFAULT_SUPPORT, faqsFromPage } from './support';
 import type {
   Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, MediaItem, Product, ProductLabel,
   ProductVariant, PublicProduct, SiteContent, SizeGuide, Announcement, SiteCopy, VideoCollaboration,
@@ -31,7 +32,15 @@ export const CATEGORIES: Category[] = [
 export const COLLECTIONS: Collection[] = [
   edit('the-new', 'The New', 'Fresh in this season.', [{ field: 'label', value: 'new' }], 1),
   edit('bestsellers', 'Bestsellers', 'The pieces everyone keeps coming back for.', [{ field: 'label', value: 'bestseller' }], 2),
-  { ...edit('selected-for-you', 'Selected for You', 'Hand-picked by the Sassy Chic studio.', [], 3), kind: 'manual' },
+  {
+    ...edit('selected-for-you', 'Selected for You', 'Hand-picked by the Sassy Chic studio.', [], 3), kind: 'manual',
+    // Revision 3: editorial grid — campaign tiles alternate right/left between rows of products.
+    gridLayout: 'editorial',
+    gridBanners: [
+      { id: 'sfy-1', position: 4, image: { url: '/images/dev/hero-desktop.webp', alt: 'Two models in black and burgundy tailoring', width: 1920, height: 1080 }, title: 'Classic silhouettes, reimagined.', description: 'Tailoring with a softer edge.', linkLabel: 'Shop tailoring', href: '/collections/work-wear' },
+      { id: 'sfy-2', position: 6, image: { url: '/images/dev/editorial-1.webp', alt: 'Black satin slip dress on a model', width: 900, height: 1200 }, title: 'Made for the late plans.', linkLabel: 'Shop the Evening Edit', href: '/collections/party-wear' },
+    ],
+  },
   edit('sale', 'Sale', 'Best-loved pieces at their best prices.', [{ field: 'label', value: 'sale' }], 4),
   // Client revision 2: editorial display names; ids/URLs unchanged. shortName = client's alternative.
   { ...occasion('work-wear', 'The Office Edit', 'Boardroom-ready tailoring and polished separates.', 1), shortName: 'Desk' },
@@ -41,7 +50,7 @@ export const COLLECTIONS: Collection[] = [
 ];
 
 /** Manual membership for "Selected for You" (curated, not personalised). */
-export const SELECTED_FOR_YOU = ['corset-detail-top', 'tailored-blazer-jumpsuit', 'ivory-tweed-co-ord-set', 'satin-bias-skirt', 'cropped-faux-leather-jacket', 'linen-wrap-midi-dress'];
+export const SELECTED_FOR_YOU = ['corset-detail-top', 'tailored-blazer-jumpsuit', 'ivory-tweed-co-ord-set', 'satin-bias-skirt', 'cropped-faux-leather-jacket', 'linen-wrap-midi-dress', 'pleated-wide-leg-trousers', 'midnight-slip-dress'];
 
 const OCC: Record<string, string> = { work: 'work-wear', party: 'party-wear', casual: 'casual-outings', vacation: 'vacation-edit' };
 const CAT: Record<string, string> = { tops: 'tops-shirts', dresses: 'dresses-jumpsuits', coords: 'co-ord-sets', bottoms: 'bottomwear', winter: 'winterwear' };
@@ -179,6 +188,8 @@ export function projectProduct(p: Product, variants: ProductVariant[], collectio
     discountPercent: discountPercent(minPrice, mrpForMin), fabric: p.fabric, careInstructions: p.careInstructions, fit: p.fit,
     modelInformation: p.modelInformation, sizeGuideId: p.sizeGuideId, specifications: p.specifications, media: p.media, labels: p.labels,
     seoTitle: p.seoTitle, seoDescription: p.seoDescription,
+    ...(p.video?.url ? { video: p.video } : {}),
+    ...(p.relatedProductIds?.length ? { relatedProductIds: p.relatedProductIds } : {}),
     variants: active.map((v) => ({
       id: v.id, sku: v.sku, colour: v.colour, colourHex: v.colourHex, size: v.size, sellingPricePaise: v.sellingPricePaise, mrpPaise: v.mrpPaise,
       availability: availabilityFor(v.availableStock - v.reservedStock, v.lowStockThreshold), media: v.media,
@@ -255,17 +266,17 @@ export const HOMEPAGE: HomepageSection[] = [
   },
   { id: 'reviews', type: 'reviews', enabled: true, sortOrder: 12, title: 'In their words' },
   {
-    // Optional; disabled until Sassy Chic confirms each claim is true for its operations.
-    id: 'trust', type: 'trust', enabled: false, sortOrder: 13, title: 'Why Sassy Chic', subtitle: 'Considered design. Confident style. Everyday versatility.',
+    // Revision 3: requested by the client (proposed copy, editable). Placed directly above the collaboration section.
+    // No 24/7, same-day dispatch or customer-count claims. "Easy Exchanges" hides itself if exchanges are switched off.
+    id: 'trust', type: 'trust', enabled: true, sortOrder: 13, title: 'Why People Choose Sassy Chic', subtitle: 'Considered design. Confident style. Quality you can trust.',
     messages: [
-      { id: 't1', icon: 'design', text: 'Considered Design', detail: 'Cuts, fabrics and finishes chosen to last beyond a season.', enabled: true },
-      { id: 't2', icon: 'support', text: 'Customer Support', detail: 'Real people to help with sizing, orders and returns.', enabled: true },
-      { id: 't3', icon: 'exchange', text: 'Easy Exchanges', detail: 'Exchanges within {exchangeDays} days of delivery.', enabled: true, requires: ['exchanges'] },
-      { id: 't4', icon: 'secure', text: 'Secure Payments', detail: 'UPI, cards, net banking and wallets via a trusted gateway.', enabled: true },
-      { id: 't5', icon: 'delivery', text: 'Delivery Across India', detail: 'Check delivery for your PIN code on any product.', enabled: true },
+      { id: 't1', icon: 'design', text: 'Considered Design', detail: 'Thoughtfully designed silhouettes for every version of you.', enabled: true },
+      { id: 't2', icon: 'exchange', text: 'Easy Exchanges', detail: 'A simpler way to find your perfect fit.', enabled: true, requires: ['exchanges'] },
+      { id: 't3', icon: 'support', text: 'Customer Support', detail: 'We’re here to help throughout your shopping journey.', enabled: true },
     ],
   },
-  { id: 'videos', type: 'videos', enabled: true, sortOrder: 14, eyebrow: 'The Sassy community', title: 'Chic in Real Life', subtitle: 'Real women. Real style. Worn your way.' },
+  // Revision 3: client's exact wording for the collaboration section.
+  { id: 'videos', type: 'videos', enabled: true, sortOrder: 14, eyebrow: 'The Feature', title: 'In Her Words', subtitle: 'Creators and collaborators, styled with Sassy Chic.' },
 ];
 
 export const ANNOUNCEMENTS: Announcement[] = [
@@ -308,6 +319,8 @@ export const PAGES: ContentPage[] = [
   { slug: 'size-guide', title: 'Size guide', updatedAt: T0, body: '## Find your fit\n\nMeasure over light clothing. If you are between sizes, each product page notes whether to size up or down. For step-by-step measuring help and a size suggestion, see [Find Your Fit](/find-your-fit).' },
   { slug: 'find-your-fit', title: 'Find Your Fit', updatedAt: T0, seoDescription: 'How to measure yourself and choose your Sassy Chic size.', body: '## How to measure\n\nUse a soft tape measure over light clothing or underwear. Keep the tape level and snug, but not tight.\n\n### Bust\n\nMeasure around the fullest part of your bust, keeping the tape straight across your back.\n\n### Waist\n\nMeasure around your natural waist — the narrowest part of your torso, usually just above the navel.\n\n### Hips\n\nStand with your feet together and measure around the fullest part of your hips and seat.\n\n## Choosing between sizes\n\nEach product page notes how the piece fits (for example relaxed, tailored or bias cut). If you are between sizes, follow that note. For anything else, [contact us](/contact) and we will help you choose.' },
   { slug: 'lookbook', title: 'Lookbook', updatedAt: T0, body: 'Our season, styled. Every look links back to the pieces in it.' },
+  // Revision 3: Careers (More menu). No vacancies are invented — the team adds roles here when they open.
+  { slug: 'careers', title: 'Careers', updatedAt: T0, seoDescription: 'Careers at Sassy Chic.', body: '## Work with us\n\nSassy Chic designs women’s western wear for the woman who walks in like she owns the room. We are a small team that cares about fit, fabric and finish.\n\n*Placeholder introduction — replace with copy approved by Sassy Chic.*\n\n## Open positions\n\nThere are no open positions right now. New roles will be listed here when they open.\n\n## How to apply\n\nApplication details will be published with each role.' },
 ];
 
 export const SAMPLE_COUPONS: Coupon[] = [
@@ -323,8 +336,11 @@ export function sampleSiteContent(now = Date.now()): SiteContent {
     categories: CATEGORIES,
     collections: COLLECTIONS,
     homepage: resolveSections(HOMEPAGE, ctx),
-    settings,
+    // Preview only: the QR widget points at the store's own homepage so the homepage-only behaviour can be
+    // reviewed. Deployed projects keep it off until the client supplies a real destination.
+    settings: { ...settings, qr: { ...settings.qr, enabled: true, destinationUrl: 'https://www.sassychic.co.in/', caption: 'Scan to shop on your phone', mode: 'auto', showOnMobile: false } },
     footer: FOOTER,
+    support: { ...DEFAULT_SUPPORT, faqs: faqsFromPage(PAGES.find((p) => p.slug === 'contact') ?? null) },
     devData: true,
   };
 }

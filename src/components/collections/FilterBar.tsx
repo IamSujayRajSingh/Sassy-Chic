@@ -96,7 +96,14 @@ export default function FilterBar({ basePath, filters, facets, total, categories
 
   return (
     <div ref={barRef} className="sticky top-[63px] lg:top-[71px] z-30 -mx-[var(--sc-gutter)] border-b border-line bg-white/95 px-[var(--sc-gutter)] py-3 backdrop-blur-[2px]">
-      <div className="flex items-center gap-3">
+      {/* Phones (revision 3, reference layout): compact item count + one "Filter & Sort" control. */}
+      <div className="flex items-center justify-between gap-3 md:hidden">
+        <span className="text-sm text-ink-soft" aria-live="polite">{total} {total === 1 ? 'item' : 'items'}</span>
+        <button type="button" className="inline-flex items-center gap-2 text-sm font-medium" onClick={() => { setDraft(filters); setOpen('all'); }} aria-haspopup="dialog">
+          Filter &amp; Sort{count ? ` (${count})` : ''} <SlidersHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
+        </button>
+      </div>
+      <div className="hidden items-center gap-3 md:flex">
         <div className="flex flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
           {pills.map((k) => {
             const n = (filters[k] as string[]).length;
@@ -118,15 +125,14 @@ export default function FilterBar({ basePath, filters, facets, total, categories
             );
           })}
           <button type="button" className="pill" onClick={() => { setDraft(filters); setOpen('all'); }} aria-haspopup="dialog">
-            <span className="md:hidden">Filters{count ? ` (${count})` : ''}</span>
-            <span className="hidden md:inline">All Filters</span>
+            <span>All Filters</span>
             <SlidersHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
           </button>
         </div>
-        <span className="hidden sm:block text-xs text-muted whitespace-nowrap" aria-live="polite">{total} {total === 1 ? 'item' : 'items'}</span>
-        <span className="hidden sm:block h-4 w-px bg-line" aria-hidden />
+        <span className="text-xs text-muted whitespace-nowrap" aria-live="polite">{total} {total === 1 ? 'item' : 'items'}</span>
+        <span className="h-4 w-px bg-line" aria-hidden />
         <label className="flex items-center gap-2 text-xs text-muted">
-          <span className="hidden sm:inline">Sort by</span>
+          <span>Sort by</span>
           <select className="pill appearance-none pr-8 bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2312151f%22 stroke-width=%221.5%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[length:16px] bg-[right_0.6rem_center] bg-no-repeat text-ink" value={filters.sort} aria-label="Sort products" onChange={(e) => navigate({ ...filters, sort: e.target.value as SortKey })}>
             {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -152,10 +158,21 @@ export default function FilterBar({ basePath, filters, facets, total, categories
           <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(null)} />
           <div className="absolute inset-y-0 right-0 flex w-[92vw] max-w-md flex-col bg-white">
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
-              <h2 className="heading-caps">All filters</h2>
+              <h2 className="heading-caps"><span className="md:hidden">Filter &amp; sort</span><span className="hidden md:inline">All filters</span></h2>
               <button type="button" aria-label="Close filters" onClick={() => setOpen(null)} className="p-1.5"><X className="size-5" strokeWidth={1.5} /></button>
             </div>
             <div className="flex-1 overflow-y-auto px-5">
+              <fieldset className="border-b border-line py-4 md:hidden">
+                <legend className="heading-caps mb-3">Sort by</legend>
+                <div className="space-y-1">
+                  {SORT_OPTIONS.map((o) => (
+                    <label key={o.value} className="flex cursor-pointer items-center gap-3 py-1.5 text-sm">
+                      <input type="radio" name="sort" className="size-4 accent-ink" checked={draft.sort === o.value} onChange={() => setDraft({ ...draft, sort: o.value })} />
+                      {o.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               {allKeys.map((k) => (
                 <details key={k} open={(draft[k] as string[]).length > 0 || k === 'category' || k === 'size'} className="border-b border-line py-4 group">
                   <summary className="flex cursor-pointer list-none items-center justify-between heading-caps">

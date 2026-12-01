@@ -5,6 +5,7 @@ export const MORE_LINKS = [
   { label: 'Blogs', href: '/blogs' },
   { label: 'Find Your Fit', href: '/find-your-fit' },
   { label: 'About Us', href: '/about' },
+  { label: 'Careers', href: '/careers' },
   { label: 'My Account', href: '/account' },
   { label: 'The Lookbook', href: '/lookbook' },
   { label: 'Size Guide', href: '/size-guide' },

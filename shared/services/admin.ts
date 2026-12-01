@@ -3,7 +3,7 @@ import { slugify } from '../catalogue';
 import { applyStock, StockError } from '../inventory';
 import { isAdminRole } from '../roles';
 import { couponInput, firstError, id as idSchema, mediaItem, productInput, stockAdjustment, variantInput, email as emailSchema } from '../schemas';
-import { businessDate, mergeSettings, startOfBusinessDay } from '../settings';
+import { businessDate, mergeSettings, qrCaptionProblem, startOfBusinessDay } from '../settings';
 import { BLOG_CATEGORIES, SITE_COPY } from '../sample-data';
 import type {
   Announcement, BlogPost, SiteCopy, VideoCollaboration, Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, Order, PaymentMethod, Product, ProductVariant, ReturnRequest, Review, SizeGuide, StoreSettings,
@@ -408,7 +408,12 @@ export async function saveCollection(ctx: ServiceContext, actor: Actor, raw: unk
   const c = z.object({
     id: z.string().regex(/^[a-z0-9-]{2,60}$/), name: z.string().trim().min(2).max(60), shortName: z.string().trim().max(30).optional(), description: z.string().max(300), kind: z.enum(['manual', 'rule']), group: z.enum(['occasion', 'edit']),
     rules: z.array(ruleSchema).max(5), strategy: z.literal('curated'), banner: z.object({ desktop: mediaItem.nullable(), mobile: mediaItem.nullable() }).nullable(),
-    gridBanners: z.array(z.object({ id: z.string().max(40), position: z.number().int().min(0).max(200), image: mediaItem, title: z.string().max(120), linkLabel: z.string().max(40), href: z.string().max(300) })).max(10),
+    gridLayout: z.enum(['regular', 'editorial']).optional(),
+    gridBanners: z.array(z.object({
+      id: z.string().max(40), position: z.number().int().min(0).max(1200), image: mediaItem, title: z.string().max(120), linkLabel: z.string().max(40),
+      href: z.string().max(300).refine((h) => !h || h.startsWith('/') || h.startsWith('https://'), 'Links must start with / or https://'),
+      description: z.string().max(200).optional(), side: z.enum(['left', 'right']).optional(),
+    })).max(24),
     sortOrder: z.number().int(), visible: z.boolean(), seoTitle: z.string().max(70).optional(), seoDescription: z.string().max(170).optional(),
     members: z.array(idSchema).max(500).optional(),
   }).parse(raw);
@@ -459,14 +464,24 @@ const settingsSchema = z.object({
   contact: z.object({ email: z.string().max(120), phone: z.string().max(20), whatsapp: z.string().max(20), address: z.string().max(300), hours: z.string().max(80) }),
   social: z.object(Object.fromEntries(['instagram', 'facebook', 'youtube', 'pinterest', 'whatsapp', 'linkedin', 'x'].map((k) => [k, z.string().max(200).refine((u) => !u || u.startsWith('https://'), 'Social links must start with https://').optional()]))),
   promoMessage: z.string().max(140),
-  qr: z.object({ enabled: z.boolean(), imageUrl: z.string().max(500), destinationUrl: z.string().max(500), caption: z.string().max(80) }),
+  qr: z.object({
+    enabled: z.boolean(), imageUrl: z.string().max(1_600_000), destinationUrl: z.string().max(500), caption: z.string().trim().max(80),
+    mode: z.enum(['auto', 'image']).optional(), showOnMobile: z.boolean().optional(),
+  }).superRefine((q, c) => {
+    const problem = qrCaptionProblem(q.caption, q.destinationUrl);
+    if (problem) c.addIssue({ code: 'custom', message: problem, path: ['caption'] });
+    if (q.enabled && !/^https:\/\/[^\s]+$/.test(q.destinationUrl)) c.addIssue({ code: 'custom', message: 'Add the https:// destination the QR code should open before turning it on.', path: ['destinationUrl'] });
+    if (q.enabled && q.mode === 'image' && !q.imageUrl) c.addIssue({ code: 'custom', message: 'Upload the QR image or switch to an automatically generated code.', path: ['imageUrl'] });
+  }),
   policiesApproved: z.boolean(), codPurchaseMilestone: z.enum(['order_confirmed', 'delivered']),
 }).partial();
 
 const CONTENT_SETTINGS = ['qr', 'promoMessage'];
 
 export async function saveSettings(ctx: ServiceContext, actor: Actor, raw: unknown) {
-  const patch = settingsSchema.parse(raw);
+  const parsed = settingsSchema.safeParse(raw);
+  if (!parsed.success) fail('invalid-argument', firstError(parsed.error));
+  const patch = parsed.data;
   // Content managers may edit merchandising copy (promo message, QR card); everything else needs settings:write.
   const contentOnly = Object.keys(patch).every((k) => CONTENT_SETTINGS.includes(k));
   requirePermission(actor, contentOnly ? 'content:write' : 'settings:write');
