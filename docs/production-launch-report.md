@@ -195,7 +195,7 @@ The Playwright policy spec repeats these checks at all six viewports.
 ## 16. Git commit details
 
 - **Branch:** `policy-pages-launch-prep`, created from `main` at `af5aa84`.
-- **Commit:** `feat: add official policy pages and prepare Sassy Chic production launch`.
+- **Commit:** `ff82cff`, `feat: add official policy pages and prepare Sassy Chic production launch` (62 files).
 - **Not pushed.** App Hosting has **automatic rollouts on `main`**, and the public domain serves that backend. Merging or pushing to `main` would publish to www.sassychic.co.in. That requires client authorisation (AGENTS.md).
 
 ## 17. Hosting deployment status
