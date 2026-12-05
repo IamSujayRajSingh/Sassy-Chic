@@ -4,6 +4,7 @@ import { placeOrderRequest, quoteRequest, pin as pinSchema, firstError } from '.
 import type { Address, CartLine, Coupon, Order, OrderLineSnapshot, Product, ProductVariant, Quote, StoreSettings } from '../types';
 import type { Tx } from './db';
 import { fail, loadSettings, orderNumber, randomToken, type Actor, type ServiceContext } from './context';
+import { returnPolicySnapshot } from '../settings';
 import { enqueueNotification } from './notifications';
 
 type Reader = Pick<Tx, 'getMany' | 'get'>;
@@ -191,6 +192,7 @@ export async function placeOrder(ctx: ServiceContext, actor: Actor, raw: unknown
       shipment: null, razorpayOrderId: null, attribution: input.attribution, consent: input.consent,
       history: [{ at: now, type: 'order', status: isCod ? 'placed' : 'pending_payment', note: isCod ? 'Cash on delivery order placed' : 'Awaiting online payment', actor: actor.uid ?? 'customer' }],
       reservationExpiresAt: isCod ? null : expiresAt, purchaseEventSent: false, idempotencyKey: input.idempotencyKey,
+      returnPolicy: returnPolicySnapshot(settings),
       createdAt: now, updatedAt: now, fingerprint, customerKey: ownerKey, couponRedemptionId: q.couponCode ? `${q.couponCode}_${ownerKey}` : null,
       ...(ctx.devData ? { devData: true } : {}),
     };

@@ -1,0 +1,121 @@
+---
+import type { AboutContent, PublicSettings } from '@shared/types';
+import { whatsappHref } from '@shared/policy';
+import Breadcrumbs from './Breadcrumbs.astro';
+import RelatedPolicies from './RelatedPolicies.astro';
+
+/** About Us — editorial brand story (client reference about-us (3).html), in the site's own design system. */
+interface Props {
+  about: AboutContent;
+  settings: PublicSettings;
+  path: string;
+  title: string;
+  /** Collection/category ids that exist, so category chips only link to real pages. */
+  liveCollections: Set<string>;
+}
+const { about, settings, path, title, liveCollections } = Astro.props;
+const linkable = (href: string) => {
+  const m = /^\/collections\/([a-z0-9-]+)$/.exec(href);
+  return !!href && (!m || liveCollections.has(m[1] as string));
+};
+const email = settings.contact.email;
+const wa = whatsappHref(settings.contact.whatsapp);
+---
+<article aria-labelledby="about-title">
+  <div class="container-sc pt-6"><Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: title, href: path }]} /></div>
+
+  <header class="container-sc py-16 text-center lg:py-24">
+    <p class="eyebrow text-muted">{about.hero.eyebrow}</p>
+    <h1 id="about-title" class="display-xl mx-auto mt-5 max-w-4xl">{about.hero.title}</h1>
+    <p class="mx-auto mt-7 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-soft">{about.hero.lead}</p>
+  </header>
+
+  <section class="border-t border-line" aria-labelledby="about-story">
+    <div class="container-sc section-sc grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <div>
+        <p class="eyebrow text-muted">{about.story.eyebrow}</p>
+        <h2 id="about-story" class="display-lg mt-4">{about.story.title}</h2>
+      </div>
+      <div class="space-y-5 text-[1.0625rem] leading-relaxed text-ink-soft">
+        {about.story.paragraphs.map((p) => <p class="max-w-[62ch]">{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-canvas" aria-labelledby="about-values">
+    <div class="container-sc section-sc">
+      <div class="text-center">
+        <h2 id="about-values" class="display-lg">{about.values.title}</h2>
+        {about.values.subtitle && <p class="mt-4 text-ink-soft">{about.values.subtitle}</p>}
+      </div>
+      <ul class="mt-12 grid border-t border-line-strong sm:grid-cols-2 lg:grid-cols-4">
+        {about.values.items.map((v, i) => (
+          <li class="border-b border-line-strong px-2 py-8 sm:px-6 lg:border-b-0 lg:border-r lg:last:border-r-0">
+            <p class="font-display text-sm text-muted tabular-nums" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <h3 class="mt-3 font-display text-2xl">{v.title}</h3>
+            <p class="mt-3 text-ink-soft">{v.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="about-everyday">
+    <div class="container-sc section-sc text-center">
+      <h2 id="about-everyday" class="display-lg">{about.everyday.title}</h2>
+      {about.everyday.subtitle && <p class="mx-auto mt-4 max-w-2xl text-ink-soft">{about.everyday.subtitle}</p>}
+      <ul class="mt-10 flex flex-wrap justify-center gap-3" aria-label="Categories">
+        {about.everyday.categories.map((c) => (
+          <li>{linkable(c.href) ? <a href={c.href} class="chip min-h-11 px-5">{c.label}</a> : <span class="chip min-h-11 px-5">{c.label}</span>}</li>
+        ))}
+      </ul>
+      <ul class="mx-auto mt-16 grid max-w-5xl gap-10 text-left sm:grid-cols-3">
+        {about.everyday.audiences.map((a) => (
+          <li class="border-t border-ink pt-5">
+            <h3 class="heading-caps">{a.title}</h3>
+            <p class="mt-3 text-ink-soft">{a.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="border-t border-line" aria-labelledby="about-quality">
+    <div class="container-sc section-sc grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <div>
+        <h2 id="about-quality" class="display-lg">{about.quality.title}</h2>
+        {about.quality.subtitle && <p class="mt-4 max-w-md text-ink-soft">{about.quality.subtitle}</p>}
+      </div>
+      <dl class="grid gap-x-10 sm:grid-cols-2">
+        {about.quality.items.map((q) => (
+          <div class="border-b border-line py-5">
+            <dt class="font-semibold">{q.title}</dt>
+            <dd class="mt-1 text-ink-soft">{q.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="bg-navy text-white" aria-labelledby="about-next">
+    <div class="container-sc section-sc mx-auto max-w-3xl text-center">
+      <p class="eyebrow text-white/70">{about.next.eyebrow}</p>
+      <h2 id="about-next" class="display-lg mt-4">{about.next.title}</h2>
+      <p class="mx-auto mt-5 max-w-2xl leading-relaxed text-white/80">{about.next.text}</p>
+      {about.next.tagline && <p class="mt-8 font-display text-xl italic">{about.next.tagline}</p>}
+      {about.next.ctaLabel && <a href={about.next.ctaHref} class="link-underline mt-10 text-white">{about.next.ctaLabel}</a>}
+    </div>
+  </section>
+
+  <section class="container-sc py-16 text-center" aria-labelledby="about-contact">
+    <h2 id="about-contact" class="section-title">{about.contactTitle}</h2>
+    {(email || wa) && (
+      <p class="mt-4 text-ink-soft">
+        {email && <>Email us at <a class="link-inline text-ink" href={`mailto:${email}`}>{email}</a></>}
+        {email && wa && <span class="mx-2" aria-hidden="true">|</span>}
+        {wa && <>WhatsApp: <a class="link-inline text-ink" href={wa} rel="noopener noreferrer" target="_blank">{settings.contact.whatsapp}</a></>}
+      </p>
+    )}
+  </section>
+  <RelatedPolicies current={path} />
+</article>

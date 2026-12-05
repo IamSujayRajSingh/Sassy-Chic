@@ -19,7 +19,7 @@ export default function Returns({ role }: { role: AdminRole }) {
             <tr key={r.id}>
               <td className="px-4 py-2 text-xs">{formatDateIST(r.createdAt, true)}</td>
               <td className="px-4 py-2"><a href={`#/orders/${r.orderId}`} className="underline">{r.orderNumber}</a></td>
-              <td className="px-4 py-2 capitalize">{r.type}</td>
+              <td className="px-4 py-2 capitalize">{r.type === 'issue' ? 'Damaged / defective / incorrect' : r.type}</td>
               <td className="px-4 py-2 text-xs">{r.lines.map((l) => `${l.quantity}× ${l.variantId.toUpperCase()} (${l.reason})`).join('; ')}</td>
               <td className="px-4 py-2"><Badge tone={r.status === 'rejected' ? 'bad' : ['refunded', 'exchanged', 'closed'].includes(r.status) ? 'good' : 'warn'}>{r.status.replace(/_/g, ' ')}</Badge></td>
               <td className="px-4 py-2">

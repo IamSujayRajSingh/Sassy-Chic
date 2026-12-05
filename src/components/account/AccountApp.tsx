@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react';
 import { useCallback, useEffect, useState } from 'react';
 import { formatINR } from '@shared/money';
 import { customerCanCancel, ORDER_STATUS_LABEL } from '@shared/order-state';
-import { formatDateIST } from '@shared/settings';
+import { formatDateIST, returnPolicyForOrder } from '@shared/settings';
 import type { CustomerOrder, ReturnRequest, SavedAddress } from '@shared/types';
 import { $session } from '../../stores/auth';
 import { getApi, ApiError } from '../../lib/api/client';
@@ -148,19 +148,20 @@ export default function AccountApp() {
 
 function OrderDetail({ order, onBack, onChanged }: { order: CustomerOrder; onBack: () => void; onChanged: () => Promise<void> }) {
   const [returning, setReturning] = useState(false);
-  const [type, setType] = useState<'return' | 'exchange'>('exchange');
+  const [type, setType] = useState<'return' | 'exchange' | 'issue'>('exchange');
+  const policy = returnPolicyForOrder(order);
   const [picked, setPicked] = useState<Record<string, { qty: number; reason: string }>>({});
   const [busy, setBusy] = useState(false);
   const canCancel = customerCanCancel(order, 24, Date.now());
   const delivered = order.fulfilmentStatus === 'delivered';
 
   const submitReturn = async () => {
-    const lines = Object.entries(picked).filter(([, v]) => v.qty > 0).map(([variantId, v]) => ({ variantId, quantity: v.qty, reason: v.reason || 'Size or fit' }));
+    const lines = Object.entries(picked).filter(([, v]) => v.qty > 0).map(([variantId, v]) => ({ variantId, quantity: v.qty, reason: v.reason || (type === 'issue' ? 'Damaged, defective or incorrect item' : 'Size or fit') }));
     if (!lines.length) return toast('Choose at least one item', 'error');
     setBusy(true);
     try {
       await (await getApi()).account('requestReturn', { orderId: order.id, type, lines, note: '' });
-      toast(`${type === 'exchange' ? 'Exchange' : 'Return'} requested`, 'success');
+      toast(type === 'issue' ? 'Thank you. Our team will review your report and contact you.' : `${type === 'exchange' ? 'Exchange' : 'Return'} requested`, 'success');
       await onChanged();
     } catch (e) {
       toast(e instanceof ApiError ? e.message : 'Could not submit your request', 'error');
@@ -199,10 +200,18 @@ function OrderDetail({ order, onBack, onChanged }: { order: CustomerOrder; onBac
       {returning && (
         <div className="mt-8 border border-line p-5">
           <h3 className="heading-caps mb-4">Request a return or exchange</h3>
-          <div className="mb-4 flex gap-4 text-sm">
-            <label className="flex items-center gap-2"><input type="radio" checked={type === 'exchange'} onChange={() => setType('exchange')} /> Exchange (different size)</label>
-            <label className="flex items-center gap-2"><input type="radio" checked={type === 'return'} onChange={() => setType('return')} /> Return for refund</label>
-          </div>
+          <fieldset className="mb-4 flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap sm:gap-5">
+            <legend className="sr-only">Request type</legend>
+            <label className="flex items-center gap-2"><input type="radio" name="request-type" checked={type === 'exchange'} onChange={() => setType('exchange')} /> Exchange (another size or product)</label>
+            {policy.changeOfMindRefunds && <label className="flex items-center gap-2"><input type="radio" name="request-type" checked={type === 'return'} onChange={() => setType('return')} /> Return for refund</label>}
+            <label className="flex items-center gap-2"><input type="radio" name="request-type" checked={type === 'issue'} onChange={() => setType('issue')} /> Damaged, defective or incorrect item</label>
+          </fieldset>
+          <p className="mb-4 max-w-2xl text-xs text-muted">
+            {type === 'issue'
+              ? 'Please report problems as soon as possible, preferably within 48 hours of delivery, and email photographs with your order number. This does not affect your rights under consumer law.'
+              : `Requests must be made within ${type === 'exchange' ? policy.exchangeDays : policy.returnDays} days of delivery. Items must be unused, unworn and unwashed with tags and packaging intact. Please wait for our instructions before sending anything back.`}{' '}
+            <a className="link-inline" href="/pages/shipping-and-returns-policy">Shipping &amp; Returns Policy</a>
+          </p>
           <ul className="space-y-3">
             {order.lines.map((l) => (
               <li key={l.variantId} className="grid gap-2 text-sm sm:grid-cols-[1fr_90px_1fr] sm:items-center">
@@ -210,7 +219,7 @@ function OrderDetail({ order, onBack, onChanged }: { order: CustomerOrder; onBac
                 <select className="input" value={picked[l.variantId]?.qty ?? 0} aria-label={`Quantity to ${type} for ${l.name}`} onChange={(e) => setPicked({ ...picked, [l.variantId]: { qty: Number(e.target.value), reason: picked[l.variantId]?.reason ?? '' } })}>
                   {Array.from({ length: l.quantity + 1 }, (_, i) => <option key={i} value={i}>{i}</option>)}
                 </select>
-                <input className="input" placeholder="Reason (e.g. too small)" value={picked[l.variantId]?.reason ?? ''} onChange={(e) => setPicked({ ...picked, [l.variantId]: { qty: picked[l.variantId]?.qty ?? 0, reason: e.target.value } })} />
+                <input className="input" placeholder={type === 'issue' ? 'What is wrong with the item?' : 'Reason (e.g. too small)'} value={picked[l.variantId]?.reason ?? ''} onChange={(e) => setPicked({ ...picked, [l.variantId]: { qty: picked[l.variantId]?.qty ?? 0, reason: e.target.value } })} />
               </li>
             ))}
           </ul>

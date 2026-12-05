@@ -37,8 +37,8 @@ export function ruleBasedResponder(support: SupportSettings, settings: PublicSet
       const faq = matchFaq(q, support.faqs);
       if (faq) return { text: faq.faq.answer, links: faq.faq.href ? [{ label: 'Read more', href: faq.faq.href }] : [] };
       const intent = INTENTS.find((i) => i.words.test(q));
-      if (intent?.action === 'shipping') return { text: policyAnswer('shipping', settings), links: [{ label: 'Shipping policy', href: '/policies/shipping' }] };
-      if (intent?.action === 'returns') return { text: policyAnswer('returns', settings), links: [{ label: 'Returns & exchanges policy', href: '/policies/returns' }, { label: 'Your orders', href: '/account' }] };
+      if (intent?.action === 'shipping') return { text: policyAnswer('shipping', settings), links: [{ label: 'Shipping policy', href: '/pages/shipping-and-returns-policy' }] };
+      if (intent?.action === 'returns') return { text: policyAnswer('returns', settings), links: [{ label: 'Returns & exchanges policy', href: '/pages/shipping-and-returns-policy#returns-policy' }, { label: 'Your orders', href: '/account' }] };
       if (intent?.action === 'track') return { text: 'I can look that up — enter your order number and the email or mobile number used at checkout.', action: 'track' };
       if (intent?.action === 'fit') return { text: 'Each product page has a size guide and a Discover your size tool that uses that product’s measurements.', links: [{ label: 'Find your fit', href: '/find-your-fit' }, { label: 'Size guide', href: '/size-guide' }] };
       // Catalogue search: the whole question first, then its most specific words ("corset", "linen"…).

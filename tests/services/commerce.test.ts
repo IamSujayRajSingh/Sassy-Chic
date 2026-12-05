@@ -246,8 +246,11 @@ describe('admin authorisation and workflows', () => {
     let order = await env.db.get<Order>('orders', res.orderId);
     expect(order?.orderStatus).toBe('delivered');
     expect(order?.paymentStatus).toBe('cod_collected');
-    const ret = await requestReturn(env.ctx, customerA, { orderId: res.orderId, type: 'return', lines: [{ variantId: v.id, quantity: 1, reason: 'Too small' }] });
-    await expectError(requestReturn(env.ctx, customerA, { orderId: res.orderId, type: 'return', lines: [{ variantId: v.id, quantity: 1, reason: 'Again' }] }), 'invalid-argument');
+    // New orders follow the 1 Dec 2026 policy: change-of-mind returns are exchanges; damaged items are reviewed.
+    expect(order?.returnPolicy).toEqual({ version: '2026-12-01', returnDays: 7, exchangeDays: 7, changeOfMindRefunds: false });
+    await expectError(requestReturn(env.ctx, customerA, { orderId: res.orderId, type: 'return', lines: [{ variantId: v.id, quantity: 1, reason: 'Changed my mind' }] }), 'failed-precondition');
+    const ret = await requestReturn(env.ctx, customerA, { orderId: res.orderId, type: 'issue', lines: [{ variantId: v.id, quantity: 1, reason: 'Arrived with a torn seam' }] });
+    await expectError(requestReturn(env.ctx, customerA, { orderId: res.orderId, type: 'issue', lines: [{ variantId: v.id, quantity: 1, reason: 'Again' }] }), 'invalid-argument');
     await adminUpdateReturn(env.ctx, superAdmin, { returnId: ret.id, status: 'approved' });
     await adminUpdateReturn(env.ctx, superAdmin, { returnId: ret.id, status: 'received' });
     expect((await env.db.get<ProductVariant>('productVariants', v.id))?.availableStock).toBe(v.availableStock);

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 export const MORE_LINKS = [
   { label: 'Blogs', href: '/blogs' },
   { label: 'Find Your Fit', href: '/find-your-fit' },
-  { label: 'About Us', href: '/about' },
+  { label: 'About Us', href: '/pages/about-us' },
   { label: 'Careers', href: '/careers' },
   { label: 'My Account', href: '/account' },
   { label: 'The Lookbook', href: '/lookbook' },

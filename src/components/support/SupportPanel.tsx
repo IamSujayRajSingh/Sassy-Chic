@@ -69,9 +69,9 @@ export default function SupportPanel({ hidden, onMinimise, onClose }: { hidden: 
       case 'track':
         return push({ from: 'bot', text: 'Enter your order number and the email or mobile number used at checkout.', widget: 'track' });
       case 'returns':
-        return push({ from: 'bot', reply: { text: policyAnswer('returns', s), links: [{ label: 'Start from your orders', href: '/account' }, { label: 'Returns & exchanges policy', href: '/policies/returns' }] } });
+        return push({ from: 'bot', reply: { text: policyAnswer('returns', s), links: [{ label: 'Start from your orders', href: '/account' }, { label: 'Returns & exchanges policy', href: '/pages/shipping-and-returns-policy#returns-policy' }] } });
       case 'shipping':
-        return push({ from: 'bot', reply: { text: policyAnswer('shipping', s), links: [{ label: 'Shipping policy', href: '/policies/shipping' }] } });
+        return push({ from: 'bot', reply: { text: policyAnswer('shipping', s), links: [{ label: 'Shipping policy', href: '/pages/shipping-and-returns-policy' }] } });
       case 'fit':
         return push({ from: 'bot', reply: { text: onProductPage ? 'Use “Discover your size” on this product for a suggestion from its own size chart, or see our measuring guide.' : 'Our measuring guide and size finder compare your measurements with our size charts.', links: [{ label: 'Find your fit', href: '/find-your-fit' }, { label: 'Size guide', href: '/size-guide' }] } });
       case 'productQuestions':
@@ -265,7 +265,7 @@ export function MessageForm() {
       <label className="block"><span className="field-label">Email</span><input className="input h-10" type="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} autoComplete="email" required maxLength={254} /></label>
       <label className="block"><span className="field-label">Message</span><textarea className="input min-h-20 py-2" value={v.question} onChange={(e) => setV({ ...v, question: e.target.value })} required minLength={10} maxLength={1000} /></label>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden value={v.website} onChange={(e) => setV({ ...v, website: e.target.value })} />
-      <p className="text-[0.6875rem] text-muted">We use these details only to reply. <a className="link-inline" href="/policies/privacy">Privacy policy</a></p>
+      <p className="text-[0.6875rem] text-muted">We use these details only to reply. <a className="link-inline" href="/pages/privacy-policy">Privacy policy</a></p>
       {state.error && <p className="text-xs text-error" role="alert">{state.error}</p>}
       <button type="submit" className="btn btn-sm w-full" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send message'}</button>
     </form>

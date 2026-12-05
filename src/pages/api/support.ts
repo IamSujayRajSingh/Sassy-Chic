@@ -18,6 +18,7 @@ export const GET: APIRoute = async () => {
         currency: s.currency, freeShippingThresholdPaise: s.freeShippingThresholdPaise, standardShippingPaise: s.standardShippingPaise, codEnabled: s.codEnabled, codLimitPaise: s.codLimitPaise,
         exchangeDays: s.exchangeDays, returnDays: s.returnDays, refundProcessingDays: s.refundProcessingDays, metroDeliveryText: s.metroDeliveryText, otherDeliveryText: s.otherDeliveryText,
         contact: s.contact, social: s.social, promoMessage: s.promoMessage, qr: s.qr,
+        processingTimeText: s.processingTimeText, changeOfMindRefunds: s.changeOfMindRefunds, grievanceOfficer: s.grievanceOfficer,
       },
     };
     return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60' } });

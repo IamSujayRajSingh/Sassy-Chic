@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NotFound from '../../components/ui/NotFound.astro';
+import Unavailable from '../../components/ui/Unavailable.astro';
+import PolicyPage from '../../components/policy/PolicyPage.astro';
+import AboutPage from '../../components/policy/AboutPage.astro';
+import { catalogue } from '../../lib/catalogue/source';
+import { isPreview } from '../../lib/env';
+import { breadcrumbLd } from '../../lib/seo';
+import { POLICY_PAGE_SLUGS } from '@shared/policy';
+import { PAGE_DRAFTS, PAGES } from '@shared/sample-data';
+import { DEFAULT_SETTINGS } from '@shared/settings';
+import type { ContentPage, PublicSettings, SiteContent } from '@shared/types';
+
+/**
+ * Brand and policy pages: /pages/about-us, /pages/terms-and-conditions, /pages/shipping-and-returns-policy,
+ * /pages/privacy-policy. The published `pages/{slug}` document (Admin → Pages) wins; until one is saved, the
+ * client-supplied default wording is shown. Unpublished drafts (the Privacy Policy) are never served on a
+ * deployed site — only in the local preview, clearly labelled.
+ */
+const slug = String(Astro.params.slug ?? '');
+const path = `/pages/${slug}`;
+let content: SiteContent | null = null;
+let page: ContentPage | null = null;
+let draft = false;
+let failed = false;
+if ((POLICY_PAGE_SLUGS as readonly string[]).includes(slug)) {
+  try {
+    const source = catalogue();
+    [content, page] = await Promise.all([source.content(), source.page(slug)]);
+    page ??= PAGES.find((p) => p.slug === slug) ?? null;
+    if (!page && isPreview) {
+      page = PAGE_DRAFTS.find((p) => p.slug === slug) ?? null;
+      draft = !!page;
+    }
+  } catch {
+    failed = true;
+  }
+}
+if (failed) Astro.response.status = 503;
+else if (!page) Astro.response.status = 404;
+
+// Legal text names the support mailbox; if Settings has none saved, use the address in the client's policies.
+const settings: PublicSettings | null = content
+  ? { ...content.settings, contact: { ...content.settings.contact, email: content.settings.contact.email || DEFAULT_SETTINGS.contact.email } }
+  : null;
+const liveCollections = new Set([...(content?.categories ?? []).map((c) => c.id), ...(content?.collections ?? []).map((c) => c.id), 'all']);
+const seo = page
+  ? {
+      title: page.title,
+      description: page.seoDescription,
+      canonicalPath: path,
+      noindex: draft,
+      jsonLd: [breadcrumbLd([{ name: 'Home', path: '/' }, { name: page.title, path }])],
+    }
+  : { title: 'Page not found', noindex: true };
+---
+<BaseLayout seo={seo} content={content}>
+  {failed ? <Unavailable /> : !page || !settings ? <NotFound /> : page.layout === 'about' && page.about ? (
+    <AboutPage about={page.about} settings={settings} path={path} title={page.title} liveCollections={liveCollections} />
+  ) : (
+    <PolicyPage page={page} settings={settings} path={path} draft={draft} />
+  )}
+</BaseLayout>

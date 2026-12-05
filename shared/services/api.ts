@@ -69,6 +69,8 @@ export const ADMIN_OPS = {
   saveCategory: admin.saveCategory,
   saveCollection: admin.saveCollection,
   savePage: admin.savePage,
+  discardPageDraft: admin.discardPageDraft,
+  listPageRevisions: admin.listPageRevisions,
   saveSizeGuide: admin.saveSizeGuide,
   saveSettings: admin.saveSettings,
   listReviews: (ctx, actor) => admin.listReviews(ctx, actor),

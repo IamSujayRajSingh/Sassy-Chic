@@ -21,7 +21,7 @@
 
 - [ ] Free-shipping threshold (₹2,999?) and standard fee (₹149?).
 - [ ] COD availability, order limit (₹10,000?) and any COD fee; serviceable areas.
-- [ ] Exchange and return windows (15 days?), conditions, refund timelines (5–7 business days?), cancellation window.
+- [x] Exchange and return windows — 7 days from delivery, per the client's Shipping & Returns Policy (1 December 2026). Still to confirm: refund timelines and cancellation window wording (see docs/client-launch-requirements.md).
 - [ ] Delivery promises (metro 2–4 / other 4–7 business days?) — only shown when the courier confirms.
 - [ ] GST registration (GSTIN), invoice format and tax slabs — confirm with your accountant.
 - [ ] Promotions (SASSY10 = 10% off, one use per customer?).

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Us | Sassy Chic</title>
+<meta name="description" content="Sassy Chic is a women's western wear brand creating stylish, well-made everyday fashion for modern Indian women. Shop across India.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --blush:#f6ece8;
+    --accent:#b5475b;
+    --line:#e7dedb;
+    --bg:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.75;font-weight:300;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.15;letter-spacing:.01em}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:14px}
+
+  /* Hero */
+  .hero{background:var(--blush);padding:96px 0 88px;text-align:center}
+  .hero h1{font-size:clamp(40px,7vw,72px);margin-bottom:20px}
+  .hero p.lead{max-width:640px;margin:0 auto;font-size:18px;color:#3b3b3b}
+
+  section{padding:80px 0}
+  .two-col{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:start}
+  .two-col h2{font-size:clamp(30px,4vw,44px)}
+  .two-col p{margin-bottom:16px;color:#3b3b3b}
+
+  /* Values */
+  .values{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .values h2,.cats h2,.quality h2,.next h2{font-size:clamp(30px,4vw,44px);text-align:center;margin-bottom:12px}
+  .sub{text-align:center;color:var(--muted);max-width:560px;margin:0 auto 48px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .card{padding:28px 22px;border:1px solid var(--line);text-align:center;transition:transform .25s,border-color .25s}
+  .card:hover{transform:translateY(-4px);border-color:var(--accent)}
+  .card h3{font-size:22px;margin-bottom:10px}
+  .card p{font-size:14.5px;color:var(--muted)}
+
+  /* Who / categories */
+  .cats{background:var(--blush)}
+  .chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px}
+  .chip{padding:12px 24px;border:1px solid var(--ink);border-radius:999px;font-size:14px;letter-spacing:.04em;background:transparent}
+  .for{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+  .for div{background:#fff;padding:28px;text-align:center}
+  .for h3{font-size:22px;margin-bottom:8px}
+  .for p{font-size:14.5px;color:var(--muted)}
+
+  /* Quality */
+  .quality .list{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 48px;max-width:760px;margin:0 auto}
+  .quality .list div{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+  .quality .list span.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:11px;flex:none}
+  .quality .list strong{display:block;font-weight:500}
+  .quality .list small{color:var(--muted);font-size:14px}
+
+  /* Next + CTA */
+  .next{background:var(--ink);color:#fff;text-align:center}
+  .next h2{color:#fff}
+  .next p{max-width:620px;margin:0 auto 32px;color:#d9d3d1}
+  .btn{display:inline-block;padding:16px 40px;background:var(--accent);color:#fff;text-decoration:none;letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:500;transition:background .25s}
+  .btn:hover{background:#9a3a4c}
+  .tagline{font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:24px;color:#fff}
+
+  /* Contact */
+  .contact{text-align:center;padding:64px 0}
+  .contact h3{font-size:28px;margin-bottom:12px}
+  .contact p{color:var(--muted);font-size:15px}
+  .links{margin-top:18px;font-size:14px}
+  .links a{margin:0 12px;color:var(--ink);text-underline-offset:4px}
+
+  @media(max-width:860px){
+    .two-col{grid-template-columns:1fr;gap:24px}
+    .grid4{grid-template-columns:repeat(2,1fr)}
+    .for{grid-template-columns:1fr}
+    .quality .list{grid-template-columns:1fr}
+    section{padding:56px 0}
+    .hero{padding:64px 0}
+  }
+  @media(max-width:480px){.grid4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">About Sassy Chic</div>
+    <h1>Western wear that<br>feels like you.</h1>
+    <p class="lead">Style should never be complicated. We create western wear for women who love easy, confident fashion: pieces that blend global trends with everyday comfort, so you can dress the way you feel.</p>
+  </div>
+</header>
+
+<!-- WHY WE EXIST -->
+<section>
+  <div class="wrap two-col">
+    <div>
+      <div class="eyebrow">Our Story</div>
+      <h2>Why we exist</h2>
+    </div>
+    <div>
+      <p>We saw a gap in the Indian market. Good western wear was often priced out of reach, while affordable options rarely felt worth wearing.</p>
+      <p>Sassy Chic was created to change that, bringing stylish, well-made western wear within reach of modern Indian women, wherever they are.</p>
+      <p>Our designs are inspired by contemporary global trends, street style and modern minimalism. Think clean silhouettes, easy layers and a little bit of attitude, made for real life.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VALUES -->
+<section class="values">
+  <div class="wrap">
+    <h2>What we stand for</h2>
+    <p class="sub">The ideas behind every piece we design.</p>
+    <div class="grid4">
+      <div class="card"><h3>Trend-Led</h3><p>Fresh silhouettes inspired by global trends and street style.</p></div>
+      <div class="card"><h3>Comfort First</h3><p>Clothes you can actually live in, from morning to night.</p></div>
+      <div class="card"><h3>Fair Value</h3><p>Stylish, well-made fashion priced to feel fair.</p></div>
+      <div class="card"><h3>Made for India</h3><p>Designed for Indian women, delivered across India.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES + AUDIENCE -->
+<section class="cats">
+  <div class="wrap">
+    <h2>Made for your everyday</h2>
+    <p class="sub">Whether you are heading to college, the office or a weekend plan, we have you covered.</p>
+    <div class="chips">
+      <span class="chip">Tops</span>
+      <span class="chip">Casual Shirts</span>
+      <span class="chip">Dresses</span>
+      <span class="chip">Co-ord Sets</span>
+      <span class="chip">Skirts</span>
+      <span class="chip">Tailored Trousers</span>
+    </div>
+    <div class="for">
+      <div><h3>College Students</h3><p>Easy, versatile outfits for campus days and weekend plans.</p></div>
+      <div><h3>Working Professionals</h3><p>Polished essentials that move from desk to dinner.</p></div>
+      <div><h3>Trend-Conscious Women</h3><p>Fresh looks for women who love effortless style.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUALITY -->
+<section class="quality">
+  <div class="wrap">
+    <h2>Made with care</h2>
+    <p class="sub">Great style starts with the details, so each piece looks good and lasts through your everyday life.</p>
+    <div class="list">
+      <div><span class="dot"></span><div><strong>Fabric selection</strong><small>Chosen for feel, comfort and wear.</small></div></div>
+      <div><span class="dot"></span><div><strong>Stitching</strong><small>Careful attention to construction.</small></div></div>
+      <div><span class="dot"></span><div><strong>Fit</strong><small>Thoughtful, comfortable silhouettes.</small></div></div>
+      <div><span class="dot"></span><div><strong>Finishing &amp; durability</strong><small>Details that hold up over time.</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT'S NEXT + CTA -->
+<section class="next">
+  <div class="wrap">
+    <div class="eyebrow">What's next</div>
+    <h2>We are just getting started</h2>
+    <p>We are growing our seasonal collections, reaching more women across India, and making your online shopping experience simpler with every order.</p>
+    <div class="tagline">Welcome to Sassy Chic. Find your style, your way.</div>
+    <a class="btn" href="/collections/all">Shop the Collection</a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact">
+  <div class="wrap">
+    <h3>Questions? We're here.</h3>
+    <p>Email us at <a href="mailto:support@sassychic.co.in">support@sassychic.co.in</a> &nbsp;|&nbsp; WhatsApp: [Insert number]</p>
+    <div class="links">
+      <a href="/pages/shipping-and-returns">Shipping &amp; Returns</a>
+      <a href="/pages/terms-and-conditions">Terms &amp; Conditions</a>
+      <a href="/pages/privacy-policy">Privacy Policy</a>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

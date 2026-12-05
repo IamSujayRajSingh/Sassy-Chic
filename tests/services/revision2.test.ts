@@ -21,7 +21,7 @@ describe('truthful promotional messages', () => {
       { text: 'Exchanges within {exchangeDays} days', enabled: true, requires: ['exchanges'] },
       { text: 'Free over ₹X', enabled: true },
     ], ctx());
-    expect(out.map((m) => m.text)).toEqual(['Free Delivery over ₹2,999', 'Exchanges within 15 days']);
+    expect(out.map((m) => m.text)).toEqual(['Free Delivery over ₹2,999', 'Exchanges within 7 days']);
     expect(hasPlaceholder('Free over ₹X')).toBe(true);
   });
   it('hides messages whose policy or coupon is not active', () => {
@@ -42,9 +42,9 @@ describe('truthful promotional messages', () => {
   it('site content applies the rules (announcement bar copy from revision 2)', async () => {
     const env = await createEnv();
     const content = await siteContent(env.ctx);
-    expect(content.announcements.map((a) => a.text)).toEqual(['Complimentary shipping on orders above ₹2,999', 'Enjoy 10% off with code SASSY10', 'Exchanges within 15 days']);
+    expect(content.announcements.map((a) => a.text)).toEqual(['Complimentary shipping on orders above ₹2,999', 'Enjoy 10% off with code SASSY10', 'Exchanges within 7 days']);
     const marquee = content.homepage.find((s) => s.type === 'statement');
-    expect(marquee?.messages?.map((m) => m.text)).toEqual(['The New', 'Free Delivery over ₹2,999', 'Easy Returns', 'Considered Silhouettes']);
+    expect(marquee?.messages?.map((m) => m.text)).toEqual(['The New', 'Free Delivery over ₹2,999', 'Exchanges within 7 days', 'Considered Silhouettes']);
     expect(content.copy.newsletter.title).toBe('The Season, First');
     // Revision 3 enables the trust section ("Why People Choose Sassy Chic") at the client's request.
     expect(content.homepage.find((s) => s.type === 'trust')?.messages?.map((m) => m.text)).toEqual(['Considered Design', 'Easy Exchanges', 'Customer Support']);

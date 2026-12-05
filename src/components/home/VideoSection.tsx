@@ -26,7 +26,6 @@ export default function VideoSection({ id, eyebrow, title, subtitle, videos }: P
   const [open, setOpen] = useState<number | null>(null);
   const track = useRef<HTMLUListElement>(null);
   const scroll = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * (track.current.clientWidth * 0.8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  const anyPlaceholder = videos.some((v) => v.placeholder);
 
   return (
     <section className="section-sc" aria-labelledby={`h-${id}`}>
@@ -35,7 +34,6 @@ export default function VideoSection({ id, eyebrow, title, subtitle, videos }: P
           {eyebrow && <p className="eyebrow text-muted mb-3">{eyebrow}</p>}
           <h2 id={`h-${id}`} className="display-lg">{title}</h2>
           {subtitle && <p className="mt-2 text-ink-soft">{subtitle}</p>}
-          {anyPlaceholder && <p className="mt-2 text-xs text-warning">Development placeholders — client videos pending.</p>}
         </div>
         <div className="flex shrink-0 gap-2 lg:hidden">
           <button type="button" onClick={() => scroll(-1)} className="grid size-10 place-items-center border border-line-strong" aria-label="Previous videos"><ChevronLeft className="size-4" /></button>
@@ -50,7 +48,6 @@ export default function VideoSection({ id, eyebrow, title, subtitle, videos }: P
                 {v.thumbnailUrl && <img src={v.thumbnailUrl} alt="" loading="lazy" decoding="async" width={360} height={640} className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />}
                 <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                 <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-ink transition-transform group-hover:scale-105" aria-hidden><Play className="ml-0.5 size-4 fill-ink" /></span>
-                {v.placeholder && <span className="badge absolute left-2 top-2 !bg-warning !text-white">Placeholder</span>}
                 <span className="absolute inset-x-0 bottom-0 p-3 text-white">
                   {v.creatorName && <span className="block text-[0.6875rem] uppercase tracking-[0.12em] opacity-80">{v.creatorName}</span>}
                   <span className="mt-0.5 block text-sm leading-snug">{v.title}</span>
@@ -90,9 +87,7 @@ function VideoModal({ video: v, onClose }: { video: VideoCollaboration; onClose:
       <div className="relative w-full max-w-[min(420px,90vw)]">
         <button ref={closeRef} type="button" onClick={onClose} className="absolute -top-12 right-0 grid size-10 place-items-center rounded-full bg-white text-ink" aria-label="Close video"><X className="size-5" /></button>
         <div className="relative aspect-[9/16] w-full overflow-hidden bg-black">
-          {v.placeholder ? (
-            <div className="grid size-full place-items-center p-8 text-center text-sm text-white/80">Development placeholder — the client’s video will play here once uploaded in Admin → Videos & Collaborations.</div>
-          ) : v.videoType === 'upload' && v.videoUrl ? (
+          {v.videoType === 'upload' && v.videoUrl ? (
             <video className="size-full object-cover" controls autoPlay playsInline preload="metadata" poster={v.thumbnailUrl || undefined}>
               <source src={v.videoUrl} />
               {v.captionsUrl && <track kind="captions" src={v.captionsUrl} srcLang="en" label="English" default />}
@@ -113,7 +108,7 @@ function VideoModal({ video: v, onClose }: { video: VideoCollaboration; onClose:
         <div className="mt-3 text-white">
           {v.creatorName && <p className="text-[0.6875rem] uppercase tracking-[0.12em] opacity-80">{v.creatorName}</p>}
           <p className="text-sm">{v.title}</p>
-          {v.description && !v.placeholder && <p className="mt-1 text-xs opacity-75">{v.description}</p>}
+          {v.description && <p className="mt-1 text-xs opacity-75">{v.description}</p>}
           {v.ctaLabel && v.ctaUrl && <a href={v.ctaUrl} className="mt-2 inline-block border-b border-white pb-0.5 text-xs font-semibold uppercase tracking-[0.14em]">{v.ctaLabel}</a>}
         </div>
       </div>

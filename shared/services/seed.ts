@@ -1,6 +1,6 @@
 import { DEFAULT_SETTINGS } from '../settings';
 import {
-  ANNOUNCEMENTS, BLOG_CATEGORIES, CATEGORIES, COLLECTIONS, FOOTER, HOMEPAGE, SITE_COPY, PAGES, SAMPLE_COUPONS, SAMPLE_PRODUCTS, SAMPLE_VARIANTS, SELECTED_FOR_YOU, SIZE_GUIDES,
+  ANNOUNCEMENTS, BLOG_CATEGORIES, CATEGORIES, COLLECTIONS, FOOTER, HOMEPAGE, SITE_COPY, PAGES, PAGE_DRAFTS, SAMPLE_COUPONS, SAMPLE_PRODUCTS, SAMPLE_VARIANTS, SELECTED_FOR_YOU, SIZE_GUIDES,
 } from '../sample-data';
 import { DEFAULT_SUPPORT } from '../support';
 import type { Db } from './db';
@@ -24,6 +24,7 @@ export async function seedDevelopmentData(ctx: ServiceContext): Promise<{ produc
   for (const c of COLLECTIONS) await db.set('collections', c.id, { ...c });
   for (const s of HOMEPAGE) await db.set('homepageSections', s.id, { ...s });
   for (const p of PAGES) await db.set('pages', p.slug, { ...p });
+  for (const p of PAGE_DRAFTS) await db.set('pageDrafts', p.slug, { ...p, savedBy: 'seed' });
   for (const g of SIZE_GUIDES) await db.set('sizeGuides', g.id, { ...g });
   for (const c of SAMPLE_COUPONS) await db.set('coupons', c.code, { ...c });
   for (const p of SAMPLE_PRODUCTS) await db.set('products', p.id, { ...p });

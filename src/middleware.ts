@@ -1,6 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { env } from './lib/env';
 import { isPrivatePath } from './lib/cache-policy';
+import { LEGACY_PAGE_REDIRECTS } from '@shared/policy';
 
 export { isPrivatePath };
 
@@ -46,6 +47,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (pathname.length > 1 && pathname.endsWith('/') && !pathname.startsWith('/api/')) {
     return context.redirect(pathname.replace(/\/+$/, '') + context.url.search, 301);
   }
+
+  // Earlier About/policy URLs (previous site versions and the client's HTML files) → canonical /pages/… routes.
+  const moved = LEGACY_PAGE_REDIRECTS[pathname];
+  if (moved) return context.redirect(moved, 301);
 
   const response = await next();
   const headers = response.headers;

@@ -408,6 +408,20 @@ export interface StoreSettings {
   social: SocialLinks;
   promoMessage: string;
   qr: QrSettings;
+  /** Order processing time shown in policies and the support assistant, e.g. "1–3 business days". */
+  processingTimeText: string;
+  /**
+   * Version (effective date, YYYY-MM-DD) of the return/exchange rules below. Each new order stores a snapshot
+   * (`Order.returnPolicy`) so later policy changes never reduce the rights of customers who already bought.
+   */
+  returnPolicyVersion: string;
+  /** false = change-of-mind returns are handled as exchanges (no change-of-mind refunds). */
+  changeOfMindRefunds: boolean;
+  /**
+   * Grievance Officer (Consumer Protection (E-Commerce) Rules, 2020 and IT Act, 2000). Rows without a value are
+   * not shown; the admin dashboard flags missing details as a launch blocker. Never fill with placeholders.
+   */
+  grievanceOfficer: { name: string; designation: string; email: string; phone: string; address: string };
   /** Business rules confirmed by the client. Until true the storefront shows nothing different, but admin warns. */
   policiesApproved: boolean;
   /** Purchase event milestone for COD orders. */
@@ -481,10 +495,50 @@ export interface ProductQuestion {
 export interface ContentPage {
   slug: string;
   title: string;
-  /** Sanitised minimal markdown (headings, paragraphs, lists, links, bold). */
+  /**
+   * Sanitised minimal markdown (headings, paragraphs, lists, numbered lists, tables, `> ` notices, links, bold).
+   * Policy pages: every `## ` heading is a numbered section listed in the table of contents. Settings tokens
+   * ({supportEmail}, {returnDays}, {exchangeDays}, {processingTime}, {metroDelivery}, {otherDelivery}) and the
+   * blocks `{{grievance-officer}}` / `{{support-contact}}` are filled from Settings when the page is rendered.
+   */
   body: string;
   seoDescription?: string;
   updatedAt: EpochMs;
+  /** Page template. Absent = simple content page. */
+  layout?: 'policy' | 'about';
+  /** Short introduction shown under the title (policy pages). */
+  intro?: string;
+  /** Date the published wording took effect, YYYY-MM-DD (shown as “Last updated”). */
+  effectiveDate?: string;
+  /** "At a glance" facts shown above the policy (values may use settings tokens). */
+  glance?: { label: string; value: string }[];
+  /** Closing band (e.g. "Our Commitment to You"). */
+  closing?: { eyebrow?: string; title?: string; text: string; signoff?: string };
+  /** Structured About Us content (layout "about"). */
+  about?: AboutContent;
+}
+
+/** About Us page (client reference about-us (3).html). Every field is editable in Admin → Pages. */
+export interface AboutContent {
+  hero: { eyebrow: string; title: string; lead: string };
+  story: { eyebrow: string; title: string; paragraphs: string[] };
+  values: { title: string; subtitle: string; items: { title: string; text: string }[] };
+  everyday: { title: string; subtitle: string; categories: { label: string; href: string }[]; audiences: { title: string; text: string }[] };
+  quality: { title: string; subtitle: string; items: { title: string; text: string }[] };
+  next: { eyebrow: string; title: string; text: string; tagline: string; ctaLabel: string; ctaHref: string };
+  contactTitle: string;
+}
+
+/** Unpublished edit of a page (`pageDrafts/{slug}`), published from Admin → Pages. */
+export type PageDraft = ContentPage & { savedBy: string };
+
+/** Immutable copy of every published version of a page (`pageRevisions/{autoId}`) — the legal audit trail. */
+export interface PageRevision {
+  id: string;
+  slug: string;
+  page: ContentPage;
+  publishedAt: EpochMs;
+  publishedBy: string;
 }
 
 export interface Review {
@@ -535,7 +589,18 @@ export type PublicSettings = Pick<
   | 'social'
   | 'promoMessage'
   | 'qr'
+  | 'processingTimeText'
+  | 'changeOfMindRefunds'
+  | 'grievanceOfficer'
 >;
+
+/** Return/exchange rules an order was sold under (snapshot taken at checkout). */
+export interface ReturnPolicySnapshot {
+  version: string;
+  returnDays: number;
+  exchangeDays: number;
+  changeOfMindRefunds: boolean;
+}
 
 /* ---------- Commerce ---------- */
 
@@ -702,6 +767,8 @@ export interface Order {
   reservationExpiresAt: EpochMs | null;
   purchaseEventSent: boolean;
   idempotencyKey: string;
+  /** Return/exchange rules applicable to this order (absent on orders placed before policy versioning). */
+  returnPolicy?: ReturnPolicySnapshot;
   createdAt: EpochMs;
   updatedAt: EpochMs;
   devData?: boolean;
@@ -740,7 +807,8 @@ export interface ReturnRequest {
   orderId: string;
   orderNumber: string;
   uid: string | null;
-  type: 'return' | 'exchange';
+  /** issue = damaged, defective, incorrect or materially different item (reviewed by staff, not time-barred). */
+  type: 'return' | 'exchange' | 'issue';
   lines: { variantId: string; quantity: number; reason: string; exchangeVariantId?: string }[];
   status: ReturnStatus;
   note: string;

@@ -1,3 +1,4 @@
+import { fillPolicyTokens } from './policy';
 import type { ContentPage, PublicSettings, SupportFaq, SupportSettings } from './types';
 
 /**
@@ -52,10 +53,11 @@ export function supportContact(support: SupportSettings, settings: Pick<PublicSe
 }
 
 /** Turns "### Question" + paragraphs in a markdown page (e.g. Contact & FAQs) into FAQ entries. */
-export function faqsFromPage(page: Pick<ContentPage, 'body' | 'slug'> | null): SupportFaq[] {
+export function faqsFromPage(page: Pick<ContentPage, 'body' | 'slug'> | null, settings?: PublicSettings): SupportFaq[] {
   if (!page) return [];
   const out: SupportFaq[] = [];
-  const parts = page.body.split(/^###\s+/m).slice(1);
+  const body = settings ? fillPolicyTokens(page.body, settings) : page.body;
+  const parts = body.split(/^###\s+/m).slice(1);
   parts.forEach((part, i) => {
     const [first = '', ...rest] = part.split('\n');
     const answer = rest.join('\n').split(/^##\s/m)[0]?.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*/g, '').trim() ?? '';
@@ -100,14 +102,14 @@ export function policyAnswer(topic: 'shipping' | 'returns', s: PublicSettings): 
   if (topic === 'shipping') {
     return [
       s.freeShippingThresholdPaise > 0 ? `Shipping is free on orders above ${inr(s.freeShippingThresholdPaise)}; below that a ${inr(s.standardShippingPaise)} fee applies.` : `Standard shipping is ${inr(s.standardShippingPaise)}.`,
-      `Indicative delivery: metro cities ${s.metroDeliveryText}, other locations ${s.otherDeliveryText}. Enter your PIN code on any product page to check delivery to you.`,
+      `Orders are generally processed within ${s.processingTimeText} (excluding Sundays and public holidays). Estimated delivery: metro cities ${s.metroDeliveryText}, other serviceable locations ${s.otherDeliveryText}; remote locations may take longer. These are estimates, not guaranteed dates.`,
       s.codEnabled ? 'Cash on delivery is available on eligible orders and PIN codes.' : '',
     ].filter(Boolean).join(' ');
   }
   return [
-    s.exchangeDays > 0 ? `You can request an exchange within ${s.exchangeDays} days of delivery.` : '',
-    s.returnDays > 0 ? `Returns are accepted within ${s.returnDays} days of delivery.` : '',
-    'Items must be unworn with tags attached. Start a request from your account (Orders) or contact us with your order number.',
-    s.refundProcessingDays ? `Refunds are processed within ${s.refundProcessingDays} after the returned item passes checks.` : '',
+    s.exchangeDays > 0 ? `Exchange requests must be made within ${s.exchangeDays} days of delivery.` : '',
+    s.returnDays > 0 ? `Return requests must be made within ${s.returnDays} days of delivery${s.changeOfMindRefunds ? '' : '; change-of-mind returns are handled as exchanges, subject to availability (no change-of-mind refunds)'}.` : '',
+    'Items must be unused, unworn and unwashed, with original tags and packaging intact. Start a request from your account (Orders) or contact us with your order number, and wait for our return instructions before sending anything back.',
+    'If an item arrives damaged, defective or incorrect, please tell us as soon as possible, preferably within 48 hours, with photographs. This does not affect your rights under consumer law.',
   ].filter(Boolean).join(' ');
 }

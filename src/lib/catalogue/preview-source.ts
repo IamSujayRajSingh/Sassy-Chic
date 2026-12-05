@@ -1,5 +1,5 @@
 import { applyFilters, emptyFilters, matchesQuery, paginate, sortProducts, words, type CatalogueFilters } from '@shared/catalogue';
-import { BLOG_CATEGORIES, CATEGORIES, COLLECTIONS, DEV_VIDEO_PLACEHOLDERS, PAGES, SELECTED_FOR_YOU, SIZE_GUIDES, sampleSiteContent, samplePublicProducts } from '@shared/sample-data';
+import { BLOG_CATEGORIES, CATEGORIES, COLLECTIONS, PAGES, SELECTED_FOR_YOU, SIZE_GUIDES, sampleSiteContent, samplePublicProducts } from '@shared/sample-data';
 import { rankRelated } from '@shared/merchandising';
 import type { PublicProduct } from '@shared/types';
 import type { CatalogueSource, ListingScope, Suggestion } from './source';
@@ -82,7 +82,8 @@ export class PreviewCatalogueSource implements CatalogueSource {
   }
 
   async videos(limit: number) {
-    return DEV_VIDEO_PLACEHOLDERS.slice(0, limit); // clearly labelled development placeholders
+    void limit;
+    return []; // Only approved, published creator videos are shown; the section hides itself until one exists.
   }
 
   async blogs() {

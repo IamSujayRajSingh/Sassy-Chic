@@ -1,5 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { missingGrievanceDetails } from '@shared/settings';
+import { whatsappHref } from '@shared/policy';
 import type { StoreSettings } from '@shared/types';
 import { adminCall, Badge, Button, Card, Field, Loading, MoneyInput, PageHeader, Select, TextInput, useAdmin } from './ui';
 
@@ -14,11 +16,15 @@ export default function SettingsView() {
   const set = <K extends keyof StoreSettings>(k: K, v: StoreSettings[K]) => setS({ ...s, [k]: v });
   const { currency: _c, taxInclusive: _t, ...patch } = s;
   void _c; void _t;
+  const grievanceMissing = missingGrievanceDetails(s.grievanceOfficer, s.contact.email);
+  const g = s.grievanceOfficer;
+  const setG = (k: keyof StoreSettings['grievanceOfficer'], v: string) => set('grievanceOfficer', { ...g, [k]: v });
 
   return (
     <div className="space-y-6">
       <PageHeader title="Store settings" description="Business rules used by the server for every quote and order." actions={<Button onClick={() => adminCall('saveSettings', patch, 'Settings saved')}>Save settings</Button>} />
-      {!s.policiesApproved && <p className="border border-warning/40 bg-warning/10 p-3 text-sm text-warning">These values are <strong>provisional</strong> (from the client prototype). Confirm each with the business and tick “Policies approved” before launch.</p>}
+      {!s.policiesApproved && <p className="border border-warning/40 bg-warning/10 p-3 text-sm text-warning">Confirm these values with the business and tick “Policies approved” before launch. Return, exchange and delivery values feed the published policies, checkout and the support assistant.</p>}
+      {grievanceMissing.length > 0 && <p className="border border-error/40 bg-error/5 p-3 text-sm text-error" role="alert"><strong>Launch blocker:</strong> Grievance Officer {grievanceMissing.join(', ')} missing. The Terms &amp; Conditions show only the details entered below — never placeholders.</p>}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Shipping & COD">
@@ -29,6 +35,7 @@ export default function SettingsView() {
             <Field label="COD order limit"><MoneyInput value={s.codLimitPaise} onChange={(v) => set('codLimitPaise', v ?? 0)} /></Field>
             <Field label="COD fee"><MoneyInput value={s.codFeePaise} onChange={(v) => set('codFeePaise', v ?? 0)} /></Field>
             <Field label="Checkout reservation (minutes)" hint="How long unpaid items are held"><TextInput type="number" min={10} max={120} value={s.reservationMinutes} onChange={(e) => set('reservationMinutes', Number(e.target.value))} /></Field>
+            <Field label="Order processing time" hint="Shown in the Shipping & Returns Policy"><TextInput value={s.processingTimeText} onChange={(e) => set('processingTimeText', e.target.value)} /></Field>
             <Field label="Metro delivery text"><TextInput value={s.metroDeliveryText} onChange={(e) => set('metroDeliveryText', e.target.value)} /></Field>
             <Field label="Other locations text"><TextInput value={s.otherDeliveryText} onChange={(e) => set('otherDeliveryText', e.target.value)} /></Field>
           </div>
@@ -38,7 +45,9 @@ export default function SettingsView() {
             <Field label="Exchange window (days)"><TextInput type="number" value={s.exchangeDays} onChange={(e) => set('exchangeDays', Number(e.target.value))} /></Field>
             <Field label="Return window (days)"><TextInput type="number" value={s.returnDays} onChange={(e) => set('returnDays', Number(e.target.value))} /></Field>
             <Field label="Customer cancellation window (hours)"><TextInput type="number" value={s.cancellationWindowHours} onChange={(e) => set('cancellationWindowHours', Number(e.target.value))} /></Field>
-            <Field label="Refund processing time"><TextInput value={s.refundProcessingDays} onChange={(e) => set('refundProcessingDays', e.target.value)} /></Field>
+            <Field label="Refund processing time" hint="Only where a refund is due (cancellations, consumer-law remedies)"><TextInput value={s.refundProcessingDays} onChange={(e) => set('refundProcessingDays', e.target.value)} /></Field>
+            <Field label="Change-of-mind returns"><Select value={s.changeOfMindRefunds ? '1' : '0'} onChange={(e) => set('changeOfMindRefunds', e.target.value === '1')}><option value="0">Handled as exchanges (no refund)</option><option value="1">Refund offered</option></Select></Field>
+            <Field label="Return policy version (effective date)" hint="Stored on each new order; existing orders keep their own rules"><TextInput value={s.returnPolicyVersion} placeholder="YYYY-MM-DD" onChange={(e) => set('returnPolicyVersion', e.target.value)} /></Field>
             <Field label="Low-stock default threshold"><TextInput type="number" value={s.lowStockDefault} onChange={(e) => set('lowStockDefault', Number(e.target.value))} /></Field>
             <Field label="COD Purchase event milestone" hint="When Meta/GA Purchase is reported for COD"><Select value={s.codPurchaseMilestone} onChange={(e) => set('codPurchaseMilestone', e.target.value as StoreSettings['codPurchaseMilestone'])}><option value="order_confirmed">Order verified & confirmed</option><option value="delivered">Delivered</option></Select></Field>
           </div>
@@ -61,7 +70,7 @@ export default function SettingsView() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Support email"><TextInput value={s.contact.email} onChange={(e) => set('contact', { ...s.contact, email: e.target.value })} /></Field>
             <Field label="Phone"><TextInput value={s.contact.phone} onChange={(e) => set('contact', { ...s.contact, phone: e.target.value })} /></Field>
-            <Field label="WhatsApp"><TextInput value={s.contact.whatsapp} onChange={(e) => set('contact', { ...s.contact, whatsapp: e.target.value })} /></Field>
+            <Field label="WhatsApp" hint={s.contact.whatsapp && !whatsappHref(s.contact.whatsapp) ? 'Not a valid number — it will stay hidden' : 'Shown only when a valid official number is entered'}><TextInput value={s.contact.whatsapp} onChange={(e) => set('contact', { ...s.contact, whatsapp: e.target.value })} /></Field>
             <Field label="Hours"><TextInput value={s.contact.hours} onChange={(e) => set('contact', { ...s.contact, hours: e.target.value })} /></Field>
             <div className="sm:col-span-2"><Field label="Address"><TextInput value={s.contact.address} onChange={(e) => set('contact', { ...s.contact, address: e.target.value })} /></Field></div>
             <p className="sm:col-span-2 text-xs text-muted">Official Sassy Chic profiles only. Icons appear in the footer “Find us” column only for links entered here.</p>
@@ -80,6 +89,16 @@ export default function SettingsView() {
               <Button size="sm" variant="ghost" onClick={() => set('manualZones', s.manualZones.filter((_, j) => j !== i))}>Remove zone</Button>
             </div>
           ))}
+        </Card>
+        <Card title="Grievance Officer">
+          <p className="mb-3 text-xs text-muted">Required by the Consumer Protection (E-Commerce) Rules, 2020. Shown in the Terms &amp; Conditions and Privacy Policy. Use the details confirmed by Sassy Chic; leave a field empty rather than guessing.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name"><TextInput value={g.name} onChange={(e) => setG('name', e.target.value)} /></Field>
+            <Field label="Designation"><TextInput value={g.designation} onChange={(e) => setG('designation', e.target.value)} /></Field>
+            <Field label="Email" hint="Empty = support email"><TextInput type="email" value={g.email} onChange={(e) => setG('email', e.target.value)} /></Field>
+            <Field label="Phone (optional)"><TextInput value={g.phone} onChange={(e) => setG('phone', e.target.value)} /></Field>
+            <div className="sm:col-span-2"><Field label="Address (optional)"><TextInput value={g.address} onChange={(e) => setG('address', e.target.value)} /></Field></div>
+          </div>
         </Card>
         <Card title="Launch approval">
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.policiesApproved} onChange={(e) => set('policiesApproved', e.target.checked)} /> Business policies above have been approved by Sassy Chic</label>

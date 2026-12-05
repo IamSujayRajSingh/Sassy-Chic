@@ -29,7 +29,8 @@
     "verify": "npm run check && npm run lint && npm test && npm run build",
     "start": "node ./dist/server/entry.mjs",
     "migrate:revision-2": "tsx scripts/migrate-revision-2.ts",
-    "migrate:revision-3": "tsx scripts/migrate-revision-3.ts"
+    "migrate:revision-3": "tsx scripts/migrate-revision-3.ts",
+    "migrate:policies": "tsx scripts/migrate-policies.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

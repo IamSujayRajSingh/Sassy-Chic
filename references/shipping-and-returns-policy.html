@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipping &amp; Returns Policy | Sassy Chic</title>
+<meta name="description" content="Read how Sassy Chic orders are processed, shipped, returned and exchanged.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --blush:#f6ece8;
+    --accent:#b5475b;
+    --line:#e7dedb;
+    --bg:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.8;font-weight:300;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.2;letter-spacing:.01em}
+  a{color:var(--accent);text-underline-offset:3px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:14px}
+
+  .hero{background:var(--blush);padding:80px 0 72px;text-align:center}
+  .hero h1{font-size:clamp(36px,6vw,60px);margin-bottom:16px}
+  .hero p{max-width:660px;margin:0 auto;font-size:17px;color:#3b3b3b}
+  .updated{display:inline-block;margin-top:22px;font-size:13px;color:var(--muted);letter-spacing:.06em}
+
+  .glance{margin-top:-36px;position:relative;z-index:2}
+  .glance .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.05)}
+  .glance .item{padding:24px 22px;text-align:center;border-right:1px solid var(--line)}
+  .glance .item:last-child{border-right:none}
+  .glance .item small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:6px}
+  .glance .item strong{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600}
+
+  .layout{display:grid;grid-template-columns:230px 1fr;gap:64px;padding:72px 0 40px;align-items:start}
+  nav.toc{position:sticky;top:24px}
+  nav.toc h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;font-weight:500}
+  nav.toc a{display:block;padding:8px 0 8px 14px;font-size:14px;color:var(--ink);text-decoration:none;border-left:2px solid var(--line);transition:all .2s}
+  nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+
+  article section{padding:0 0 48px;margin-bottom:48px;border-bottom:1px solid var(--line);scroll-margin-top:24px}
+  article section:last-of-type{border-bottom:none}
+  article .num{font-family:'Cormorant Garamond',serif;color:var(--accent);font-size:18px;display:block;margin-bottom:4px}
+  article h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:18px}
+  article h3{font-size:22px;margin:30px 0 8px}
+  article p{margin-bottom:14px;color:#3b3b3b}
+  article ul,article ol{margin:6px 0 18px 22px;color:#3b3b3b}
+  article li{margin-bottom:8px;padding-left:4px}
+  article li::marker{color:var(--accent)}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:15px}
+  th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--blush)}
+
+  .note{background:var(--blush);border-left:3px solid var(--accent);padding:16px 20px;margin:18px 0;font-size:15px;color:#3b3b3b}
+
+  .contact-card{background:var(--ink);color:#fff;padding:36px;margin-top:10px}
+  .contact-card h3{color:#fff;margin:0 0 14px;font-size:26px}
+  .contact-card p{color:#d9d3d1;margin-bottom:8px;font-size:15px}
+  .contact-card a{color:#fff}
+  .contact-card strong{color:#fff;font-weight:500}
+
+  .commit{background:var(--blush);text-align:center;padding:72px 0}
+  .commit h2{font-size:clamp(28px,4vw,40px);margin-bottom:14px}
+  .commit p{max-width:640px;margin:0 auto 10px;color:#3b3b3b}
+  .commit .thanks{font-family:'Cormorant Garamond',serif;font-size:24px;margin-top:18px;color:var(--ink)}
+
+  footer.links{text-align:center;padding:36px 0;font-size:14px}
+  footer.links a{margin:0 12px;color:var(--ink)}
+
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr;gap:20px;padding-top:56px}
+    nav.toc{position:static;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    nav.toc h4{width:100%;margin-bottom:4px}
+    nav.toc a{border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+    .glance .grid{grid-template-columns:repeat(2,1fr)}
+    .glance .item:nth-child(2){border-right:none}
+    .glance .item:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  }
+  @media(max-width:520px){
+    .hero{padding:56px 0 64px}
+    .glance .grid{grid-template-columns:1fr}
+    .glance .item{border-right:none;border-bottom:1px solid var(--line)}
+    .glance .item:last-child{border-bottom:none}
+    th,td{padding:10px 8px;font-size:14px}
+    .contact-card{padding:26px 20px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Sassy Chic</div>
+    <h1>Shipping &amp; Returns Policy</h1>
+    <p>From placing your order to receiving your favourite pieces, we aim to make every step simple, transparent and convenient.</p>
+    <span class="updated">Last Updated: 1 December 2026</span>
+  </div>
+</header>
+
+<div class="wrap glance">
+  <div class="grid">
+    <div class="item"><small>Processing</small><strong>1–3 business days</strong></div>
+    <div class="item"><small>Delivery</small><strong>4–8 business days</strong></div>
+    <div class="item"><small>Returns</small><strong>Within 7 days</strong></div>
+    <div class="item"><small>Exchanges</small><strong>Within 7 days</strong></div>
+  </div>
+</div>
+
+<div class="wrap layout">
+
+  <nav class="toc" aria-label="Policy sections">
+    <h4>On this page</h4>
+    <a href="#shipping">1. Shipping</a>
+    <a href="#returns">2. Returns</a>
+    <a href="#exchanges">3. Exchanges</a>
+    <a href="#damaged">4. Damaged or Incorrect</a>
+    <a href="#cancellation">5. Cancellation</a>
+    <a href="#promotions">6. Promotions &amp; Sales</a>
+    <a href="#support">7. Customer Support</a>
+    <a href="#updates">8. Policy Updates</a>
+  </nav>
+
+  <article>
+
+    <p>This Shipping &amp; Returns Policy explains how orders placed on <a href="https://www.sassychic.co.in">www.sassychic.co.in</a> are processed, delivered, returned and exchanged. By placing an order on our Website, you agree to the terms outlined below, subject to your rights under applicable law.</p>
+
+    <section id="shipping" style="margin-top:36px">
+      <span class="num">01</span>
+      <h2>Shipping Policy</h2>
+
+      <h3>Order Processing</h3>
+      <p>Once you place an order, you will receive an order confirmation through the contact details provided at checkout.</p>
+      <p>Orders are generally processed within <strong>1–3 business days</strong>, excluding Sundays and public holidays. During sale periods, promotional events or periods of high order volume, processing may take longer.</p>
+      <p>Once your order has been dispatched, you may receive a shipping confirmation and tracking details, where available.</p>
+      <p>Please ensure that your shipping address, PIN code, email address and phone number are accurate when placing your order.</p>
+
+      <h3>Delivery Timelines</h3>
+      <p>We aim to deliver your order within the estimated delivery period communicated at checkout or in your order confirmation. Estimated delivery timelines are:</p>
+      <table>
+        <thead><tr><th>Location</th><th>Estimated Delivery</th></tr></thead>
+        <tbody>
+          <tr><td>Metro cities</td><td>4–6 business days</td></tr>
+          <tr><td>Other serviceable locations</td><td>6–8 business days</td></tr>
+          <tr><td>Remote locations</td><td>Additional time may be required</td></tr>
+        </tbody>
+      </table>
+      <p>Delivery times are estimates and may vary because of courier delays, weather conditions, public holidays, logistical disruptions or circumstances beyond our reasonable control.</p>
+
+      <h3>Incorrect Address or Failed Delivery</h3>
+      <p>Customers are responsible for providing accurate delivery information.</p>
+      <p>If a shipment cannot be delivered because of an incorrect address, an unavailable recipient, repeated failed delivery attempts or refusal to accept the shipment, the courier may return the package to us.</p>
+      <p>If this happens, please contact our support team. Any additional shipping charges or redelivery arrangements will be communicated transparently and handled in accordance with applicable law and our policies.</p>
+
+      <h3>Delayed, Lost or Undelivered Orders</h3>
+      <p>If your order has not arrived within the estimated delivery period, please contact us so we can investigate the shipment with our logistics partner.</p>
+      <p>We will make reasonable efforts to help resolve delayed, lost or incorrectly delivered shipments. Any resolution will be handled according to the circumstances, our applicable policies and your rights under applicable law.</p>
+    </section>
+
+    <section id="returns">
+      <span class="num">02</span>
+      <h2>Returns Policy</h2>
+      <p>We want you to feel confident about your purchase. If an item does not meet your expectations, you may request a return in accordance with the eligibility requirements below.</p>
+
+      <h3>Return Window</h3>
+      <p>Return requests must be submitted within <strong>7 days</strong> from the date of delivery. <strong>Requests made after 7 days of delivery will not be accepted.</strong></p>
+
+      <div class="note"><strong>Please note:</strong> Sassy Chic does not offer refunds for change-of-mind returns. Approved returns are handled as exchanges, as explained in the Exchanges section below.</div>
+
+      <h3>Return Eligibility</h3>
+      <p>To qualify for a return, the product should meet the following conditions:</p>
+      <ul>
+        <li>It must be unused, unworn and unwashed.</li>
+        <li>Original tags, labels and packaging must be intact, where applicable.</li>
+        <li>The product must not have stains, damage, alterations, strong odours or signs of use.</li>
+        <li>The return request must be submitted within 7 days of delivery.</li>
+        <li>Proof of purchase, such as the order number or order confirmation, must be provided.</li>
+      </ul>
+      <p>Products that do not meet the eligibility conditions may be subject to further assessment. Any rejection of a return will be handled in accordance with applicable consumer law.</p>
+
+      <h3>Items That May Not Be Eligible for Return</h3>
+      <p>Certain products may be excluded from change-of-mind returns where this is clearly disclosed before purchase and permitted by applicable law. Examples may include:</p>
+      <ul>
+        <li>Items that have been customised or personalised.</li>
+        <li>Products damaged through customer misuse or unauthorised alterations.</li>
+        <li>Items returned without required tags or in a condition inconsistent with this policy.</li>
+      </ul>
+      <p>These exclusions do not remove any applicable rights relating to defective, damaged, incorrect or misrepresented products.</p>
+
+      <h3>How to Request a Return</h3>
+      <ol>
+        <li>Contact us at <a href="mailto:info@sassychic.co.in">info@sassychic.co.in</a> or through our designated customer support channel within 7 days of delivery.</li>
+        <li>Provide your order number, the product name and the reason for the return.</li>
+        <li>If the product is damaged, defective or incorrect, include clear photographs where possible.</li>
+        <li>Wait for our return instructions and confirmation before sending the item back.</li>
+        <li>Pack the product securely and follow the return instructions provided by our team.</li>
+      </ol>
+      <div class="note">Please do not send a return to an address that has not been confirmed by our support team.</div>
+    </section>
+
+    <section id="exchanges">
+      <span class="num">03</span>
+      <h2>Exchanges</h2>
+      <p>If you wish to exchange an eligible item for another size or product, please contact us within <strong>7 days</strong> of delivery.</p>
+      <p>Exchanges are subject to:</p>
+      <ul>
+        <li>The item meeting the return eligibility conditions above.</li>
+        <li>Availability of the requested size, colour or replacement product.</li>
+        <li>Submission of the request within the 7-day window.</li>
+        <li>Compliance with the instructions provided by our support team.</li>
+      </ul>
+      <p>If the requested item is unavailable, please contact our support team and we will explain the options available to you.</p>
+    </section>
+
+    <section id="damaged">
+      <span class="num">04</span>
+      <h2>Damaged, Defective or Incorrect Products</h2>
+      <p>We take product quality and order accuracy seriously.</p>
+      <p>If you receive a damaged, defective, incorrect or materially different product, please notify us as soon as reasonably possible after delivery, preferably within <strong>48 hours</strong>, so we can investigate promptly.</p>
+      <p>Please provide:</p>
+      <ul>
+        <li>Your order number.</li>
+        <li>A description of the issue.</li>
+        <li>Clear photographs or a short video, where available.</li>
+        <li>Photographs of the outer packaging, if relevant.</li>
+      </ul>
+      <p>Our team will review the information and explain the next steps. Depending on the circumstances and product availability, the resolution will be a replacement or exchange. Where a replacement is not possible, we will resolve the matter as required under applicable consumer law, which may include a refund to the original payment method.</p>
+      <div class="note">The suggested reporting period is intended to help us investigate quickly. It does not extinguish any consumer rights or remedies available to you under applicable law.</div>
+      <div class="note"><strong>Stay safe:</strong> Never share your payment PIN, password or one-time password (OTP) with anyone claiming to process a payment or refund on our behalf.</div>
+    </section>
+
+    <section id="cancellation">
+      <span class="num">05</span>
+      <h2>Order Cancellation</h2>
+      <p>If you wish to cancel an order, please contact us as soon as possible after placing it.</p>
+      <p>Cancellation requests are subject to the order's processing and dispatch status. If an order has already been dispatched, it cannot be cancelled through the ordinary cancellation process. In that situation, our return procedure above may apply.</p>
+      <p>If Sassy Chic cancels a paid order (for example, due to stock unavailability or a pricing error), the amount paid will be returned to you in accordance with applicable law.</p>
+      <p>Nothing in this section limits any cancellation rights that may be available under applicable law.</p>
+    </section>
+
+    <section id="promotions">
+      <span class="num">06</span>
+      <h2>Promotions and Sale Purchases</h2>
+      <p>Products purchased during sales, promotional campaigns or with discount codes remain subject to the terms disclosed for the relevant offer.</p>
+      <p>If particular items are excluded from returns or exchanges, this will be clearly stated before purchase and will comply with applicable law.</p>
+      <p>Any promotional conditions affecting a return or exchange will be explained transparently and applied consistently with the disclosed offer terms and your consumer rights.</p>
+    </section>
+
+    <section id="support">
+      <span class="num">07</span>
+      <h2>Customer Support</h2>
+      <p>If you have any questions about shipping, tracking, returns, exchanges or cancellations, our team is here to help.</p>
+      <div class="contact-card">
+        <h3>Sassy Chic Customer Support</h3>
+        <p><strong>Website:</strong> <a href="https://www.sassychic.co.in">www.sassychic.co.in</a></p>
+        <p><strong>Email:</strong> <a href="mailto:info@sassychic.co.in">info@sassychic.co.in</a></p>
+        <p style="margin-top:14px">Please include your order number when contacting us so that we can assist you more efficiently.</p>
+      </div>
+    </section>
+
+    <section id="updates">
+      <span class="num">08</span>
+      <h2>Policy Updates</h2>
+      <p>Sassy Chic may update this policy from time to time to reflect changes in our services, shipping arrangements, fulfilment procedures or applicable legal requirements.</p>
+      <p>The latest version will be published on this page with its revision date. Updates will be applied in accordance with applicable law and will not remove rights or remedies that customers are legally entitled to retain.</p>
+    </section>
+
+  </article>
+</div>
+
+<section class="commit">
+  <div class="wrap">
+    <div class="eyebrow">Our Commitment to You</div>
+    <h2>Simple, fair and transparent</h2>
+    <p>We believe great fashion should come with a reliable and transparent shopping experience. We aim to make shipping and returns as straightforward as possible while treating every customer fairly.</p>
+    <div class="thanks">Thank you for choosing Sassy Chic.</div>
+  </div>
+</section>
+
+<footer class="links">
+  <a href="/pages/about-us">About Us</a>
+  <a href="/pages/terms-and-conditions">Terms &amp; Conditions</a>
+  <a href="/pages/privacy-policy">Privacy Policy</a>
+</footer>
+
+</body>
+</html>

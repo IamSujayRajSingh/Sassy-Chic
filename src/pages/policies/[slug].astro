@@ -1,6 +1,0 @@
----
-import ContentPage from '../../components/ui/ContentPage.astro';
-const allowed = ['shipping', 'returns', 'privacy', 'terms'];
-const slug = String(Astro.params.slug ?? '');
----
-<ContentPage slug={allowed.includes(slug) ? slug : '__missing__'} path={`/policies/${slug}`} />

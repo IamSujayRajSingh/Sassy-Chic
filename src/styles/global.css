@@ -281,6 +281,148 @@
     text-underline-offset: 3px;
   }
 
+  .prose-sc ol {
+    list-style: decimal;
+    padding-left: 1.4rem;
+    margin: 0 0 1rem;
+    color: var(--sc-ink-soft);
+  }
+
+  /* Policy pages (Terms, Shipping & Returns, Privacy): readable legal typography in the site's own tokens. */
+  .policy-section {
+    scroll-margin-top: 0.5rem; /* html scroll-padding-top already clears the sticky header */
+    padding-top: 2.5rem;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--sc-line);
+  }
+  .policy-section:first-of-type {
+    margin-top: 0;
+  }
+  .policy-intro + .policy-section {
+    margin-top: 2.5rem;
+  }
+  .policy-num {
+    font-family: var(--sc-font-display);
+    font-size: var(--sc-text-sm);
+    color: var(--sc-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .policy-h2 {
+    font-family: var(--sc-font-display);
+    font-size: var(--sc-text-xl);
+    font-weight: 500;
+    line-height: 1.15;
+    margin: 0.35rem 0 1.25rem;
+  }
+  .policy-prose {
+    color: var(--sc-ink-soft);
+    line-height: 1.7;
+    max-width: 72ch;
+  }
+  .policy-prose > * + * {
+    margin-top: 1rem;
+  }
+  .policy-prose h3 {
+    color: var(--sc-ink);
+    font-weight: 700;
+    font-size: var(--sc-text-base);
+    margin-top: 1.75rem;
+    scroll-margin-top: 0.5rem; /* html scroll-padding-top already clears the sticky header */
+  }
+  .policy-prose strong {
+    color: var(--sc-ink);
+    font-weight: 600;
+  }
+  .policy-prose a {
+    color: var(--sc-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    overflow-wrap: anywhere;
+  }
+  .policy-prose ul,
+  .policy-prose ol {
+    padding-left: 1.25rem;
+  }
+  .policy-prose ul {
+    list-style: disc;
+  }
+  .policy-prose ol {
+    list-style: decimal;
+  }
+  .policy-prose li + li {
+    margin-top: 0.4rem;
+  }
+  .policy-prose li::marker {
+    color: var(--sc-muted);
+  }
+  .policy-prose .notice {
+    border-left: 2px solid var(--sc-ink);
+    background: var(--sc-canvas);
+    padding: 0.9rem 1.1rem;
+    font-size: var(--sc-text-sm);
+    color: var(--sc-ink-soft);
+  }
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .policy-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--sc-text-sm);
+  }
+  .policy-prose th,
+  .policy-prose td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.75rem 1rem 0.75rem 0;
+    border-bottom: 1px solid var(--sc-line);
+  }
+  .policy-prose thead th {
+    font-size: var(--sc-text-xs);
+    font-weight: 700;
+    letter-spacing: var(--sc-tracking-caps);
+    text-transform: uppercase;
+    color: var(--sc-ink);
+    border-bottom-color: var(--sc-ink);
+  }
+  .policy-prose .table-details th {
+    width: 40%;
+    font-weight: 600;
+    color: var(--sc-ink);
+  }
+  .policy-prose .contact-card {
+    border: 1px solid var(--sc-line);
+    padding: 1.25rem 1.5rem;
+  }
+  .policy-prose .contact-card p + p {
+    margin-top: 0.35rem;
+  }
+  .policy-prose .contact-card-title {
+    font-family: var(--sc-font-display);
+    font-size: var(--sc-text-lg);
+    color: var(--sc-ink);
+    margin-bottom: 0.75rem;
+  }
+  .policy-glance > div + div {
+    border-left: 1px solid var(--sc-line);
+  }
+  @media (max-width: 1023.98px) {
+    .policy-glance > div:nth-child(3) {
+      border-left: 0;
+    }
+    .policy-glance > div:nth-child(n + 3) {
+      border-top: 1px solid var(--sc-line);
+    }
+  }
+  .policy-toc-mobile[open] .policy-toc-chevron {
+    transform: rotate(45deg);
+  }
+  .policy-toc-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+
   .skeleton {
     background: linear-gradient(90deg, var(--sc-canvas), var(--sc-stone), var(--sc-canvas));
     background-size: 200% 100%;

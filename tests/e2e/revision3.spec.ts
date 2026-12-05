@@ -142,8 +142,8 @@ test('homepage QR widget, trust section, In Her Words, support assistant and Car
   const trust = page.locator('[data-trust-section]');
   await expect(trust.getByRole('heading', { name: 'Why People Choose Sassy Chic' })).toBeVisible();
   await expect(trust.getByRole('heading', { level: 3 })).toHaveText(['Considered Design', 'Easy Exchanges', 'Customer Support']);
-  await expect(page.getByRole('heading', { name: 'In Her Words' })).toBeVisible();
-  await expect(page.getByText('Creators and collaborators, styled with Sassy Chic.')).toBeVisible();
+  // In Her Words appears only once real collaboration videos are published (none in the sample data).
+  await expect(page.getByRole('heading', { name: 'In Her Words' })).toHaveCount(0);
   await expect(page.getByText('Chic in Real Life')).toHaveCount(0);
 
   const qr = page.locator('[data-home-qr]');

@@ -1,0 +1,20 @@
+---
+import { POLICY_ROUTES } from '@shared/policy';
+
+interface Props {
+  current: string;
+}
+const { current } = Astro.props;
+const links = [
+  { label: 'About Us', href: POLICY_ROUTES.about },
+  { label: 'Shipping & Returns Policy', href: POLICY_ROUTES.shipping },
+  { label: 'Terms & Conditions', href: POLICY_ROUTES.terms },
+  { label: 'Privacy Policy', href: POLICY_ROUTES.privacy },
+  { label: 'Contact Us', href: '/contact' },
+].filter((l) => l.href !== current);
+---
+<nav aria-label="Related pages" class="border-t border-line">
+  <div class="container-sc flex flex-col items-center gap-4 py-10 sm:flex-row sm:justify-center sm:gap-10">
+    {links.map((l) => <a href={l.href} class="link-underline py-1">{l.label}</a>)}
+  </div>
+</nav>

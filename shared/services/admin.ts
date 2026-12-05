@@ -6,7 +6,7 @@ import { couponInput, firstError, id as idSchema, mediaItem, productInput, stock
 import { businessDate, mergeSettings, qrCaptionProblem, startOfBusinessDay } from '../settings';
 import { BLOG_CATEGORIES, SITE_COPY } from '../sample-data';
 import type {
-  Announcement, BlogPost, SiteCopy, VideoCollaboration, Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, Order, PaymentMethod, Product, ProductVariant, ReturnRequest, Review, SizeGuide, StoreSettings,
+  Announcement, BlogPost, SiteCopy, VideoCollaboration, Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, Order, PageDraft, PageRevision, PaymentMethod, Product, ProductVariant, ReturnRequest, Review, SizeGuide, StoreSettings,
 } from '../types';
 import { audit, fail, loadSettings, requirePermission, type Actor, type ServiceContext } from './context';
 import { projectProductById, reprojectAll } from './catalogue';
@@ -326,7 +326,7 @@ export async function saveCoupon(ctx: ServiceContext, actor: Actor, raw: unknown
 
 export async function getContentAdmin(ctx: ServiceContext, actor: Actor) {
   requirePermission(actor, 'products:read');
-  const [siteCopyDoc, blogSettings] = await Promise.all([ctx.db.get<Partial<SiteCopy>>('settings', 'siteCopy'), ctx.db.get<{ categories: string[] }>('settings', 'blog')]);
+  const [siteCopyDoc, blogSettings, pageDrafts] = await Promise.all([ctx.db.get<Partial<SiteCopy>>('settings', 'siteCopy'), ctx.db.get<{ categories: string[] }>('settings', 'blog'), ctx.db.query<PageDraft>('pageDrafts', {})]);
   const [settings, homepage, categories, collections, pages, sizeGuides, ann, footer, members] = await Promise.all([
     loadSettings(ctx.db),
     ctx.db.query<HomepageSection>('homepageSections', { orderBy: [['sortOrder', 'asc']] }),
@@ -339,7 +339,7 @@ export async function getContentAdmin(ctx: ServiceContext, actor: Actor) {
     ctx.db.query<{ collectionId: string; productId: string; position: number }>('collectionProducts', { orderBy: [['position', 'asc']], limit: 2000 }),
   ]);
   const siteCopy: SiteCopy = { ...SITE_COPY, ...(siteCopyDoc ?? {}), newsletter: { ...SITE_COPY.newsletter, ...(siteCopyDoc?.newsletter ?? {}) } };
-  return { settings, homepage, categories, collections, pages, sizeGuides, announcements: ann?.items ?? [], footer: footer?.groups ?? [], members, siteCopy, blogCategories: blogSettings?.categories ?? BLOG_CATEGORIES };
+  return { settings, homepage, categories, collections, pages, pageDrafts, sizeGuides, announcements: ann?.items ?? [], footer: footer?.groups ?? [], members, siteCopy, blogCategories: blogSettings?.categories ?? BLOG_CATEGORIES };
 }
 
 const cta = z.object({ label: z.string().trim().max(40), href: z.string().trim().max(300).refine((h) => h.startsWith('/') || h.startsWith('https://'), 'Links must start with / or https://') });
@@ -438,12 +438,88 @@ export async function saveCollection(ctx: ServiceContext, actor: Actor, raw: unk
   return { id: c.id };
 }
 
+const pageText = (max: number) => z.string().trim().max(max);
+const aboutSchema = z.object({
+  hero: z.object({ eyebrow: pageText(60), title: pageText(120).min(2), lead: pageText(600) }),
+  story: z.object({ eyebrow: pageText(60), title: pageText(120), paragraphs: z.array(pageText(1200)).max(8) }),
+  values: z.object({ title: pageText(120), subtitle: pageText(300), items: z.array(z.object({ title: pageText(60), text: pageText(300) })).max(8) }),
+  everyday: z.object({
+    title: pageText(120), subtitle: pageText(300),
+    categories: z.array(z.object({ label: pageText(60), href: z.string().trim().max(300).refine((h) => !h || h.startsWith('/'), 'Category links must be site paths starting with /') })).max(12),
+    audiences: z.array(z.object({ title: pageText(60), text: pageText(300) })).max(6),
+  }),
+  quality: z.object({ title: pageText(120), subtitle: pageText(300), items: z.array(z.object({ title: pageText(60), text: pageText(300) })).max(8) }),
+  next: z.object({ eyebrow: pageText(60), title: pageText(120), text: pageText(800), tagline: pageText(200), ctaLabel: pageText(40), ctaHref: z.string().trim().max(300).refine((h) => h.startsWith('/'), 'The button link must be a site path starting with /') }),
+  contactTitle: pageText(120),
+});
+
+export const pageSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]{2,40}$/),
+  title: z.string().trim().min(2).max(100),
+  body: z.string().max(60000),
+  seoDescription: z.string().max(170).optional(),
+  layout: z.enum(['policy', 'about']).optional(),
+  intro: pageText(400).optional(),
+  effectiveDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Use the date format YYYY-MM-DD').optional(),
+  glance: z.array(z.object({ label: pageText(40), value: pageText(60) })).max(6).optional(),
+  closing: z.object({ eyebrow: pageText(60).optional(), title: pageText(120).optional(), text: pageText(800), signoff: pageText(200).optional() }).optional(),
+  about: aboutSchema.optional(),
+  /** false (default) = save as an unpublished draft; true = publish to the live site. */
+  publish: z.boolean().optional(),
+});
+
+/** Visible placeholder text must never reach a published page. */
+const PLACEHOLDER = /\[(insert|add|tbc|todo)[^\]]*\]|lorem ipsum|placeholder/i;
+
+/**
+ * Saves a page as a draft (`pageDrafts/{slug}`) or publishes it (`pages/{slug}`). Every publication is kept in
+ * `pageRevisions` (append-only) so legal wording can be audited. Policy pages (terms, shipping & returns,
+ * privacy) are legal documents: anyone with content:write may prepare a draft, but publishing needs settings:write.
+ */
 export async function savePage(ctx: ServiceContext, actor: Actor, raw: unknown) {
   requirePermission(actor, 'content:write');
-  const p = z.object({ slug: z.string().regex(/^[a-z0-9-]{2,40}$/), title: z.string().trim().min(2).max(100), body: z.string().max(30000), seoDescription: z.string().max(170).optional() }).parse(raw);
-  await ctx.db.set('pages', p.slug, { ...p, updatedAt: ctx.now() });
-  await audit(ctx, actor, 'content.page', p.slug);
-  return { slug: p.slug };
+  const parsed = pageSchema.safeParse(raw);
+  if (!parsed.success) fail('invalid-argument', firstError(parsed.error));
+  const { publish = false, ...p } = parsed.data;
+  const now = ctx.now();
+  const by = actor.email ?? actor.uid ?? 'unknown';
+  if (!publish) {
+    await ctx.db.set('pageDrafts', p.slug, { ...p, updatedAt: now, savedBy: by });
+    await audit(ctx, actor, 'content.page.draft', p.slug);
+    return { slug: p.slug, published: false };
+  }
+  if (p.layout === 'policy') {
+    requirePermission(actor, 'settings:write');
+    if (!p.effectiveDate) fail('invalid-argument', 'Add the “Last updated” date before publishing a policy.');
+  }
+  const visible = [p.title, p.body, p.intro ?? '', JSON.stringify(p.about ?? {}), JSON.stringify(p.closing ?? {}), JSON.stringify(p.glance ?? [])].join('\n');
+  if (PLACEHOLDER.test(visible)) fail('invalid-argument', 'Remove placeholder text such as “[Insert …]” before publishing. Missing details can be added in Settings.');
+  const page = { ...p, updatedAt: now };
+  const revisionId = ctx.newId();
+  await ctx.db.transaction(async (tx) => {
+    const draft = await tx.get('pageDrafts', p.slug);
+    tx.set('pages', p.slug, page);
+    tx.create('pageRevisions', revisionId, { id: revisionId, slug: p.slug, page, publishedAt: now, publishedBy: by });
+    if (draft) tx.delete('pageDrafts', p.slug);
+  });
+  await audit(ctx, actor, 'content.page.publish', p.slug, { revisionId, effectiveDate: p.effectiveDate ?? null });
+  return { slug: p.slug, published: true, revisionId };
+}
+
+/** Discards an unpublished draft (the published page is unchanged). */
+export async function discardPageDraft(ctx: ServiceContext, actor: Actor, raw: unknown) {
+  requirePermission(actor, 'content:write');
+  const { slug } = z.object({ slug: z.string().regex(/^[a-z0-9-]{2,40}$/) }).parse(raw);
+  await ctx.db.delete('pageDrafts', slug);
+  await audit(ctx, actor, 'content.page.discardDraft', slug);
+  return { slug };
+}
+
+/** Publication history of a page, newest first. */
+export async function listPageRevisions(ctx: ServiceContext, actor: Actor, raw: unknown) {
+  requirePermission(actor, 'content:write');
+  const { slug } = z.object({ slug: z.string().regex(/^[a-z0-9-]{2,40}$/) }).parse(raw);
+  return ctx.db.query<PageRevision>('pageRevisions', { where: [['slug', '==', slug]], orderBy: [['publishedAt', 'desc']], limit: 50 });
 }
 
 export async function saveSizeGuide(ctx: ServiceContext, actor: Actor, raw: unknown) {
@@ -473,6 +549,14 @@ const settingsSchema = z.object({
     if (q.enabled && !/^https:\/\/[^\s]+$/.test(q.destinationUrl)) c.addIssue({ code: 'custom', message: 'Add the https:// destination the QR code should open before turning it on.', path: ['destinationUrl'] });
     if (q.enabled && q.mode === 'image' && !q.imageUrl) c.addIssue({ code: 'custom', message: 'Upload the QR image or switch to an automatically generated code.', path: ['imageUrl'] });
   }),
+  processingTimeText: z.string().trim().max(40),
+  returnPolicyVersion: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the policy date as YYYY-MM-DD'),
+  changeOfMindRefunds: z.boolean(),
+  grievanceOfficer: z.object({
+    name: z.string().trim().max(100), designation: z.string().trim().max(100),
+    email: z.string().trim().max(120).refine((e) => !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e), 'Enter a valid grievance email'),
+    phone: z.string().trim().max(20), address: z.string().trim().max(300),
+  }).refine((g) => !PLACEHOLDER.test(Object.values(g).join(' ')), 'Enter the real Grievance Officer details, not placeholder text'),
   policiesApproved: z.boolean(), codPurchaseMilestone: z.enum(['order_confirmed', 'delivered']),
 }).partial();
 

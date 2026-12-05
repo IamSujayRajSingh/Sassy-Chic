@@ -74,7 +74,7 @@ export default function SupportAdmin() {
                 <TextArea rows={3} placeholder="Answer" value={f.answer} maxLength={1200} aria-label="Answer" onChange={(e) => set('faqs', s.faqs.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)))} />
                 <div className="grid gap-2 sm:grid-cols-2">
                   <input className={`${inputCls} py-1.5 text-xs`} placeholder="Keywords, comma separated" value={f.keywords.join(', ')} aria-label="Keywords" onChange={(e) => set('faqs', s.faqs.map((x, j) => (j === i ? { ...x, keywords: e.target.value.split(',').map((k) => k.trim()).filter(Boolean).slice(0, 12) } : x)))} />
-                  <input className={`${inputCls} py-1.5 text-xs`} placeholder="Link (optional) /policies/…" value={f.href ?? ''} aria-label="Link" onChange={(e) => set('faqs', s.faqs.map((x, j) => (j === i ? { ...x, href: e.target.value || undefined } : x)))} />
+                  <input className={`${inputCls} py-1.5 text-xs`} placeholder="Link (optional) /pages/…" value={f.href ?? ''} aria-label="Link" onChange={(e) => set('faqs', s.faqs.map((x, j) => (j === i ? { ...x, href: e.target.value || undefined } : x)))} />
                 </div>
               </div>
             ))}

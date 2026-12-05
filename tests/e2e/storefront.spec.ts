@@ -240,15 +240,9 @@ test('revision 2: More menu, footer structure, newsletter consent and cookie pre
 
 test('revision 2: video section, blogs and Find Your Fit', async ({ page }) => {
   await page.goto('/');
-  const cards = page.getByRole('button', { name: /^Play video/ });
-  await expect(cards).toHaveCount(6);
-  await cards.first().scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => !document.querySelector('astro-island[component-url*="VideoSection"][ssr]'));
-  await cards.first().click();
-  const dialog = page.getByRole('dialog', { name: 'Client video pending' });
-  await expect(dialog).toContainText('Development placeholder');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
+  // The video section stays hidden until real, published client videos exist — no development placeholders.
+  await expect(page.getByRole('button', { name: /^Play video/ })).toHaveCount(0);
+  await expect(page.getByText('Development placeholder')).toHaveCount(0);
   await page.goto('/blogs');
   await expect(page.getByRole('heading', { level: 1, name: 'The Journal' })).toBeVisible();
   await expect(page.getByText('New stories are on their way.')).toBeVisible();

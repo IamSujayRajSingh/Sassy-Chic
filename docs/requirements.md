@@ -37,7 +37,7 @@ This document records how the three client references were read and what was dec
 
 **Sample catalogue (16 styles)** — preserved as development seed data (`shared/sample-data.ts`) with names, categories, occasions, prices (₹ selling / MRP), labels (new/best/sale) and three colourways each from the prototype palette (Navy, Ivory, Blush, Mustard, Wine, Sage, Black, Denim). Sizes XS–XL with the prototype's rule that one size per style is unavailable.
 
-**Provisional business rules (require client approval):** free shipping ≥ ₹2,999; standard shipping ₹149; 15-day exchange; metro 2–4 / other 4–7 business days; COD up to ₹10,000; refunds 5–7 business days; coupon SASSY10 = 10% off. All are admin-configurable settings, not code constants.
+**Provisional business rules (require client approval):** free shipping ≥ ₹2,999; standard shipping ₹149; 7-day exchange (from delivery; client policy dated 1 December 2026 — change-of-mind returns handled as exchanges; damaged/defective/incorrect items reviewed by staff); processing 1–3 business days; metro 4–6 / other 6–8 business days; COD up to ₹10,000; refunds 5–7 business days; coupon SASSY10 = 10% off. All are admin-configurable settings, not code constants.
 
 **Brand copy reused:** "Sassy cuts. Chic always.", "Dress loud, live chic.", "Dress the moment.", "Dress for every plan.", "No rules. Just style.", "Elevate. Express. Own."
 

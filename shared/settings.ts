@@ -1,9 +1,14 @@
-import type { PublicSettings, StoreSettings } from './types';
+import type { PublicSettings, ReturnPolicySnapshot, StoreSettings } from './types';
+
+/** Effective date of the client's current Shipping & Returns Policy. */
+export const RETURN_POLICY_VERSION = '2026-12-01';
 
 /**
- * PROVISIONAL business rules taken from the client prototype.
- * They are seeded as editable settings and must be approved by the client before launch
- * (`policiesApproved` stays false until an admin confirms them).
+ * Business rules. Return/exchange windows, processing and delivery estimates follow the client's
+ * Shipping & Returns Policy and Terms & Conditions (references/, last updated 1 December 2026).
+ * Shipping fees, the free-shipping threshold, COD and coupons are unchanged from the earlier approved
+ * configuration — the policy documents do not set new values for them.
+ * All values are editable in Admin → Settings (`policiesApproved` records the client's confirmation).
  */
 export const DEFAULT_SETTINGS: StoreSettings = {
   currency: 'INR',
@@ -12,12 +17,13 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   codEnabled: true,
   codLimitPaise: 1_000_000,
   codFeePaise: 0,
-  exchangeDays: 15,
-  returnDays: 15,
+  exchangeDays: 7,
+  returnDays: 7,
   cancellationWindowHours: 24,
+  // Used only where a refund is due (cancelled paid orders, or a remedy under consumer law).
   refundProcessingDays: '5–7 business days',
-  metroDeliveryText: '2–4 business days',
-  otherDeliveryText: '4–7 business days',
+  metroDeliveryText: '4–6 business days',
+  otherDeliveryText: '6–8 business days',
   manualZones: [],
   taxInclusive: true,
   // Apparel GST slabs as understood at build time. Confirm with the client's accountant.
@@ -28,14 +34,46 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   gstin: '',
   reservationMinutes: 30,
   lowStockDefault: 3,
-  contact: { email: '', phone: '', whatsapp: '', address: '', hours: '' },
+  // Customer support email named in the client's Terms & Conditions and Shipping & Returns Policy.
+  // WhatsApp stays empty (and hidden) until the client supplies an official number.
+  contact: { email: 'info@sassychic.co.in', phone: '', whatsapp: '', address: '', hours: '' },
   social: {},
   promoMessage: 'Extra 10% off with code SASSY10 at checkout',
   // Revision 3: homepage-only fixed QR widget. Stays off until a real destination exists.
   qr: { enabled: false, imageUrl: '', destinationUrl: '', caption: 'Scan to shop on your phone', mode: 'auto', showOnMobile: false },
+  processingTimeText: '1–3 business days',
+  returnPolicyVersion: RETURN_POLICY_VERSION,
+  changeOfMindRefunds: false,
+  // Name and designation must come from the client — never placeholders. Missing values block launch.
+  grievanceOfficer: { name: '', designation: '', email: '', phone: '', address: '' },
   policiesApproved: false,
   codPurchaseMilestone: 'order_confirmed',
 };
+
+/**
+ * Rules that applied to orders placed before return policies were versioned (the provisional 15-day
+ * windows shown on the site at the time). Used so existing customers keep the rights they bought with.
+ */
+export const LEGACY_RETURN_POLICY: ReturnPolicySnapshot = { version: 'legacy', returnDays: 15, exchangeDays: 15, changeOfMindRefunds: true };
+
+/** Snapshot stored on a new order. */
+export function returnPolicySnapshot(s: Pick<StoreSettings, 'returnPolicyVersion' | 'returnDays' | 'exchangeDays' | 'changeOfMindRefunds'>): ReturnPolicySnapshot {
+  return { version: s.returnPolicyVersion, returnDays: s.returnDays, exchangeDays: s.exchangeDays, changeOfMindRefunds: s.changeOfMindRefunds };
+}
+
+/** The return/exchange rules for an order: its own snapshot, or the legacy rules for older orders. */
+export function returnPolicyForOrder(order: { returnPolicy?: ReturnPolicySnapshot }): ReturnPolicySnapshot {
+  return order.returnPolicy ?? LEGACY_RETURN_POLICY;
+}
+
+/** Grievance Officer details required before commercial launch that are still missing. */
+export function missingGrievanceDetails(g: StoreSettings['grievanceOfficer'], supportEmail: string): string[] {
+  const missing: string[] = [];
+  if (!g.name.trim()) missing.push('name');
+  if (!g.designation.trim()) missing.push('designation');
+  if (!(g.email.trim() || supportEmail.trim())) missing.push('email');
+  return missing;
+}
 
 export function publicSettings(s: StoreSettings): PublicSettings {
   return {
@@ -53,6 +91,9 @@ export function publicSettings(s: StoreSettings): PublicSettings {
     social: s.social,
     promoMessage: s.promoMessage,
     qr: qrVisible(s.qr) ? s.qr : { ...s.qr, enabled: false },
+    processingTimeText: s.processingTimeText,
+    changeOfMindRefunds: s.changeOfMindRefunds,
+    grievanceOfficer: s.grievanceOfficer,
   };
 }
 
@@ -92,7 +133,7 @@ export function qrCaptionProblem(caption: string, destinationUrl: string): strin
 }
 
 export function mergeSettings(stored: Partial<StoreSettings> | undefined): StoreSettings {
-  return { ...DEFAULT_SETTINGS, ...(stored ?? {}), contact: { ...DEFAULT_SETTINGS.contact, ...(stored?.contact ?? {}) }, qr: { ...DEFAULT_SETTINGS.qr, ...(stored?.qr ?? {}), mode: stored?.qr?.mode ?? (stored?.qr?.imageUrl ? 'image' : DEFAULT_SETTINGS.qr.mode) } };
+  return { ...DEFAULT_SETTINGS, ...(stored ?? {}), contact: { ...DEFAULT_SETTINGS.contact, ...(stored?.contact ?? {}) }, grievanceOfficer: { ...DEFAULT_SETTINGS.grievanceOfficer, ...(stored?.grievanceOfficer ?? {}) }, qr: { ...DEFAULT_SETTINGS.qr, ...(stored?.qr ?? {}), mode: stored?.qr?.mode ?? (stored?.qr?.imageUrl ? 'image' : DEFAULT_SETTINGS.qr.mode) } };
 }
 
 /** Business date (Asia/Kolkata) for reporting, e.g. "2026-11-27". */

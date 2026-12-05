@@ -113,7 +113,7 @@ export const profileUpdate = z.object({
 
 export const returnRequest = z.object({
   orderId: id,
-  type: z.enum(['return', 'exchange']),
+  type: z.enum(['return', 'exchange', 'issue']),
   lines: z
     .array(z.object({ variantId: id, quantity: z.number().int().min(1).max(MAX_LINE_QUANTITY), reason: text(300).min(3), exchangeVariantId: id.optional() }))
     .min(1)

@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { renderMarkdown } from '@shared/markdown';
-import { PAGES } from '@shared/sample-data';
-import type { ContentPage, FooterLinkGroup, SizeGuide } from '@shared/types';
-import { adminCall, Button, Card, Field, Loading, Modal, PageHeader, Select, TextArea, TextInput, useAdmin } from './ui';
+import { PAGE_DRAFTS, PAGES } from '@shared/sample-data';
+import type { FooterLinkGroup, SizeGuide } from '@shared/types';
+import { adminCall, Badge, Button, Card, Field, Loading, Modal, PageHeader, Select, TextInput, useAdmin } from './ui';
+import PageEditor, { type EditablePage } from './PageEditor';
 
 export default function Pages() {
   const { value, loading, reload } = useAdmin('getContent');
-  const [page, setPage] = useState<Pick<ContentPage, 'slug' | 'title' | 'body' | 'seoDescription'> | null>(null);
+  const [page, setPage] = useState<{ page: EditablePage; hasDraft: boolean } | null>(null);
   const [guide, setGuide] = useState<SizeGuide | null>(null);
   const [footer, setFooter] = useState<FooterLinkGroup[] | null>(null);
   if (loading && !value) return <Loading />;
@@ -14,12 +14,27 @@ export default function Pages() {
   const groups = footer ?? value.footer;
   return (
     <div className="space-y-6">
-      <PageHeader title="Pages & size guides" description="About, contact/FAQ, policies, lookbook copy, size charts and footer links. Text uses simple formatting: ## Heading, - list, **bold**, [link](/path)." />
+      <PageHeader title="Pages & size guides" description="About Us, policies, contact/FAQ, lookbook copy, size charts and footer links. Text uses simple formatting: ## Heading, - list, 1. steps, | table |, > notice, **bold**, [link](/path)." />
       <Card title="Pages">
+        <p className="mb-3 text-xs text-muted">Edits are saved as drafts first. <strong>Publish</strong> puts them live; every publication is kept in the page’s history. Publishing a policy (Terms, Shipping &amp; Returns, Privacy) needs a Super Admin.</p>
         <ul className="divide-y divide-line">
-          {value.pages.map((p) => <li key={p.slug} className="flex items-center justify-between py-2 text-sm"><span>{p.title} <span className="text-xs text-muted">/{p.slug}</span></span><Button size="sm" variant="ghost" onClick={() => setPage(p)}>Edit</Button></li>)}
-          {/* Standard pages not yet saved (e.g. Careers from revision 3) show their default copy on the site until created here. */}
-          {PAGES.filter((d) => !value.pages.some((p) => p.slug === d.slug)).map((d) => <li key={d.slug} className="flex items-center justify-between py-2 text-sm"><span>{d.title} <span className="text-xs text-muted">/{d.slug} · showing default copy</span></span><Button size="sm" variant="outline" onClick={() => setPage({ slug: d.slug, title: d.title, body: d.body, seoDescription: d.seoDescription })}>Create</Button></li>)}
+          {[...new Set([...value.pages.map((p) => p.slug), ...value.pageDrafts.map((d) => d.slug), ...PAGES.map((d) => d.slug), ...PAGE_DRAFTS.map((d) => d.slug)])].sort().map((slug) => {
+            const published = value.pages.find((p) => p.slug === slug);
+            const draft = value.pageDrafts.find((d) => d.slug === slug);
+            const fallback = PAGES.find((d) => d.slug === slug);
+            const seed = PAGE_DRAFTS.find((d) => d.slug === slug);
+            const base = draft ?? published ?? fallback ?? seed;
+            if (!base) return null;
+            return (
+              <li key={slug} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <span className="flex flex-wrap items-center gap-2">{base.title} <span className="text-xs text-muted">/{slug}</span>
+                  {published ? <Badge tone="good">Published</Badge> : fallback ? <Badge>Default copy</Badge> : <Badge tone="bad">Not published</Badge>}
+                  {(draft || (!published && !fallback && seed)) && <Badge tone="warn">Draft</Badge>}
+                </span>
+                <Button size="sm" variant="ghost" onClick={() => setPage({ page: { ...base }, hasDraft: !!draft })}>Edit</Button>
+              </li>
+            );
+          })}
         </ul>
       </Card>
       <Card title="Size guides" actions={<Button size="sm" variant="outline" onClick={() => setGuide({ id: '', name: '', unit: 'in', columns: ['Bust', 'Waist', 'Hip'], rows: ['XS', 'S', 'M', 'L', 'XL'].map((s) => ({ size: s, values: ['', '', ''] })) })}>Add size guide</Button>}>
@@ -43,19 +58,7 @@ export default function Pages() {
         </div>
       </Card>
 
-      {page && (
-        <Modal title={`Edit · ${page.title}`} onClose={() => setPage(null)} wide>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="space-y-3">
-              <Field label="Title"><TextInput value={page.title} onChange={(e) => setPage({ ...page, title: e.target.value })} /></Field>
-              <Field label="Meta description"><TextInput value={page.seoDescription ?? ''} maxLength={170} onChange={(e) => setPage({ ...page, seoDescription: e.target.value })} /></Field>
-              <Field label="Content"><TextArea rows={18} value={page.body} onChange={(e) => setPage({ ...page, body: e.target.value })} className="font-mono text-xs" /></Field>
-            </div>
-            <div><p className="mb-1 text-xs font-medium text-ink-soft">Preview</p><div className="prose-sc max-h-[60vh] overflow-auto border border-line p-4 text-sm" dangerouslySetInnerHTML={{ __html: renderMarkdown(page.body) }} /></div>
-          </div>
-          <div className="mt-5 flex gap-2"><Button onClick={async () => { if (await adminCall('savePage', page, 'Page saved')) { setPage(null); void reload(); } }}>Save page</Button><Button variant="outline" onClick={() => setPage(null)}>Cancel</Button></div>
-        </Modal>
-      )}
+      {page && <PageEditor initial={page.page} hasDraft={page.hasDraft} settings={value.settings} onClose={() => setPage(null)} onSaved={() => { setPage(null); void reload(); }} />}
 
       {guide && (
         <Modal title={guide.id ? `Size guide · ${guide.name}` : 'New size guide'} onClose={() => setGuide(null)} wide>

@@ -31,7 +31,7 @@ export default function AskQuestion({ productId, variant }: { productId: string;
         <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" className="size-4 accent-ink" checked={includeVariant} onChange={(e) => setIncludeVariant(e.target.checked)} /> About {variant.colour}, size {variant.size}</label>
       )}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden value={v.website} onChange={(e) => setV({ ...v, website: e.target.value })} />
-      <p className="text-xs text-muted sm:col-span-2">We use your details only to answer this question. <a className="link-inline" href="/policies/privacy">Privacy policy</a></p>
+      <p className="text-xs text-muted sm:col-span-2">We use your details only to answer this question. <a className="link-inline" href="/pages/privacy-policy">Privacy policy</a></p>
       {state.error && <p className="text-sm text-error sm:col-span-2" role="alert">{state.error}</p>}
       <div className="sm:col-span-2"><button type="submit" className="btn w-full sm:w-auto" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send question'}</button></div>
     </form>

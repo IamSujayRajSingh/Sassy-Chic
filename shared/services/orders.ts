@@ -8,6 +8,7 @@ import { firstError, id as idSchema, returnRequest, trackRequest, phone as phone
 import type { CustomerOrder, FulfilmentStatus, Order, ProductVariant, ReturnRequest, ReturnStatus, StatusEvent } from '../types';
 import type { Tx } from './db';
 import { audit, fail, loadSettings, requirePermission, requireUser, type Actor, type ServiceContext } from './context';
+import { returnPolicyForOrder } from '../settings';
 import { enqueueNotification } from './notifications';
 
 export type StoredOrder = Order & { customerKey?: string; couponRedemptionId?: string | null; paymentId?: string; deliveredAt?: number; notes?: { at: number; by: string; text: string }[] };
@@ -129,14 +130,23 @@ export async function cancelByCustomer(ctx: ServiceContext, actor: Actor, raw: u
 
 /* ---------------- Returns ---------------- */
 
+const REQUEST_LABEL = { return: 'Return', exchange: 'Exchange', issue: 'Damaged/defective/incorrect item review' } as const;
+
 export async function requestReturn(ctx: ServiceContext, actor: Actor, raw: unknown) {
   requireUser(actor);
   const p = returnRequest.safeParse(raw);
   if (!p.success) fail('invalid-argument', firstError(p.error));
   const o = await loadOwnedOrder(ctx, actor, p.data.orderId);
-  const settings = await loadSettings(ctx.db);
-  const days = p.data.type === 'exchange' ? settings.exchangeDays : settings.returnDays;
-  if (o.fulfilmentStatus !== 'delivered' || !returnWindowOpen(o.deliveredAt ?? null, days, ctx.now())) fail('failed-precondition', `Returns and exchanges can be requested within ${days} days of delivery.`);
+  // Rules come from the order's own snapshot (older orders keep the windows they were sold with).
+  const policy = returnPolicyForOrder(o);
+  if (o.fulfilmentStatus !== 'delivered') fail('failed-precondition', 'Requests can be made once your order has been delivered.');
+  if (p.data.type === 'return' && !policy.changeOfMindRefunds) fail('failed-precondition', 'Change-of-mind returns are handled as exchanges. Please request an exchange, or report a damaged, defective or incorrect item.');
+  // Damaged, defective or incorrect items are always reviewed by our team: the 48-hour reporting preference
+  // and the return window do not remove consumer-law remedies, so these reports are not time-barred here.
+  if (p.data.type !== 'issue') {
+    const days = p.data.type === 'exchange' ? policy.exchangeDays : policy.returnDays;
+    if (!returnWindowOpen(o.deliveredAt ?? null, days, ctx.now())) fail('failed-precondition', `Requests must be made within ${days} days of delivery. If your item is damaged, defective or incorrect, please report it so our team can review it.`);
+  }
   const existing = await ctx.db.query<ReturnRequest>('returns', { where: [['orderId', '==', o.id]] });
   for (const line of p.data.lines) {
     const bought = o.lines.find((l) => l.variantId === line.variantId);
@@ -150,7 +160,7 @@ export async function requestReturn(ctx: ServiceContext, actor: Actor, raw: unkn
   await ctx.db.transaction(async (tx) => {
     const current = await tx.get<StoredOrder>('orders', o.id);
     tx.create('returns', id, ret as unknown as Record<string, unknown>);
-    tx.update('orders', o.id, { history: [...(current?.history ?? []), ev(ctx, 'return', 'requested', `${p.data.type === 'exchange' ? 'Exchange' : 'Return'} requested`, actor)], updatedAt: now });
+    tx.update('orders', o.id, { history: [...(current?.history ?? []), ev(ctx, 'return', 'requested', `${REQUEST_LABEL[p.data.type]} requested`, actor)], updatedAt: now });
   });
   return ret;
 }

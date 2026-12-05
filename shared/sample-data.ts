@@ -9,6 +9,7 @@ import { discountPercent } from './money';
 import { DEFAULT_SETTINGS, publicSettings } from './settings';
 import { activeCouponCodes, resolveAnnouncements, resolveSections } from './content-rules';
 import { DEFAULT_SUPPORT, faqsFromPage } from './support';
+import { POLICY_PAGES, PRIVACY_POLICY_DRAFT } from './policy-content';
 import type {
   Category, Collection, ContentPage, Coupon, FooterLinkGroup, HomepageSection, MediaItem, Product, ProductLabel,
   ProductVariant, PublicProduct, SiteContent, SizeGuide, Announcement, SiteCopy, VideoCollaboration,
@@ -235,7 +236,7 @@ export const HOMEPAGE: HomepageSection[] = [
     messages: [
       { id: 'm1', text: 'The New', href: '/collections/the-new', enabled: true },
       { id: 'm2', text: 'Free Delivery over {freeShippingThreshold}', enabled: true, requires: ['freeShipping'] },
-      { id: 'm3', text: 'Easy Returns', href: '/policies/returns', enabled: true, requires: ['returns'] },
+      { id: 'm3', text: 'Exchanges within {exchangeDays} days', href: '/pages/shipping-and-returns-policy#exchanges', enabled: true, requires: ['exchanges'] },
       { id: 'm4', text: 'Considered Silhouettes', enabled: true },
     ],
   },
@@ -282,7 +283,7 @@ export const HOMEPAGE: HomepageSection[] = [
 export const ANNOUNCEMENTS: Announcement[] = [
   { id: 'a1', text: 'Complimentary shipping on orders above {freeShippingThreshold}', enabled: true, requires: ['freeShipping'] },
   { id: 'a2', text: 'Enjoy 10% off with code SASSY10', href: '/collections/the-new', enabled: true, requires: ['coupon:SASSY10'] },
-  { id: 'a3', text: 'Exchanges within {exchangeDays} days', href: '/policies/returns', enabled: true, requires: ['exchanges'] },
+  { id: 'a3', text: 'Exchanges within {exchangeDays} days', href: '/pages/shipping-and-returns-policy#exchanges', enabled: true, requires: ['exchanges'] },
 ];
 
 export const SITE_COPY: SiteCopy = {
@@ -293,8 +294,8 @@ export const SITE_COPY: SiteCopy = {
 /** Footer columns (Underneat reference structure, Sassy Chic content). `#cookie-preferences` opens the consent panel. */
 export const FOOTER: FooterLinkGroup[] = [
   { title: 'Customer Service', links: [{ label: 'Track Order', href: '/track-order' }, { label: 'Return / Exchange', href: '/account' }, { label: 'Size Guide', href: '/size-guide' }, { label: 'Find Your Fit', href: '/find-your-fit' }, { label: 'FAQs', href: '/contact#frequently-asked-questions' }, { label: 'Contact Us', href: '/contact' }, { label: 'My Account', href: '/account' }] },
-  { title: 'Policies', links: [{ label: 'Privacy Policy', href: '/policies/privacy' }, { label: 'Terms & Conditions', href: '/policies/terms' }, { label: 'Shipping / Delivery', href: '/policies/shipping' }, { label: 'Returns & Exchange', href: '/policies/returns' }, { label: 'Cookie Preferences', href: '#cookie-preferences' }] },
-  { title: 'Brand', links: [{ label: 'About Us', href: '/about' }, { label: 'The Lookbook', href: '/lookbook' }, { label: 'Blogs', href: '/blogs' }, { label: 'The Collections', href: '/collections/all' }] },
+  { title: 'Policies', links: [{ label: 'Shipping & Returns Policy', href: '/pages/shipping-and-returns-policy' }, { label: 'Terms & Conditions', href: '/pages/terms-and-conditions' }, { label: 'Privacy Policy', href: '/pages/privacy-policy' }, { label: 'Cookie Preferences', href: '#cookie-preferences' }] },
+  { title: 'Brand', links: [{ label: 'About Us', href: '/pages/about-us' }, { label: 'The Lookbook', href: '/lookbook' }, { label: 'Blogs', href: '/blogs' }, { label: 'The Collections', href: '/collections/all' }] },
 ];
 
 export const BLOG_CATEGORIES = ['Style Guides', 'Seasonal Trends', 'Fashion Inspiration', 'Wardrobe Essentials', 'Styling Tips', 'Behind the Brand'];
@@ -310,18 +311,18 @@ export const DEV_VIDEO_PLACEHOLDERS: VideoCollaboration[] = ['midnight-slip-dres
 }));
 
 export const PAGES: ContentPage[] = [
-  { slug: 'about', title: 'About Sassy Chic', updatedAt: T0, seoDescription: 'Sassy Chic is accessible premium women’s western wear, designed in India.', body: '## Sassy cuts. Chic always.\n\nSassy Chic designs women’s western wear for the ones who walk in like they own the room — sharp tailoring, liquid satin, considered denim and pieces made to be worn your way.\n\n## Accessible premium\n\nWe obsess over fit, fabric and finish so that each piece earns its place in your wardrobe — at a price that makes sense.\n\n*This page is placeholder copy. Replace it with the brand story approved by Sassy Chic.*' },
-  { slug: 'contact', title: 'Contact & FAQs', updatedAt: T0, seoDescription: 'Contact Sassy Chic customer care and read frequently asked questions.', body: '## Get in touch\n\nOur customer care details will appear here once confirmed by the brand.\n\n## Frequently asked questions\n\n### How long does delivery take?\n\nDelivery times depend on your PIN code. Check your PIN code on any product page for an estimate where available.\n\n### Can I exchange for a different size?\n\nYes — see our [returns and exchanges policy](/policies/returns) for the current window and conditions.\n\n### Is cash on delivery available?\n\nCash on delivery is available on eligible PIN codes and order values. Eligibility is shown at checkout.\n\n### How should I care for satin and linen pieces?\n\nFollow the care instructions on each product page and the garment’s care label.' },
-  { slug: 'shipping', title: 'Shipping policy', updatedAt: T0, body: '## Shipping\n\n**Provisional policy — pending approval by Sassy Chic.**\n\n- Free shipping on orders above ₹2,999 (after discounts).\n- A standard shipping fee of ₹149 applies below that value.\n- Indicative delivery: metro cities 2–4 business days; other locations 4–7 business days.\n- Delivery estimates for your PIN code are shown only when our logistics partner can provide them.' },
-  { slug: 'returns', title: 'Returns & exchanges', updatedAt: T0, body: '## Returns & exchanges\n\n**Provisional policy — pending approval by Sassy Chic.**\n\n- Request an exchange or return within 15 days of delivery from your account or the order tracking page.\n- Items must be unworn, unwashed and with all tags attached.\n- Refunds are processed to the original payment method within 5–7 business days of the returned item passing quality checks.\n- Cash on delivery refunds are issued to a bank account or as store credit, as agreed with customer care.' },
-  { slug: 'privacy', title: 'Privacy policy', updatedAt: T0, body: '## Privacy policy\n\n**Placeholder — this policy must be drafted or reviewed by the client’s legal adviser before launch, including compliance with India’s Digital Personal Data Protection Act, 2023.**\n\n- We collect the information needed to process your orders: name, contact details and delivery address.\n- Payments are processed by our payment partner; we do not store card numbers or UPI PINs.\n- Analytics and marketing cookies are used only with your consent, which you can change at any time.\n- You can request deletion of your account from your account page.' },
-  { slug: 'terms', title: 'Terms & conditions', updatedAt: T0, body: '## Terms & conditions\n\n**Placeholder — to be supplied by the client’s legal adviser before launch.**\n\nPrices are in Indian Rupees and inclusive of applicable taxes. Orders are confirmed once payment is verified or, for cash on delivery, once the order is accepted.' },
+  // Client policy and brand pages (references/, 1 December 2026). The Privacy Policy is a draft only.
+  ...POLICY_PAGES,
+  { slug: 'contact', title: 'Contact & FAQs', updatedAt: T0, seoDescription: 'Contact Sassy Chic customer care and read frequently asked questions.', body: '## Get in touch\n\nWrite to us with your order number and we will be happy to help. Our customer support details are listed below.\n\n## Frequently asked questions\n\n### How long does delivery take?\n\nOrders are generally processed within {processingTime}. Estimated delivery is {metroDelivery} for metro cities and {otherDelivery} for other serviceable locations; remote locations may take longer. Delivery times are estimates, not guarantees. See our [Shipping & Returns Policy](/pages/shipping-and-returns-policy).\n\n### Can I exchange for a different size?\n\nYes. Exchange requests must be made within {exchangeDays} days of delivery, and the item must be unused, unworn and unwashed with its tags intact. Change-of-mind returns are handled as exchanges, subject to availability. See our [Shipping & Returns Policy](/pages/shipping-and-returns-policy#exchanges).\n\n### What if my item arrives damaged, defective or incorrect?\n\nPlease contact us as soon as possible, preferably within 48 hours of delivery, with your order number and photographs. This does not affect your rights under applicable consumer law. See [Damaged, Defective or Incorrect Products](/pages/shipping-and-returns-policy#damaged-defective-or-incorrect-products).\n\n### Is cash on delivery available?\n\nCash on delivery is available on eligible PIN codes and order values. Eligibility is shown at checkout.\n\n### How should I care for satin and linen pieces?\n\nFollow the care instructions on each product page and the garment’s care label.' },
   { slug: 'size-guide', title: 'Size guide', updatedAt: T0, body: '## Find your fit\n\nMeasure over light clothing. If you are between sizes, each product page notes whether to size up or down. For step-by-step measuring help and a size suggestion, see [Find Your Fit](/find-your-fit).' },
   { slug: 'find-your-fit', title: 'Find Your Fit', updatedAt: T0, seoDescription: 'How to measure yourself and choose your Sassy Chic size.', body: '## How to measure\n\nUse a soft tape measure over light clothing or underwear. Keep the tape level and snug, but not tight.\n\n### Bust\n\nMeasure around the fullest part of your bust, keeping the tape straight across your back.\n\n### Waist\n\nMeasure around your natural waist — the narrowest part of your torso, usually just above the navel.\n\n### Hips\n\nStand with your feet together and measure around the fullest part of your hips and seat.\n\n## Choosing between sizes\n\nEach product page notes how the piece fits (for example relaxed, tailored or bias cut). If you are between sizes, follow that note. For anything else, [contact us](/contact) and we will help you choose.' },
   { slug: 'lookbook', title: 'Lookbook', updatedAt: T0, body: 'Our season, styled. Every look links back to the pieces in it.' },
   // Revision 3: Careers (More menu). No vacancies are invented — the team adds roles here when they open.
-  { slug: 'careers', title: 'Careers', updatedAt: T0, seoDescription: 'Careers at Sassy Chic.', body: '## Work with us\n\nSassy Chic designs women’s western wear for the woman who walks in like she owns the room. We are a small team that cares about fit, fabric and finish.\n\n*Placeholder introduction — replace with copy approved by Sassy Chic.*\n\n## Open positions\n\nThere are no open positions right now. New roles will be listed here when they open.\n\n## How to apply\n\nApplication details will be published with each role.' },
+  { slug: 'careers', title: 'Careers', updatedAt: T0, seoDescription: 'Careers at Sassy Chic.', body: '## Work with us\n\nSassy Chic designs women’s western wear for the woman who walks in like she owns the room. We are a small team that cares about fit, fabric and finish.\n\n## Open positions\n\nThere are no open positions right now. New roles will be listed here when they open.\n\n## How to apply\n\nApplication details will be published with each role.' },
 ];
+
+/** Drafts seeded for review in Admin → Pages (not published). */
+export const PAGE_DRAFTS: ContentPage[] = [PRIVACY_POLICY_DRAFT];
 
 export const SAMPLE_COUPONS: Coupon[] = [
   { code: 'SASSY10', description: '10% off your order (provisional promotion)', type: 'percent', value: 10, maxDiscountPaise: null, minOrderPaise: 0, productIds: [], collectionIds: [], categoryIds: [], firstOrderOnly: false, usageLimit: null, perCustomerLimit: 1, usedCount: 0, startsAt: null, endsAt: null, active: true },
@@ -340,7 +341,7 @@ export function sampleSiteContent(now = Date.now()): SiteContent {
     // reviewed. Deployed projects keep it off until the client supplies a real destination.
     settings: { ...settings, qr: { ...settings.qr, enabled: true, destinationUrl: 'https://www.sassychic.co.in/', caption: 'Scan to shop on your phone', mode: 'auto', showOnMobile: false } },
     footer: FOOTER,
-    support: { ...DEFAULT_SUPPORT, faqs: faqsFromPage(PAGES.find((p) => p.slug === 'contact') ?? null) },
+    support: { ...DEFAULT_SUPPORT, faqs: faqsFromPage(PAGES.find((p) => p.slug === 'contact') ?? null, settings) },
     devData: true,
   };
 }

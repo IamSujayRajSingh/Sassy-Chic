@@ -5,6 +5,7 @@ import Unavailable from './Unavailable.astro';
 import { catalogue } from '../../lib/catalogue/source';
 import { breadcrumbLd } from '../../lib/seo';
 import { renderMarkdown } from '@shared/markdown';
+import { fillPolicyTokens, whatsappHref } from '@shared/policy';
 import { formatDateIST } from '@shared/settings';
 import type { ContentPage, SiteContent } from '@shared/types';
 
@@ -28,8 +29,9 @@ try {
 if (failed) Astro.response.status = 503;
 else if (!page) Astro.response.status = 404;
 // Admin-managed copy is rendered through the escaping markdown renderer (no raw HTML).
-const html = page ? renderMarkdown(page.body) : '';
+const html = page ? renderMarkdown(content ? fillPolicyTokens(page.body, content.settings) : page.body) : '';
 const contact = content?.settings.contact;
+const wa = contact ? whatsappHref(contact.whatsapp) : null;
 ---
 <BaseLayout seo={page ? { title: page.title, description: page.seoDescription, canonicalPath: path, jsonLd: [breadcrumbLd([{ name: 'Home', path: '/' }, { name: page.title, path }])] } : { title: 'Page not found', noindex: true }} content={content}>
   {failed ? <Unavailable /> : !page ? <NotFound /> : (
@@ -43,7 +45,7 @@ const contact = content?.settings.contact;
           <dl class="mt-10 grid gap-6 border-t border-line pt-8 text-sm sm:grid-cols-2">
             {contact.email && <div><dt class="heading-caps mb-1">Email</dt><dd><a class="link-inline" href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
             {contact.phone && <div><dt class="heading-caps mb-1">Phone</dt><dd><a class="link-inline" href={`tel:${contact.phone}`}>{contact.phone}</a></dd></div>}
-            {contact.whatsapp && <div><dt class="heading-caps mb-1">WhatsApp</dt><dd>{contact.whatsapp}</dd></div>}
+            {wa && <div><dt class="heading-caps mb-1">WhatsApp</dt><dd><a class="link-inline" href={wa} rel="noopener noreferrer" target="_blank">{contact.whatsapp}</a></dd></div>}
             {contact.hours && <div><dt class="heading-caps mb-1">Hours</dt><dd>{contact.hours}</dd></div>}
             {contact.address && <div class="sm:col-span-2"><dt class="heading-caps mb-1">Address</dt><dd>{contact.address}</dd></div>}
           </dl>

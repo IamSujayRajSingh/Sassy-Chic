@@ -66,7 +66,7 @@ export default function ConsentBanner() {
         {custom ? (
           <div className="mx-auto max-w-2xl">
             <p id="consent-title" className="font-display text-xl text-ink">Your preferences</p>
-            <p id="consent-desc" className="mt-1 text-sm text-ink-soft">Essential cookies keep your bag and account working. Optional ones help us improve the site and show you relevant offers. You choose. <a href="/policies/privacy" className="link-inline text-ink">Privacy policy</a></p>
+            <p id="consent-desc" className="mt-1 text-sm text-ink-soft">Essential cookies keep your bag and account working. Optional ones help us improve the site and show you relevant offers. You choose. <a href="/pages/privacy-policy" className="link-inline text-ink">Privacy policy</a></p>
             <div className="mt-3">
               <Option label="Essential" detail="Your bag, wishlist, sign-in and checkout." checked disabled />
               <Option label="Analytics" detail="Anonymous measurement of how the site is used (Google Analytics)." checked={analytics} onChange={setAnalytics} />
@@ -81,7 +81,7 @@ export default function ConsentBanner() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl text-sm text-ink-soft">
               <p id="consent-title" className="font-semibold text-ink">Your privacy, your choice</p>
-              <p id="consent-desc" className="mt-1">We use essential cookies to keep your bag and account working. With your permission, we also use analytics and marketing cookies to improve your experience. <a href="/policies/privacy" className="link-inline text-ink">Privacy policy</a></p>
+              <p id="consent-desc" className="mt-1">We use essential cookies to keep your bag and account working. With your permission, we also use analytics and marketing cookies to improve your experience. <a href="/pages/privacy-policy" className="link-inline text-ink">Privacy policy</a></p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="btn btn-outline btn-sm" onClick={() => { setCustom(true); setAnalytics(consent.analytics); setMarketing(consent.marketing); }}>Customise</button>

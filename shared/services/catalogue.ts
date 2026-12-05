@@ -1,5 +1,6 @@
 import { anchorToken, CANDIDATE_LIMIT, emptyFilters, matchesQuery, paginate, parseFilters, sortProducts, words, type ListingResult } from '../catalogue';
-import { BLOG_CATEGORIES, DEV_VIDEO_PLACEHOLDERS, projectProduct, SITE_COPY } from '../sample-data';
+import { BLOG_CATEGORIES, PAGES, projectProduct, SITE_COPY } from '../sample-data';
+import { canonicalPolicyHref } from '../policy';
 import { activeCouponCodes, resolveAnnouncements, resolveSections } from '../content-rules';
 import { rankRelated } from '../merchandising';
 import { faqsFromPage, mergeSupport } from '../support';
@@ -67,20 +68,21 @@ export async function siteContent(ctx: ServiceContext): Promise<SiteContent> {
   ]);
   const assistant = mergeSupport(support);
   // Store-written FAQs first, then the questions already published on the Contact & FAQs page.
-  const pageFaqs = faqsFromPage(contactPage).filter((f) => !assistant.faqs.some((x) => x.question.toLowerCase() === f.question.toLowerCase()));
   const pub = publicSettings(settings);
+  const pageFaqs = faqsFromPage(contactPage ?? PAGES.find((p) => p.slug === 'contact') ?? null, pub).filter((f) => !assistant.faqs.some((x) => x.question.toLowerCase() === f.question.toLowerCase()));
   const rules = { settings: pub, activeCoupons: activeCouponCodes(coupons, now) };
   const sections = homepage
     .filter((s) => s.enabled && live(s, now))
     .map((s) => ({ ...s, slides: s.slides?.filter((x) => live(x, now)), panels: s.panels?.filter((x) => live(x, now)) }));
   return {
-    announcements: resolveAnnouncements(ann?.items ?? [], rules),
+    announcements: resolveAnnouncements(ann?.items ?? [], rules).map((a) => (a.href ? { ...a, href: canonicalPolicyHref(a.href) } : a)),
     copy: { ...SITE_COPY, ...(copy ?? {}), newsletter: { ...SITE_COPY.newsletter, ...(copy?.newsletter ?? {}) } },
     categories: t.categories.filter((c) => c.visible),
     collections: t.collections.filter((c) => c.visible),
     homepage: resolveSections(sections, rules),
     settings: pub,
-    footer: footer?.groups ?? [],
+    // Links saved before the policy pages moved to /pages/… point straight at the canonical routes.
+    footer: (footer?.groups ?? []).map((g) => ({ ...g, links: g.links.map((l) => ({ ...l, href: canonicalPolicyHref(l.href) })) })),
     support: assistant.enabled ? { ...assistant, faqs: [...assistant.faqs.filter((f) => f.enabled), ...pageFaqs] } : null,
     devData: !!ctx.devData,
   };
@@ -89,9 +91,8 @@ export async function siteContent(ctx: ServiceContext): Promise<SiteContent> {
 /** Published creator/collaboration videos only, in display order. */
 export async function publishedVideos(ctx: ServiceContext, limit = 12): Promise<VideoCollaboration[]> {
   const rows = await ctx.db.query<VideoCollaboration>('videoCollaborations', { where: [['isPublished', '==', true]], orderBy: [['displayOrder', 'asc']], limit: Math.min(limit, 24) });
-  const published = rows.filter((v) => !v.archived && !v.placeholder);
-  // Local emulator only: labelled placeholders so the section can be reviewed. Never in deployed projects.
-  return published.length || !ctx.devData ? published : DEV_VIDEO_PLACEHOLDERS;
+  // Only approved, published videos. With none, the "In Her Words" section hides itself (no placeholders).
+  return rows.filter((v) => !v.archived && !v.placeholder);
 }
 
 export type PublicBlogSummary = Pick<BlogPost, 'id' | 'slug' | 'title' | 'excerpt' | 'coverImage' | 'category' | 'authorName' | 'publishedAt' | 'updatedAt'>;

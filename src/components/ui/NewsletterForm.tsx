@@ -51,7 +51,7 @@ export default function NewsletterForm({ ctaLabel = 'Join the list' }: { ctaLabe
       </div>
       <label className="mt-3 flex items-start gap-2 text-xs text-white/70">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-white" />
-        <span>I agree to receive marketing emails from Sassy Chic. Unsubscribe anytime. <a href="/policies/privacy" className="underline underline-offset-2">Privacy policy</a>.</span>
+        <span>I agree to receive marketing emails from Sassy Chic. Unsubscribe anytime. <a href="/pages/privacy-policy" className="underline underline-offset-2">Privacy policy</a>.</span>
       </label>
       <p id="newsletter-msg" className="mt-2 min-h-4 text-xs text-[#ffb4a9]" role="alert">{state === 'error' ? message : ''}</p>
     </form>

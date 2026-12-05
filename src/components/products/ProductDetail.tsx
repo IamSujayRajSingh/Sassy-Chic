@@ -19,7 +19,7 @@ import { useDialog } from '../ui/useDialog';
 const CompareColours = lazy(() => import('./CompareColours'));
 const DiscoverSize = lazy(() => import('./DiscoverSize'));
 
-type Settings = Pick<PublicSettings, 'promoMessage' | 'freeShippingThresholdPaise' | 'standardShippingPaise' | 'exchangeDays' | 'returnDays' | 'codEnabled' | 'metroDeliveryText' | 'otherDeliveryText' | 'refundProcessingDays'>;
+type Settings = Pick<PublicSettings, 'promoMessage' | 'freeShippingThresholdPaise' | 'standardShippingPaise' | 'exchangeDays' | 'returnDays' | 'codEnabled' | 'metroDeliveryText' | 'otherDeliveryText' | 'refundProcessingDays' | 'processingTimeText' | 'changeOfMindRefunds'>;
 
 interface Props {
   product: PublicProduct;
@@ -259,7 +259,7 @@ export default function ProductDetail({ product: p, sizeGuide, settings, breadcr
         </form>
         <ul className="mt-4 grid grid-cols-3 gap-2 text-center text-[0.75rem] text-ink-soft">
           <li className="bg-canvas px-2 py-3">Free shipping above {inr(settings.freeShippingThresholdPaise)}</li>
-          <li className="bg-canvas px-2 py-3">{settings.exchangeDays}-day exchange</li>
+          <li className="bg-canvas px-2 py-3">{settings.exchangeDays > 0 ? `Exchanges within ${settings.exchangeDays} days` : 'Secure checkout'}</li>
           <li className="bg-canvas px-2 py-3">{settings.codEnabled ? 'COD on eligible orders' : 'Secure online payment'}</li>
         </ul>
 
@@ -295,10 +295,11 @@ export default function ProductDetail({ product: p, sizeGuide, settings, breadcr
           </Accordion>
           <Accordion title="Shipping & returns">
             <p>{settings.freeShippingThresholdPaise > 0 ? `Free shipping on orders above ${inr(settings.freeShippingThresholdPaise)}; otherwise ${inr(settings.standardShippingPaise)}.` : `Shipping: ${inr(settings.standardShippingPaise)}.`}</p>
-            <p>Indicative delivery: metro cities {settings.metroDeliveryText}, other locations {settings.otherDeliveryText}.</p>
-            {settings.exchangeDays > 0 && <p>Exchanges within {settings.exchangeDays} days of delivery. Items must be unworn with tags attached.</p>}
-            {settings.returnDays > 0 && <p>Returns within {settings.returnDays} days of delivery; refunds are processed within {settings.refundProcessingDays}.</p>}
-            <p><a href="/policies/returns" className="link-inline text-ink">Read the full policy</a></p>
+            <p>Orders are generally processed within {settings.processingTimeText}. Estimated delivery: metro cities {settings.metroDeliveryText}, other serviceable locations {settings.otherDeliveryText}. Delivery times are estimates.</p>
+            {settings.exchangeDays > 0 && <p>Exchange requests within {settings.exchangeDays} days of delivery. Items must be unused, unworn and unwashed, with tags and packaging intact, and are subject to availability.</p>}
+            {!settings.changeOfMindRefunds && <p>Change-of-mind returns are handled as exchanges. Damaged, defective or incorrect items: please contact us as soon as possible, preferably within 48 hours.</p>}
+            {settings.changeOfMindRefunds && settings.returnDays > 0 && <p>Returns within {settings.returnDays} days of delivery; refunds are processed within {settings.refundProcessingDays}.</p>}
+            <p><a href="/pages/shipping-and-returns-policy" className="link-inline text-ink">Read the Shipping &amp; Returns Policy</a></p>
           </Accordion>
           <Accordion title={`Reviews (${reviews.length})`} id="reviews" detailsRef={reviewsRef} aside={rating ? <span className="text-sm"><span className="font-medium text-ink">{rating.average.toFixed(1)}</span><span className="text-muted"> / 5</span></span> : null}>
             {reviews.length === 0 ? <p>No reviews yet. Reviews appear here once verified customers share them.</p> : (

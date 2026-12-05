@@ -30,7 +30,7 @@ function toApiError(e: unknown): ApiError {
   const err = e as { code?: string; message?: string; details?: Record<string, unknown> };
   const code = (err.code ?? 'internal').replace(/^functions\//, '');
   if (code.startsWith('auth/')) return new ApiError(code, AUTH_MESSAGES[code] ?? 'Sign-in failed. Please try again.');
-  return new ApiError(code, err.message && code !== 'internal' ? err.message : 'Something went wrong. Please try again.', err.details);
+  return new ApiError(code, err.message && code !== 'internal' ? err.message : 'We couldn’t complete your request. Please try again or contact customer support.', err.details);
 }
 
 async function sessionFrom(user: User | null): Promise<Session | null> {

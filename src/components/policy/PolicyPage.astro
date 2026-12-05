@@ -1,0 +1,95 @@
+---
+import type { ContentPage, PublicSettings } from '@shared/types';
+import { fillPolicyTokens, formatPolicyDate, grievanceOfficerHtml, renderPolicy, supportContactHtml } from '@shared/policy';
+import Breadcrumbs from './Breadcrumbs.astro';
+import RelatedPolicies from './RelatedPolicies.astro';
+
+/**
+ * Reusable policy layout (Terms & Conditions, Shipping & Returns, Privacy): breadcrumb, editorial heading,
+ * "at a glance" facts, sticky table of contents (collapsible on phones), numbered sections, closing band and
+ * related policy links. Content is admin-managed markdown rendered by the escaping renderer — no raw HTML.
+ */
+interface Props {
+  page: ContentPage;
+  settings: PublicSettings;
+  path: string;
+  /** Shown only in the local/preview environment for unpublished drafts. */
+  draft?: boolean;
+}
+const { page, settings, path, draft = false } = Astro.props;
+const widgets = {
+  'grievance-officer': grievanceOfficerHtml(settings),
+  'support-contact': supportContactHtml(settings, 'https://www.sassychic.co.in'),
+};
+const { introHtml, sections } = renderPolicy(page.body, settings, { widgets });
+const glance = (page.glance ?? []).map((g) => ({ label: g.label, value: fillPolicyTokens(g.value, settings) })).filter((g) => g.label && g.value);
+---
+<article class="policy-page" aria-labelledby="policy-title">
+  <div class="container-sc pt-6">
+    <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: page.title, href: path }]} />
+  </div>
+
+  <header class="container-sc pb-10 pt-8 text-center lg:pb-14 lg:pt-12">
+    <p class="eyebrow text-muted">Sassy Chic</p>
+    <h1 id="policy-title" class="display-lg mt-4">{page.title}</h1>
+    {page.intro && <p class="mx-auto mt-5 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-soft">{page.intro}</p>}
+    {page.effectiveDate && <p class="mt-5 text-xs uppercase tracking-[0.14em] text-muted">Last updated <time datetime={page.effectiveDate}>{formatPolicyDate(page.effectiveDate)}</time></p>}
+    {draft && <p class="mx-auto mt-5 max-w-xl border border-warning/40 bg-warning/10 px-4 py-2 text-xs text-warning" role="note">Draft for review — not published. It needs the business’s approval before it appears on the live site.</p>}
+  </header>
+
+  {glance.length > 0 && (
+    <section class="container-sc pb-10 lg:pb-14" aria-label="Policy at a glance">
+      <dl class="policy-glance mx-auto grid max-w-5xl grid-cols-2 border-y border-line lg:grid-cols-4">
+        {glance.map((g) => (
+          <div class="px-4 py-6 text-center">
+            <dt class="eyebrow text-muted">{g.label}</dt>
+            <dd class="mt-2 font-display text-lg leading-snug sm:text-xl">{g.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+
+  <div class="container-sc grid gap-8 pb-[var(--sc-section)] lg:grid-cols-[minmax(220px,280px)_1fr] lg:gap-16">
+    {sections.length > 1 && (
+      <nav class="policy-toc" aria-label="On this page">
+        <details class="policy-toc-mobile border-y border-line lg:hidden">
+          <summary class="flex cursor-pointer items-center justify-between py-4 heading-caps">On this page <span aria-hidden="true" class="policy-toc-chevron">+</span></summary>
+          <ol class="pb-4">
+            {sections.map((s) => <li><a href={`#${s.id}`} class="flex gap-3 py-2 text-sm text-ink-soft hover:text-ink"><span class="w-6 shrink-0 tabular-nums text-muted">{Number(s.number)}.</span>{s.title}</a></li>)}
+          </ol>
+        </details>
+        <div class="sticky top-[calc(var(--sc-header-h)+2.5rem)] hidden max-h-[calc(100dvh-var(--sc-header-h)-4rem)] overflow-y-auto pr-2 lg:block">
+          <p class="heading-caps mb-4">On this page</p>
+          <ol class="space-y-0.5 border-l border-line">
+            {sections.map((s) => <li><a href={`#${s.id}`} class="-ml-px flex gap-2 border-l border-transparent py-1.5 pl-4 text-[0.8125rem] leading-snug text-ink-soft hover:border-ink hover:text-ink"><span class="w-5 shrink-0 tabular-nums text-muted">{Number(s.number)}.</span>{s.title}</a></li>)}
+          </ol>
+        </div>
+      </nav>
+    )}
+
+    <div class={`min-w-0 ${sections.length > 1 ? '' : 'lg:col-span-2 mx-auto max-w-3xl'}`}>
+      {introHtml && <div class="policy-prose policy-intro" set:html={introHtml} />}
+      {sections.map((s) => (
+        <section id={s.id} class="policy-section" aria-labelledby={`${s.id}-title`}>
+          <p class="policy-num" aria-hidden="true">{s.number}</p>
+          <h2 id={`${s.id}-title`} class="policy-h2">{s.title}</h2>
+          <div class="policy-prose" set:html={s.html} />
+        </section>
+      ))}
+    </div>
+  </div>
+
+  {page.closing?.text && (
+    <section class="bg-canvas">
+      <div class="container-sc section-sc mx-auto max-w-3xl text-center">
+        {page.closing.eyebrow && <p class="eyebrow text-muted">{page.closing.eyebrow}</p>}
+        {page.closing.title && <h2 class="display mt-3 text-[var(--sc-text-xl)]">{page.closing.title}</h2>}
+        <p class={`mx-auto max-w-2xl leading-relaxed text-ink-soft ${page.closing.title ? 'mt-4' : ''}`}>{page.closing.text}</p>
+        {page.closing.signoff && <p class="mt-6 font-display text-lg italic">{page.closing.signoff}</p>}
+      </div>
+    </section>
+  )}
+
+  <RelatedPolicies current={path} />
+</article>

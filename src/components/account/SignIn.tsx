@@ -104,7 +104,7 @@ export default function SignIn({ onDone }: { onDone?: () => void }) {
           <button type="button" className="btn btn-outline w-full" disabled={busy} onClick={() => void run(async () => (await getApi()).auth.signInWithGoogle())}>Continue with Google</button>
         </>
       )}
-      <p className="mt-6 text-center text-xs text-muted">By continuing you agree to our <a href="/policies/terms" className="underline">terms</a> and <a href="/policies/privacy" className="underline">privacy policy</a>.</p>
+      <p className="mt-6 text-center text-xs text-muted">By continuing you agree to our <a href="/pages/terms-and-conditions" className="underline">terms</a> and <a href="/pages/privacy-policy" className="underline">privacy policy</a>.</p>
     </div>
   );
 }
