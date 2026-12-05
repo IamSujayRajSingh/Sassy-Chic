@@ -44,7 +44,7 @@ export default function Confirmation() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-10 text-center">
         <h1 className="display-lg">{headline}</h1>
-        {order.orderStatus !== 'cancelled' && <p className="mt-3 text-ink-soft">A confirmation will be sent to {order.customer.email}. Keep your order number handy for tracking.</p>}
+        {order.orderStatus !== 'cancelled' && <p className="mt-3 text-ink-soft">Please keep your order number handy — you can track this order with it and the email or mobile number you used at checkout ({order.customer.email}).</p>}
         {order.paymentMethod === 'cod' && order.orderStatus === 'placed' && <p className="mt-2 text-sm text-ink-soft">Cash on delivery orders are confirmed by our team before dispatch.</p>}
       </div>
       <OrderView order={order} />

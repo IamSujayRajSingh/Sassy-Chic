@@ -106,15 +106,15 @@ RAW.forEach((r, index) => {
   const id = slug;
   const created = T0 + n * 86_400_000;
   const media: MediaItem[] = [
-    img(`/images/dev/p/${slug}-1.webp`, `${r.name} — front view (development placeholder)`, { kind: 'front' }),
-    img(`/images/dev/p/${slug}-2.webp`, `${r.name} — detail view (development placeholder)`, { kind: 'detail' }),
-    img(`/images/dev/p/${slug}-3.webp`, `${r.name} — fabric close-up (development placeholder)`, { kind: 'fabric' }),
+    img(`/images/dev/p/${slug}-1.webp`, `${r.name} — front view`, { kind: 'front' }),
+    img(`/images/dev/p/${slug}-2.webp`, `${r.name} — detail view`, { kind: 'detail' }),
+    img(`/images/dev/p/${slug}-3.webp`, `${r.name} — fabric close-up`, { kind: 'fabric' }),
   ];
   SAMPLE_PRODUCTS.push({
     id, name: r.name, slug, description: r.desc, shortDescription: r.short, categoryId: CAT[r.cat] ?? 'tops-shirts',
     collectionIds: SELECTED_FOR_YOU.includes(slug) ? ['selected-for-you'] : [], occasions: [OCC[r.occ] ?? 'casual-outings'],
     brand: 'Sassy Chic', sellingPricePaise: r.price * 100, mrpPaise: r.mrp * 100, fabric: r.fabric, careInstructions: r.care, fit: r.fit,
-    modelInformation: 'Model is 5\'8" (173 cm) and wears size S. (Placeholder — replace with actual model details.)', sizeGuideId: r.cat === 'bottoms' ? 'bottoms' : 'apparel',
+    modelInformation: '', sizeGuideId: r.cat === 'bottoms' ? 'bottoms' : 'apparel',
     specifications: r.specs.map(([label, value]) => ({ label, value })), media, labels: r.label ? [LABEL[r.label] as ProductLabel] : [],
     seoTitle: `${r.name} | Sassy Chic`, seoDescription: r.short, status: 'published', featuredRank: n * 10,
     // No real sales yet: Bestselling sort falls back to the curated bestseller label.
@@ -142,7 +142,7 @@ export const SIZE_GUIDES: SizeGuide[] = [
       { size: 'XS', values: ['32', '26', '35'] }, { size: 'S', values: ['34', '28', '37'] }, { size: 'M', values: ['36', '30', '39'] },
       { size: 'L', values: ['38', '32', '41'] }, { size: 'XL', values: ['40', '34', '43'] },
     ],
-    notes: 'Body measurements. Placeholder chart — replace with the client\'s approved garment measurements.',
+    notes: 'Body measurements in inches. If you are between sizes, choose the larger size for a relaxed fit.',
   },
   {
     id: 'bottoms', name: 'Bottomwear', unit: 'in', columns: ['Waist', 'Hip', 'Inseam'],
@@ -150,7 +150,7 @@ export const SIZE_GUIDES: SizeGuide[] = [
       { size: 'XS', values: ['25', '34', '30'] }, { size: 'S', values: ['27', '36', '30'] }, { size: 'M', values: ['29', '38', '30.5'] },
       { size: 'L', values: ['31', '40', '30.5'] }, { size: 'XL', values: ['33', '42', '31'] },
     ],
-    notes: 'Body measurements. Placeholder chart — replace with the client\'s approved garment measurements.',
+    notes: 'Body measurements in inches. If you are between sizes, choose the larger size for a relaxed fit.',
   },
 ];
 

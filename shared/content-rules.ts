@@ -67,3 +67,9 @@ export const NEWSLETTER_CONSENT = {
   version: '2026-11-r2',
   text: 'I agree to receive marketing emails from Sassy Chic. Unsubscribe anytime. Privacy policy.',
 } as const;
+
+/** A promotion that names a coupon code ("… with code SASSY10 …") is shown only while that coupon is active. */
+export function truthfulPromo(text: string, activeCoupons: Set<string>): string {
+  const code = /\bcode\s+([A-Za-z0-9_-]{3,24})\b/i.exec(text)?.[1];
+  return code && !activeCoupons.has(code.toUpperCase()) ? '' : text;
+}

@@ -24,15 +24,15 @@ env:
     value: 0.0.0.0
     availability: [RUNTIME]
   - variable: PUBLIC_SITE_URL
-    value: https://sassychic--sassy-de13e.asia-southeast1.hosted.app
+    value: https://www.sassychic.co.in
     availability: [BUILD, RUNTIME]
-  # "preview" = bundled sample catalogue + in-browser demo checkout (no real orders).
-  # Switch to "firebase" once the Functions backend is deployed and seeded with your catalogue.
+  # "firebase" = live store: catalogue, accounts and orders in Firestore via Cloud Functions.
+  # ("preview" — bundled sample data + in-browser demo checkout — is for local development only.)
   - variable: PUBLIC_DATA_MODE
-    value: preview
+    value: firebase
     availability: [BUILD, RUNTIME]
   - variable: PUBLIC_NOINDEX
-    value: "true"
+    value: "false"
     availability: [BUILD, RUNTIME]
   - variable: PUBLIC_FIREBASE_API_KEY
     value: AIzaSyCxW8QXDFvnOb7hRHeRgn0KZyhMdhgfQ_Y
@@ -67,6 +67,8 @@ env:
   - variable: PUBLIC_GA_MEASUREMENT_ID
     value: G-KYTB061TFM
     availability: [BUILD]
+  # Online payment: uncomment with the Razorpay key id (and set RAZORPAY_KEY_ID + the RAZORPAY_KEY_SECRET secret
+  # for Functions). Until then checkout offers Cash on Delivery only.
   # - variable: PUBLIC_RAZORPAY_KEY_ID
   #   value: <Razorpay public key id, rzp_test_… or rzp_live_…>
   #   availability: [BUILD]

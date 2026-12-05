@@ -1,7 +1,7 @@
 import { anchorToken, CANDIDATE_LIMIT, emptyFilters, matchesQuery, paginate, parseFilters, sortProducts, words, type ListingResult } from '../catalogue';
 import { BLOG_CATEGORIES, PAGES, projectProduct, SITE_COPY } from '../sample-data';
 import { canonicalPolicyHref } from '../policy';
-import { activeCouponCodes, resolveAnnouncements, resolveSections } from '../content-rules';
+import { activeCouponCodes, resolveAnnouncements, resolveSections, truthfulPromo } from '../content-rules';
 import { rankRelated } from '../merchandising';
 import { faqsFromPage, mergeSupport } from '../support';
 import { publicSettings } from '../settings';
@@ -80,7 +80,7 @@ export async function siteContent(ctx: ServiceContext): Promise<SiteContent> {
     categories: t.categories.filter((c) => c.visible),
     collections: t.collections.filter((c) => c.visible),
     homepage: resolveSections(sections, rules),
-    settings: pub,
+    settings: { ...pub, promoMessage: truthfulPromo(pub.promoMessage, rules.activeCoupons) },
     // Links saved before the policy pages moved to /pages/… point straight at the canonical routes.
     footer: (footer?.groups ?? []).map((g) => ({ ...g, links: g.links.map((l) => ({ ...l, href: canonicalPolicyHref(l.href) })) })),
     support: assistant.enabled ? { ...assistant, faqs: [...assistant.faqs.filter((f) => f.enabled), ...pageFaqs] } : null,

@@ -65,6 +65,8 @@ export default function Checkout() {
   const [pending, setPending] = useState<{ orderId: string; guestToken?: string; start: StartPayment } | null>(null);
   const [demo, setDemo] = useState<StartPayment | null>(null);
   const cfg = mounted ? getClientConfig() : null;
+  // Online payment is offered only once Razorpay keys are configured (or in the preview/emulator test setups).
+  const onlineAvailable = !!cfg && (cfg.dataMode === 'preview' || cfg.emulators || !!cfg.razorpayKeyId);
 
   const pinOk = /^[1-9][0-9]{5}$/.test(ship.pin);
   const { quote, error: quoteError, loading } = useQuote({ items, couponCode: coupon, pin: pinOk ? ship.pin : null, paymentMethod: method, email: contact.email });
@@ -98,8 +100,10 @@ export default function Checkout() {
   }, [ship.pin, pinOk]);
 
   useEffect(() => {
-    if (quote && !quote.codAllowed && method === 'cod') setMethod('razorpay');
-  }, [quote, method]);
+    if (!cfg) return;
+    if (!onlineAvailable && method === 'razorpay') setMethod('cod');
+    else if (onlineAvailable && quote && !quote.codAllowed && method === 'cod') setMethod('razorpay');
+  }, [quote, method, cfg, onlineAvailable]);
 
   if (!mounted) return <div className="h-96 skeleton" aria-busy="true" />;
   if (!items.length && !pending) {
@@ -290,11 +294,11 @@ export default function Checkout() {
         <section aria-labelledby="co-pay">
           <h2 id="co-pay" className="heading-caps mb-4">4. Payment</h2>
           <div className="space-y-3" role="radiogroup" aria-labelledby="co-pay">
-            <label className={`flex cursor-pointer gap-3 border p-4 ${method === 'razorpay' ? 'border-ink' : 'border-line-strong'}`}>
-              <input type="radio" name="method" value="razorpay" aria-label="Pay online" checked={method === 'razorpay'} onChange={() => setMethod('razorpay')} className="mt-1 accent-ink" />
+            <label className={`flex gap-3 border p-4 ${onlineAvailable ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'} ${method === 'razorpay' ? 'border-ink' : 'border-line-strong'}`}>
+              <input type="radio" name="method" value="razorpay" aria-label="Pay online" checked={method === 'razorpay'} disabled={!onlineAvailable} onChange={() => setMethod('razorpay')} className="mt-1 accent-ink" />
               <span>
                 <span className="block font-medium">Pay online</span>
-                <span className="text-sm text-ink-soft">UPI, credit & debit cards, net banking and wallets — secured by Razorpay.</span>
+                <span className="text-sm text-ink-soft">{onlineAvailable ? 'UPI, credit & debit cards, net banking and wallets — secured by Razorpay.' : 'Online payment is coming soon. Please choose cash on delivery.'}</span>
               </span>
             </label>
             <label className={`flex gap-3 border p-4 ${quote && !quote.codAllowed ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${method === 'cod' ? 'border-ink' : 'border-line-strong'}`}>
