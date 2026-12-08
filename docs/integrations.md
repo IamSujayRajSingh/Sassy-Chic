@@ -12,6 +12,14 @@ All vendors are behind adapters and can be replaced. Without credentials each in
 | GA4 / GTM / Meta Pixel | `src/lib/analytics/index.ts` | `PUBLIC_GA_MEASUREMENT_ID`, `PUBLIC_GTM_ID`, `PUBLIC_META_PIXEL_ID` | Not loaded |
 | Merchant Center feed | `src/pages/merchant-feed.xml.ts` | none | Available at `/merchant-feed.xml` |
 
+## Setting the provider secrets
+
+`scripts/set-provider-secrets.ps1` checks the Razorpay key and the Shiprocket API user against each provider. It then saves the four secrets in Secret Manager and writes the Razorpay key id to `functions/.env.<project>`. Secrets are typed in hidden and never stored in the repository. After deploying Functions, run it again with `-WebhookSetup`: it shows the webhook settings and copies each token to the clipboard in turn.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/set-provider-secrets.ps1 -Project sassy-de13e
+```
+
 ## Razorpay
 
 1. Razorpay dashboard (test mode first) → **API keys** → key id → `RAZORPAY_KEY_ID` (Functions param) and `PUBLIC_RAZORPAY_KEY_ID` (Cloudflare build var); key secret → `RAZORPAY_KEY_SECRET` secret.
