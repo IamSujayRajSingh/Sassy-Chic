@@ -107,6 +107,33 @@ COD orders appear in **Admin → Orders**: confirm them, then ship them with the
 
 Checkout then offers "Pay online" automatically. Until then it reads "Online payment is coming soon" and pre-selects Cash on Delivery.
 
+## Shared Firebase project: the iOS/Android apps
+
+`sassy-de13e` also serves the existing iOS/Android shopping apps. They use the client SDK directly, with their own collections:
+- `products`, `orders`, `users`;
+- `category`, `subCategory`, `brands`, `banner`, `coupon`, `adminUser`, `companyInformation`.
+
+To keep the two systems apart:
+
+- **Separate namespace:** every website collection is stored with the prefix **`site_`** (`site_products`, `site_orders`, `site_users`, …; see `functions/src/lib/collections.ts`). The website never reads, writes or triggers on app documents.
+- **Firestore rules:**
+  - `site_*` is deny-by-default (server-only), apart from the public catalogue and a customer's own profile and orders;
+  - everything else keeps the apps' previous **open** access.
+- **Storage rules:**
+  - `public-media/` and `private/` belong to the website;
+  - every other path keeps the apps' previous open access.
+- **The apps' open access is a security risk:** anyone can read or change app users, orders and the `adminUser` record. It was like this before the website. The apps should move to Firebase Authentication with per-user rules.
+
+**Incident, 5 Dec 2026:**
+- **19:28 IST:** the first website deploy replaced the project's fully-open rules with the website's deny-by-default rules, so the apps could not read or write Firestore/Storage.
+- **About 19:50 IST:** split rules restored the apps' access.
+- **Same time:** 16 website products imported into the shared `products` collection at 19:45 IST were removed again (rollback), and the website moved to the `site_` namespace.
+- **Unverified:** the first deploy ran with `--force`, which removes Firestore indexes that are not in `firestore.indexes.json`. If an app query reports "requires an index", open the link in the error to recreate it.
+
+## About the gcloud sign-in
+
+Customers and staff never use gcloud. They sign in on the website with **email and password** (Firebase Authentication), or check out as guests. `gcloud auth application-default login` is only a developer credential on the computer that runs the one-off scripts (`import:launch-catalogue`, `create-admin`).
+
 ## Verification checklist after go-live
 
 - [ ] Home, collection, product, cart and checkout pages load on www.sassychic.co.in, with no "Development preview" bar.

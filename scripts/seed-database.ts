@@ -13,6 +13,7 @@ import { FirestoreDb } from '../functions/src/lib/firestore-db';
 import { seedDevelopmentData } from '../shared/services/seed';
 import { webSha256, type ServiceContext } from '../shared/services/context';
 import { DemoPaymentProvider, ManualShippingProvider } from '../shared/services/providers';
+import { sitePath } from '../functions/src/lib/collections';
 
 const projectId = process.env.GCLOUD_PROJECT ?? 'demo-sassy-chic';
 process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
@@ -56,7 +57,7 @@ async function main() {
     }
     if (a.role) {
       await auth.setCustomUserClaims(uid, { storeRole: a.role });
-      await fs.collection('admins').doc(uid).set({ uid, email: a.email, role: a.role, updatedAt: Date.now(), updatedBy: 'seed' });
+      await fs.collection(sitePath('admins')).doc(uid).set({ uid, email: a.email, role: a.role, updatedAt: Date.now(), updatedBy: 'seed' });
     }
     console.log(`Emulator account: ${a.email} / ${password}${a.role ? ` (${a.role})` : ''}`);
   }

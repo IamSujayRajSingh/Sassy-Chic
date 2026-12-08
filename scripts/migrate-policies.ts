@@ -20,6 +20,7 @@ import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { FirestoreDb } from '../functions/src/lib/firestore-db';
 import { applyPolicies202612, planPolicies202612, rollbackPolicies202612 } from '../shared/migrations/policies-2026-12';
+import { sitePath } from '../functions/src/lib/collections';
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -39,7 +40,7 @@ async function main() {
   const fs = getFirestore(app);
   fs.settings({ ignoreUndefinedProperties: true });
   const db = new FirestoreDb(fs);
-  const audit = (action: string, details: Record<string, unknown>) => fs.collection('auditLogs').add({ at: Date.now(), actorUid: null, actorEmail: 'migrate-policies-2026-12', role: null, action, target: 'policies-2026-12', details });
+  const audit = (action: string, details: Record<string, unknown>) => fs.collection(sitePath('auditLogs')).add({ at: Date.now(), actorUid: null, actorEmail: 'migrate-policies-2026-12', role: null, action, target: 'policies-2026-12', details });
 
   if (rollback) {
     const n = await rollbackPolicies202612(db);

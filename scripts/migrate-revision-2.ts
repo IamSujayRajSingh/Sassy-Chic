@@ -15,6 +15,7 @@ import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { FirestoreDb } from '../functions/src/lib/firestore-db';
 import { applyRevision2, planRevision2 } from '../shared/migrations/revision-2';
+import { sitePath } from '../functions/src/lib/collections';
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -41,7 +42,7 @@ async function main() {
     return;
   }
   const n = await applyRevision2(db, plan);
-  await fs.collection('auditLogs').add({ at: Date.now(), actorUid: null, actorEmail: 'migrate-revision-2', role: null, action: 'content.migration', target: 'revision-2', details: { applied: n } });
+  await fs.collection(sitePath('auditLogs')).add({ at: Date.now(), actorUid: null, actorEmail: 'migrate-revision-2', role: null, action: 'content.migration', target: 'revision-2', details: { applied: n } });
   console.log(`\nApplied ${n} change(s). Product edits can take ~1 minute to appear (edge cache).`);
 }
 

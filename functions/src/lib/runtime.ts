@@ -7,6 +7,7 @@ import { isAdminRole } from '../../../shared/roles';
 import { ANONYMOUS, ServiceError, webSha256, type Actor, type PaymentProvider, type ServiceContext, type ShippingProvider } from '../../../shared/services/context';
 import { DemoPaymentProvider, ManualShippingProvider } from '../../../shared/services/providers';
 import { FirestoreDb } from './firestore-db';
+import { sitePath } from './collections';
 import { RazorpayProvider, UnconfiguredPayments } from '../payments/razorpay';
 import { ShiprocketProvider, type ShiprocketConfig } from '../shipping/shiprocket';
 
@@ -136,7 +137,7 @@ export function toHttpsError(e: unknown): HttpsError {
 /** Fixed-window rate limit keyed by uid or hashed IP. */
 async function rateLimit(op: string, key: string, perMinute: number) {
   const windowId = Math.floor(Date.now() / 60_000);
-  const ref = firestore.collection('rateLimits').doc(`${op}_${key}_${windowId}`);
+  const ref = firestore.collection(sitePath('rateLimits')).doc(`${op}_${key}_${windowId}`);
   const count = await firestore.runTransaction(async (t) => {
     const s = await t.get(ref);
     const n = ((s.data()?.count as number | undefined) ?? 0) + 1;

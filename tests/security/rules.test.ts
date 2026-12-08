@@ -22,77 +22,77 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, 'publicProducts/p1'), { name: 'Dress', slug: 'dress' });
-    await setDoc(doc(db, 'products/p1'), { name: 'Dress', sellingPricePaise: 100 });
-    await setDoc(doc(db, 'productVariants/v1'), { productId: 'p1', availableStock: 4 });
-    await setDoc(doc(db, 'orders/o-alice'), { uid: 'alice', totalPaise: 1000 });
-    await setDoc(doc(db, 'orders/o-bob'), { uid: 'bob', totalPaise: 2000 });
-    await setDoc(doc(db, 'users/alice'), { name: 'Alice' });
-    await setDoc(doc(db, 'users/alice/addresses/a1'), { city: 'Pune' });
-    await setDoc(doc(db, 'settings/store'), { codEnabled: true });
-    await setDoc(doc(db, 'coupons/SASSY10'), { value: 10 });
-    await setDoc(doc(db, 'admins/alice'), { role: 'super_admin' });
+    await setDoc(doc(db, 'site_publicProducts/p1'), { name: 'Dress', slug: 'dress' });
+    await setDoc(doc(db, 'site_products/p1'), { name: 'Dress', sellingPricePaise: 100 });
+    await setDoc(doc(db, 'site_productVariants/v1'), { productId: 'p1', availableStock: 4 });
+    await setDoc(doc(db, 'site_orders/o-alice'), { uid: 'alice', totalPaise: 1000 });
+    await setDoc(doc(db, 'site_orders/o-bob'), { uid: 'bob', totalPaise: 2000 });
+    await setDoc(doc(db, 'site_users/alice'), { name: 'Alice' });
+    await setDoc(doc(db, 'site_users/alice/addresses/a1'), { city: 'Pune' });
+    await setDoc(doc(db, 'site_settings/store'), { codEnabled: true });
+    await setDoc(doc(db, 'site_coupons/SASSY10'), { value: 10 });
+    await setDoc(doc(db, 'site_admins/alice'), { role: 'super_admin' });
   });
 });
 
 describe('Firestore rules', () => {
   it('allows public catalogue reads but no writes', async () => {
     const anon = env.unauthenticatedContext().firestore();
-    await assertSucceeds(getDoc(doc(anon, 'publicProducts/p1')));
-    await assertFails(setDoc(doc(anon, 'publicProducts/p1'), { name: 'Hacked' }));
+    await assertSucceeds(getDoc(doc(anon, 'site_publicProducts/p1')));
+    await assertFails(setDoc(doc(anon, 'site_publicProducts/p1'), { name: 'Hacked' }));
   });
 
   it('denies direct product, variant, settings and coupon access (prices/stock are server-only)', async () => {
     const alice = env.authenticatedContext('alice', { email_verified: true }).firestore();
-    await assertFails(getDoc(doc(alice, 'products/p1')));
-    await assertFails(updateDoc(doc(alice, 'products/p1'), { sellingPricePaise: 1 }));
-    await assertFails(updateDoc(doc(alice, 'productVariants/v1'), { availableStock: 999 }));
-    await assertFails(getDoc(doc(alice, 'settings/store')));
-    await assertFails(getDoc(doc(alice, 'coupons/SASSY10')));
+    await assertFails(getDoc(doc(alice, 'site_products/p1')));
+    await assertFails(updateDoc(doc(alice, 'site_products/p1'), { sellingPricePaise: 1 }));
+    await assertFails(updateDoc(doc(alice, 'site_productVariants/v1'), { availableStock: 999 }));
+    await assertFails(getDoc(doc(alice, 'site_settings/store')));
+    await assertFails(getDoc(doc(alice, 'site_coupons/SASSY10')));
   });
 
   it("lets customers read only their own orders", async () => {
     const alice = env.authenticatedContext('alice').firestore();
-    await assertSucceeds(getDoc(doc(alice, 'orders/o-alice')));
-    await assertFails(getDoc(doc(alice, 'orders/o-bob')));
-    await assertSucceeds(getDocs(query(collection(alice, 'orders'), where('uid', '==', 'alice'))));
-    await assertFails(getDocs(collection(alice, 'orders')));
-    await assertFails(setDoc(doc(alice, 'orders/new'), { uid: 'alice', totalPaise: 1 }));
-    await assertFails(deleteDoc(doc(alice, 'orders/o-alice')));
+    await assertSucceeds(getDoc(doc(alice, 'site_orders/o-alice')));
+    await assertFails(getDoc(doc(alice, 'site_orders/o-bob')));
+    await assertSucceeds(getDocs(query(collection(alice, 'site_orders'), where('uid', '==', 'alice'))));
+    await assertFails(getDocs(collection(alice, 'site_orders')));
+    await assertFails(setDoc(doc(alice, 'site_orders/new'), { uid: 'alice', totalPaise: 1 }));
+    await assertFails(deleteDoc(doc(alice, 'site_orders/o-alice')));
   });
 
   it('protects profiles and addresses', async () => {
     const alice = env.authenticatedContext('alice').firestore();
     const bob = env.authenticatedContext('bob').firestore();
-    await assertSucceeds(getDoc(doc(alice, 'users/alice')));
-    await assertSucceeds(getDoc(doc(alice, 'users/alice/addresses/a1')));
-    await assertFails(getDoc(doc(bob, 'users/alice')));
-    await assertFails(getDoc(doc(bob, 'users/alice/addresses/a1')));
-    await assertFails(setDoc(doc(alice, 'users/alice'), { name: 'x' }));
+    await assertSucceeds(getDoc(doc(alice, 'site_users/alice')));
+    await assertSucceeds(getDoc(doc(alice, 'site_users/alice/addresses/a1')));
+    await assertFails(getDoc(doc(bob, 'site_users/alice')));
+    await assertFails(getDoc(doc(bob, 'site_users/alice/addresses/a1')));
+    await assertFails(setDoc(doc(alice, 'site_users/alice'), { name: 'x' }));
   });
 
   it('prevents users from granting themselves admin privileges', async () => {
     const mallory = env.authenticatedContext('mallory', { storeRole: 'super_admin' }).firestore();
-    await assertFails(setDoc(doc(mallory, 'admins/mallory'), { role: 'super_admin' }));
-    await assertFails(getDoc(doc(mallory, 'admins/alice')));
-    await assertFails(getDoc(doc(mallory, 'products/p1')));
+    await assertFails(setDoc(doc(mallory, 'site_admins/mallory'), { role: 'super_admin' }));
+    await assertFails(getDoc(doc(mallory, 'site_admins/alice')));
+    await assertFails(getDoc(doc(mallory, 'site_products/p1')));
   });
   it('keeps product questions, support settings and migration backups server-only (revision 3)', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'productQuestions/q_1'), { email: 'asha@example.com', question: 'Is it lined?', uid: 'alice' });
-      await setDoc(doc(db, 'settings/support'), { enabled: true });
-      await setDoc(doc(db, 'migrations/revision-3'), { docs: [] });
+      await setDoc(doc(db, 'site_productQuestions/q_1'), { email: 'asha@example.com', question: 'Is it lined?', uid: 'alice' });
+      await setDoc(doc(db, 'site_settings/support'), { enabled: true });
+      await setDoc(doc(db, 'site_migrations/revision-3'), { docs: [] });
     });
     const anon = env.unauthenticatedContext().firestore();
     const alice = env.authenticatedContext('alice', { email_verified: true }).firestore();
     for (const db of [anon, alice]) {
-      await assertFails(getDoc(doc(db, 'productQuestions/q_1')));
-      await assertFails(getDocs(collection(db, 'productQuestions')));
-      await assertFails(setDoc(doc(db, 'productQuestions/q_2'), { question: 'spam' }));
-      await assertFails(getDoc(doc(db, 'settings/support')));
-      await assertFails(setDoc(doc(db, 'settings/support'), { enabled: false }));
-      await assertFails(getDoc(doc(db, 'migrations/revision-3')));
+      await assertFails(getDoc(doc(db, 'site_productQuestions/q_1')));
+      await assertFails(getDocs(collection(db, 'site_productQuestions')));
+      await assertFails(setDoc(doc(db, 'site_productQuestions/q_2'), { question: 'spam' }));
+      await assertFails(getDoc(doc(db, 'site_settings/support')));
+      await assertFails(setDoc(doc(db, 'site_settings/support'), { enabled: false }));
+      await assertFails(getDoc(doc(db, 'site_migrations/revision-3')));
     }
   });
 });

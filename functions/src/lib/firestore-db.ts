@@ -1,12 +1,13 @@
 import type { Firestore, Query, Transaction, DocumentData } from 'firebase-admin/firestore';
 import { AlreadyExistsError, type Db, type Doc, type QuerySpec, type Tx } from '../../../shared/services/db';
+import { sitePath } from './collections';
 
 /** Firestore implementation of the shared Db interface. Collection names may be slash paths (subcollections). */
 export class FirestoreDb implements Db {
   constructor(private readonly fs: Firestore) {}
 
   private col(path: string) {
-    return this.fs.collection(path);
+    return this.fs.collection(sitePath(path));
   }
 
   private async buildQuery(path: string, spec: QuerySpec = {}, tx?: Transaction): Promise<Query> {

@@ -1,5 +1,6 @@
 rules_version = '2';
 
+// Shared with the iOS/Android apps (see the end of this file).
 // Public storefront media is world-readable; uploads are limited to admins with media roles,
 // validated by folder, file name, MIME type and size. Everything else (e.g. private/ customer files)
 // is accessible only through Cloud Functions.
@@ -36,8 +37,13 @@ service firebase.storage {
       allow update, delete: if false;
     }
 
-    match /{allPaths=**} {
-      allow read, write: if false;
+    // Mobile apps (shared project): files outside the website's public-media/ and private/ folders keep the open access they
+    // had before 5 Dec 2026. The apps should move to authenticated rules.
+    match /{file} {
+      allow read, write: if true;
+    }
+    match /{top}/{rest=**} {
+      allow read, write: if !(top in ['public-media', 'private']);
     }
   }
 }

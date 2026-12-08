@@ -1,7 +1,7 @@
 {
   "indexes": [
     {
-      "collectionGroup": "orders",
+      "collectionGroup": "site_orders",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "collectionGroup": "orders",
+      "collectionGroup": "site_orders",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "collectionGroup": "orders",
+      "collectionGroup": "site_orders",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "collectionGroup": "orders",
+      "collectionGroup": "site_orders",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -57,7 +57,7 @@
       ]
     },
     {
-      "collectionGroup": "inventoryReservations",
+      "collectionGroup": "site_inventoryReservations",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -71,7 +71,7 @@
       ]
     },
     {
-      "collectionGroup": "notifications",
+      "collectionGroup": "site_notifications",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "collectionGroup": "reviews",
+      "collectionGroup": "site_reviews",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -99,7 +99,7 @@
       ]
     },
     {
-      "collectionGroup": "reviews",
+      "collectionGroup": "site_reviews",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -117,7 +117,7 @@
       ]
     },
     {
-      "collectionGroup": "returns",
+      "collectionGroup": "site_returns",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -131,7 +131,7 @@
       ]
     },
     {
-      "collectionGroup": "collectionProducts",
+      "collectionGroup": "site_collectionProducts",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -145,7 +145,7 @@
       ]
     },
     {
-      "collectionGroup": "customerNotes",
+      "collectionGroup": "site_customerNotes",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -159,7 +159,7 @@
       ]
     },
     {
-      "collectionGroup": "inventoryMovements",
+      "collectionGroup": "site_inventoryMovements",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -173,7 +173,7 @@
       ]
     },
     {
-      "collectionGroup": "products",
+      "collectionGroup": "site_products",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -187,7 +187,7 @@
       ]
     },
     {
-      "collectionGroup": "videoCollaborations",
+      "collectionGroup": "site_videoCollaborations",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -201,7 +201,7 @@
       ]
     },
     {
-      "collectionGroup": "blogPosts",
+      "collectionGroup": "site_blogPosts",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -215,7 +215,7 @@
       ]
     },
     {
-      "collectionGroup": "blogPosts",
+      "collectionGroup": "site_blogPosts",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -233,7 +233,7 @@
       ]
     },
     {
-      "collectionGroup": "productQuestions",
+      "collectionGroup": "site_productQuestions",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -247,7 +247,7 @@
       ]
     },
     {
-      "collectionGroup": "pageRevisions",
+      "collectionGroup": "site_pageRevisions",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -263,63 +263,63 @@
   ],
   "fieldOverrides": [
     {
-      "collectionGroup": "publicProducts",
+      "collectionGroup": "site_publicProducts",
       "fieldPath": "description",
       "indexes": []
     },
     {
-      "collectionGroup": "publicProducts",
+      "collectionGroup": "site_publicProducts",
       "fieldPath": "variants",
       "indexes": []
     },
     {
-      "collectionGroup": "publicProducts",
+      "collectionGroup": "site_publicProducts",
       "fieldPath": "media",
       "indexes": []
     },
     {
-      "collectionGroup": "publicProducts",
+      "collectionGroup": "site_publicProducts",
       "fieldPath": "specifications",
       "indexes": []
     },
     {
-      "collectionGroup": "orders",
+      "collectionGroup": "site_orders",
       "fieldPath": "lines",
       "indexes": []
     },
     {
-      "collectionGroup": "orders",
+      "collectionGroup": "site_orders",
       "fieldPath": "history",
       "indexes": []
     },
     {
-      "collectionGroup": "orders",
+      "collectionGroup": "site_orders",
       "fieldPath": "shippingAddress",
       "indexes": []
     },
     {
-      "collectionGroup": "orders",
+      "collectionGroup": "site_orders",
       "fieldPath": "billingAddress",
       "indexes": []
     },
     {
-      "collectionGroup": "homepageSections",
+      "collectionGroup": "site_homepageSections",
       "fieldPath": "slides",
       "indexes": []
     },
     {
-      "collectionGroup": "homepageSections",
+      "collectionGroup": "site_homepageSections",
       "fieldPath": "panels",
       "indexes": []
     },
     {
-      "collectionGroup": "rateLimits",
+      "collectionGroup": "site_rateLimits",
       "fieldPath": "expiresAt",
       "ttl": true,
       "indexes": []
     },
     {
-      "collectionGroup": "blogPosts",
+      "collectionGroup": "site_blogPosts",
       "fieldPath": "body",
       "indexes": []
     }

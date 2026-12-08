@@ -11,6 +11,7 @@ import { initializeApp, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { ADMIN_ROLES, isAdminRole } from '../shared/roles';
+import { sitePath } from '../functions/src/lib/collections';
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -45,8 +46,8 @@ async function main() {
   await auth.revokeRefreshTokens(user.uid);
   const now = Date.now();
   const fs = getFirestore(app);
-  await fs.collection('admins').doc(user.uid).set({ uid: user.uid, email, role, updatedAt: now, updatedBy: 'create-admin-script' });
-  await fs.collection('auditLogs').add({ at: now, actorUid: null, actorEmail: 'create-admin-script', role: null, action: 'team.role', target: user.uid, details: { email, role } });
+  await fs.collection(sitePath('admins')).doc(user.uid).set({ uid: user.uid, email, role, updatedAt: now, updatedBy: 'create-admin-script' });
+  await fs.collection(sitePath('auditLogs')).add({ at: now, actorUid: null, actorEmail: 'create-admin-script', role: null, action: 'team.role', target: user.uid, details: { email, role } });
   console.log(`Granted ${role} to ${email} in ${projectId}. They must sign out and back in.`);
 }
 

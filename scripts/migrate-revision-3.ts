@@ -18,6 +18,7 @@ import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { FirestoreDb } from '../functions/src/lib/firestore-db';
 import { applyRevision3, planRevision3, rollbackRevision3 } from '../shared/migrations/revision-3';
+import { sitePath } from '../functions/src/lib/collections';
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -37,7 +38,7 @@ async function main() {
   const fs = getFirestore(app);
   fs.settings({ ignoreUndefinedProperties: true });
   const db = new FirestoreDb(fs);
-  const audit = (action: string, details: Record<string, unknown>) => fs.collection('auditLogs').add({ at: Date.now(), actorUid: null, actorEmail: 'migrate-revision-3', role: null, action, target: 'revision-3', details });
+  const audit = (action: string, details: Record<string, unknown>) => fs.collection(sitePath('auditLogs')).add({ at: Date.now(), actorUid: null, actorEmail: 'migrate-revision-3', role: null, action, target: 'revision-3', details });
 
   if (rollback) {
     const n = await rollbackRevision3(db);

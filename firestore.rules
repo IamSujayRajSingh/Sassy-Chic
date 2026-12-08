@@ -1,40 +1,42 @@
 rules_version = '2';
 
-// Sassy Chic — deny by default.
-// All writes and all business operations go through Cloud Functions (Admin SDK), which enforce
-// validation, pricing, stock and role checks. Browsers get only the narrow read access below.
+// Shared Firebase project: the Sassy Chic website AND the existing iOS/Android shopping apps.
+//
+// Website collections all start with "site_" (functions/src/lib/collections.ts) and are deny-by-default: every
+// website write and business operation goes through Cloud Functions (Admin SDK), which enforce validation,
+// pricing, stock and role checks. Browsers get only the narrow reads below.
+//
+// The mobile apps use the client SDK directly and were built against fully open rules (before 5 Dec 2026).
+// To keep them working, every collection outside the website's "site_" namespace keeps that open access.
+// This is the apps' pre-existing exposure — they should move to authenticated, per-user rules.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
     function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
 
-    // Public catalogue projection (no stock counts, costs or private fields).
-    match /publicProducts/{productId} {
-      allow get, list: if true;
-      allow write: if false;
+    // ---- Mobile apps: everything outside the website namespace keeps its previous open access. ----
+    match /{coll}/{rest=**} {
+      allow read, write: if !coll.matches('site_.*');
     }
 
-    // A customer may read their own profile and saved addresses. Writes go through the `account` function.
-    match /users/{uid} {
+    // ---- Website: public catalogue projection (no stock counts, costs or private fields). ----
+    match /site_publicProducts/{productId} {
+      allow get, list: if true;
+    }
+
+    // ---- Website: a customer may read their own profile, saved addresses and orders. ----
+    match /site_users/{uid} {
       allow get: if isSelf(uid);
-      allow list, write: if false;
       match /addresses/{addressId} {
         allow read: if isSelf(uid);
-        allow write: if false;
       }
     }
-
-    // A customer may read only their own orders (queries must filter on uid == auth.uid).
-    match /orders/{orderId} {
+    match /site_orders/{orderId} {
       allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
-      allow write: if false;
     }
 
-    // Everything else — products, variants, inventory, payments, coupons, settings, admins, audit logs,
-    // webhook events, reservations, returns, notifications, carts, rate limits — is server-only.
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    // Everything else under site_ — products, variants, inventory, payments, coupons, settings, admins, audit
+    // logs, webhook events, reservations, returns, notifications, carts, rate limits — is server-only.
   }
 }

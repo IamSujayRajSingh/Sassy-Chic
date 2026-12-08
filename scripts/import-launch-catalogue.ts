@@ -19,6 +19,7 @@ import { applyLaunchCatalogue, planLaunchCatalogue, rollbackLaunchCatalogue } fr
 import { reprojectAll } from '../shared/services/catalogue';
 import { webSha256, type ServiceContext } from '../shared/services/context';
 import { ManualShippingProvider } from '../shared/services/providers';
+import { sitePath } from '../functions/src/lib/collections';
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -39,7 +40,7 @@ async function main() {
   fs.settings({ ignoreUndefinedProperties: true });
   const db = new FirestoreDb(fs);
   const ctx: ServiceContext = { db, now: () => Date.now(), newId: () => crypto.randomUUID(), sha256: webSha256, payments: new UnconfiguredPayments(), shipping: new ManualShippingProvider(), devData: false };
-  const audit = (action: string, details: Record<string, unknown>) => fs.collection('auditLogs').add({ at: Date.now(), actorUid: null, actorEmail: 'import-launch-catalogue', role: null, action, target: 'launch-catalogue', details });
+  const audit = (action: string, details: Record<string, unknown>) => fs.collection(sitePath('auditLogs')).add({ at: Date.now(), actorUid: null, actorEmail: 'import-launch-catalogue', role: null, action, target: 'launch-catalogue', details });
 
   if (rollback) {
     const n = await rollbackLaunchCatalogue(db);
