@@ -49,8 +49,10 @@ export const shippingWebhook = onRequest({ region: REGION, secrets: [SHIPPING_WE
     return;
   }
   const secret = SHIPPING_WEBHOOK_SECRET.value();
-  const supplied = String(req.get('x-api-key') ?? '');
-  if (!configured(secret) || !supplied || !safeEqualHex(await webSha256(secret), await webSha256(supplied))) {
+  const supplied = String(req.get('x-api-key') ?? '').trim();
+  if (!configured(secret) || !supplied || !safeEqualHex(await webSha256(secret.trim()), await webSha256(supplied))) {
+    // Enough to tell "no token sent" from "wrong or shortened token" without logging the token itself.
+    console.warn('shipping_webhook_unauthorized', { configured: configured(secret), tokenSent: !!supplied, tokenLength: supplied.length, expectedLength: secret.trim().length });
     res.status(401).send('Unauthorized');
     return;
   }
