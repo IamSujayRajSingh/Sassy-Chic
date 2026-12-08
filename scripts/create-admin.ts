@@ -31,9 +31,14 @@ async function main() {
     process.exit(1);
   }
   const emulator = !!process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  // Local user credentials need a quota project for Firebase Authentication calls; without it every lookup fails.
+  if (!emulator) process.env.GOOGLE_CLOUD_QUOTA_PROJECT ??= projectId;
   const app = initializeApp(emulator ? { projectId } : { projectId, credential: applicationDefault() });
   const auth = getAuth(app);
-  const user = await auth.getUserByEmail(email).catch(() => null);
+  const user = await auth.getUserByEmail(email).catch((e: { code?: string }) => {
+    if (e?.code === 'auth/user-not-found') return null;
+    throw e; // access or configuration problems must not look like "no account"
+  });
   if (!user) {
     console.error('No account with that email. Ask the person to sign up on the website first.');
     process.exit(1);
