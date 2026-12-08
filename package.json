@@ -24,6 +24,7 @@
     "seed": "tsx scripts/seed-database.ts",
     "create-admin": "tsx scripts/create-admin.ts",
     "images": "tsx scripts/build-placeholder-images.ts",
+    "brand": "tsx scripts/build-brand-assets.ts",
     "deploy:staging": "astro build && wrangler deploy --env staging",
     "deploy:production": "astro build && wrangler deploy",
     "verify": "npm run check && npm run lint && npm test && npm run build",

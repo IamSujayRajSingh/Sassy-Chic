@@ -1,11 +1,11 @@
 ---
+/** The client's Sassy Chic logo (built from assets/brand by `npm run brand`). */
 interface Props {
   tone?: 'ink' | 'white';
   size?: 'md' | 'lg';
   class?: string;
 }
 const { tone = 'ink', size = 'md', class: className = '' } = Astro.props;
+const src = tone === 'white' ? '/brand/logo-white.png' : '/brand/logo-ink.png';
 ---
-<span class:list={['inline-flex items-center font-display uppercase leading-none select-none', tone === 'white' ? 'text-white' : 'text-ink', size === 'lg' ? 'text-[1.75rem] tracking-[0.28em]' : 'text-[1.3rem] md:text-[1.55rem] tracking-[0.26em]', className]}>
-  Sassy<span class="mx-[0.28em] inline-block h-[0.22em] w-[0.22em] rounded-full bg-brass" aria-hidden="true"></span>Chic
-</span>
+<img src={src} alt="Sassy Chic" width="898" height="271" decoding="async" draggable="false" class:list={['block w-auto select-none', size === 'lg' ? 'h-12' : 'h-[34px] md:h-[42px]', className]} />

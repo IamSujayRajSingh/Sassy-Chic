@@ -4,13 +4,7 @@ const SupportPanel = lazy(() => import('./SupportPanel'));
 
 /** The Sassy Chic monogram (same mark as the site icon). */
 export function Monogram({ logoUrl, className = 'size-12' }: { logoUrl?: string; className?: string }) {
-  if (logoUrl) return <img src={logoUrl} alt="" className={`${className} rounded-full object-cover`} />;
-  return (
-    <span className={`${className} relative grid place-items-center rounded-full bg-navy font-display text-[1.05rem] tracking-[0.06em] text-white`} aria-hidden>
-      SC
-      <span className="absolute bottom-[18%] left-1/2 size-1 -translate-x-1/2 rounded-full bg-brass" />
-    </span>
-  );
+  return <img src={logoUrl || '/icon-192.png'} alt="" width={192} height={192} className={`${className} rounded-full bg-navy object-cover`} />;
 }
 
 /**

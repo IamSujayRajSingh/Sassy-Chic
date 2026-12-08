@@ -80,7 +80,7 @@ export default function AdminApp() {
     return (
       <div className="min-h-dvh bg-canvas px-4 py-16">
         <div className="mx-auto max-w-md bg-white p-8">
-          <p className="text-center font-display text-2xl tracking-[0.2em] uppercase">Sassy · Chic</p>
+          <img src="/brand/logo-ink.png" alt="Sassy Chic" width={898} height={271} className="mx-auto h-12 w-auto" />
           <h1 className="mt-2 text-center text-sm font-semibold uppercase tracking-[0.14em] text-muted">Store admin</h1>
           {session && !role && <p className="mt-6 border border-error/30 bg-error/5 p-3 text-sm text-error">This account ({session.email}) does not have admin access{session.email && !session.emailVerified ? ' — verify your email first' : ''}. Ask a Super Admin to grant a role.</p>}
           {cfg.dataMode === 'preview' ? (
@@ -135,7 +135,7 @@ export default function AdminApp() {
     <div className="min-h-dvh bg-canvas lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="border-b border-line bg-navy text-white/80 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-0">
         <div className="flex items-center justify-between px-5 py-4 lg:block">
-          <a href="/" className="font-display text-lg uppercase tracking-[0.22em] text-white">Sassy · Chic</a>
+          <a href="/" aria-label="Sassy Chic home"><img src="/brand/logo-white.png" alt="Sassy Chic" width={898} height={271} className="h-8 w-auto" /></a>
           <p className="text-[0.6875rem] uppercase tracking-[0.14em] text-white/50 lg:mt-1">Admin · {ADMIN_ROLES.find((r) => r.value === role)?.label}</p>
         </div>
         {cfg.dataMode === 'preview' && <p className="mx-4 mb-3 bg-brass/25 px-3 py-2 text-[0.6875rem] text-white">Demo data in this browser only{' '}<button type="button" className="underline" onClick={async () => { if (confirm('Reset all demo data in this browser?')) await (await getApi()).resetDemo?.(); }}>Reset</button></p>}

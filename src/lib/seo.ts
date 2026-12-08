@@ -32,7 +32,7 @@ export function organizationLd(social: string[] = []): Record<string, unknown> {
     '@type': 'Organization',
     name: SITE_NAME,
     url: env.siteUrl,
-    logo: absoluteUrl('/favicon.svg'),
+    logo: absoluteUrl('/brand/logo-ink.png'),
     ...(social.length ? { sameAs: social } : {}),
   };
 }
@@ -71,7 +71,7 @@ export function productLd(p: PublicProduct, reviews: Review[] = []): Record<stri
       name: `${p.name} — ${v.colour}, ${v.size}`,
       color: v.colour,
       size: v.size,
-      image: absoluteUrl((v.media[0] ?? p.media[0])?.url ?? '/favicon.svg'),
+      image: absoluteUrl((v.media[0] ?? p.media[0])?.url ?? '/brand/logo-ink.png'),
       offers: offers[i],
     })),
     // Review markup only when genuine, approved reviews exist.
