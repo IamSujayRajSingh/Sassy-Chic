@@ -67,8 +67,8 @@ env:
   - variable: PUBLIC_GA_MEASUREMENT_ID
     value: G-KYTB061TFM
     availability: [BUILD]
-  # Online payment: uncomment with the Razorpay key id (and set RAZORPAY_KEY_ID + the RAZORPAY_KEY_SECRET secret
-  # for Functions). Until then checkout offers Cash on Delivery only.
-  # - variable: PUBLIC_RAZORPAY_KEY_ID
-  #   value: <Razorpay public key id, rzp_test_… or rzp_live_…>
-  #   availability: [BUILD]
+  # Online payment (Razorpay live). The key id is public; it must match RAZORPAY_KEY_ID in
+  # functions/.env.sassy-de13e, and the key secret lives in Secret Manager for Functions only.
+  - variable: PUBLIC_RAZORPAY_KEY_ID
+    value: rzp_live_U9WuFDgSRAZIx1
+    availability: [BUILD]
