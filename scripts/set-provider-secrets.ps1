@@ -45,8 +45,11 @@ function Set-FirebaseSecret([string]$Name, [string]$Value) {
   $file = Join-Path $env:TEMP ('sc-' + [guid]::NewGuid().ToString('N') + '.txt')
   try {
     [IO.File]::WriteAllText($file, $Value, (New-Object Text.UTF8Encoding $false))
-    & npx -y firebase-tools@15 functions:secrets:set $Name --data-file $file --project $Project --non-interactive | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Could not save $Name in Secret Manager." }
+    # --force answers the CLI's one question here: a secret first created by App Hosting (RAZORPAY_KEY_SECRET was)
+    # is handed over to Functions. App Hosting does not read these secrets (apphosting.yaml has no secret entries).
+    # The CLI prints only the new version's name, never the value, so its output stays visible for errors.
+    & npx -y firebase-tools@15 functions:secrets:set $Name --data-file $file --project $Project --non-interactive --force
+    if ($LASTEXITCODE -ne 0) { throw "Could not save $Name in Secret Manager (see the Firebase message above)." }
     Write-Host "  Saved $Name" -ForegroundColor Green
   }
   finally { Remove-Item $file -Force -ErrorAction SilentlyContinue }
