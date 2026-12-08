@@ -57,7 +57,7 @@ const sectionLink = (s: HomepageSection, fallback: string) => ({ label: s.ctaLab
             </div>
             <a href={link.href} class="link-underline shrink-0">{link.label}</a>
           </div>
-          <ul class="-mx-[var(--sc-gutter)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[var(--sc-gutter)] pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-5 [scrollbar-width:none]">
+          <ul class="-mx-[var(--sc-gutter)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[var(--sc-gutter)] pb-2 sm:mx-0 sm:grid sm:gap-4 sm:grid-cols-3 sm:px-0 lg:grid-cols-5 [scrollbar-width:none]">
             {categories.map((c) => (
               <li class="w-[68vw] shrink-0 snap-start sm:w-auto">
                 <a href={`/collections/${c.id}`} class="group relative block aspect-[3/4] overflow-hidden bg-stone">
@@ -113,9 +113,9 @@ const sectionLink = (s: HomepageSection, fallback: string) => ({ label: s.ctaLab
             <h2 id={`h-${s.id}`} class="display-lg">{s.title ?? 'A look for every plan.'}</h2>
             {s.subtitle && <p class="mt-3 text-ink-soft">{s.subtitle}</p>}
           </div>
-          <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {occasions.map((o, i) => (
-              <li class:list={[i % 2 === 1 ? 'lg:translate-y-10' : '']}>
+          <ul class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {occasions.map((o) => (
+              <li>
                 <a href={`/collections/${o.id}`} class="group relative block aspect-[3/4] overflow-hidden bg-stone">
                   {o.banner?.desktop && <img src={o.banner.desktop.url} alt={o.banner.desktop.alt} width={o.banner.desktop.width} height={o.banner.desktop.height} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]" />}
                   <span class="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors"></span>
@@ -135,12 +135,20 @@ const sectionLink = (s: HomepageSection, fallback: string) => ({ label: s.ctaLab
       const panels = s.panels ?? [];
       if (items.length < 6 || panels.length < 3) return null;
       const link = sectionLink(s, '/collections/all');
+      // On desktop the campaign tile is two columns wide and exactly as tall as one 3:4 product photo: the invisible
+      // spacer is one column of the same grid (same gap), so tile and photos share top and bottom edges.
+      const tile = (panel: (typeof panels)[number]) => (
+        <div class="col-span-2 grid grid-cols-2 gap-x-3 sm:gap-x-4" data-lookbook-tile>
+          <span class="col-start-1 row-start-1 hidden aspect-[3/4] lg:block" aria-hidden="true"></span>
+          <CampaignPanel panel={panel} heading="h3" class="col-span-2 col-start-1 row-start-1 aspect-[4/5] lg:aspect-auto" sizes="(min-width:1024px) 50vw, 100vw" />
+        </div>
+      );
       const row = (a: PublicProduct, b: PublicProduct, panel: (typeof panels)[number], campaignFirst: boolean) => (
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {campaignFirst && <CampaignPanel panel={panel} heading="h3" class="col-span-2 aspect-[4/5] lg:aspect-auto lg:min-h-full" sizes="50vw" />}
-          <ProductCard product={a} />
-          <ProductCard product={b} />
-          {!campaignFirst && <CampaignPanel panel={panel} heading="h3" class="col-span-2 aspect-[4/5] lg:aspect-auto lg:min-h-full" sizes="50vw" />}
+        <div class="grid grid-cols-2 items-start gap-3 sm:gap-4 lg:grid-cols-4">
+          {campaignFirst && tile(panel)}
+          <ProductCard product={a} sizes="(min-width:1024px) 25vw, 50vw" />
+          <ProductCard product={b} sizes="(min-width:1024px) 25vw, 50vw" />
+          {!campaignFirst && tile(panel)}
         </div>
       );
       return (

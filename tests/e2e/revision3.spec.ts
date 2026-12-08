@@ -36,6 +36,30 @@ test('editorial grid alternates campaign tiles without changing product counts',
   await expect(page.locator('[data-product-card]')).toHaveCount(8);
 });
 
+test('homepage grids line up: Lookbook tiles match the product photos and columns match the rails', async ({ page }, info) => {
+  test.skip(!isDesktop(info.project.name), 'Four-column homepage grids are desktop layouts');
+  await page.goto('/');
+  const section = (title: string) => page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: title, exact: true }) });
+  const rects = (sel: ReturnType<Page['locator']>) => sel.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+  const lookbook = section('The Lookbook');
+  for (const row of await lookbook.locator(':scope > div.grid').all()) {
+    const [tile] = await rects(row.locator('[data-lookbook-tile] > a'));
+    const photos = await rects(row.locator('[data-product-card] .card-media'));
+    expect(photos).toHaveLength(2);
+    for (const p of photos) {
+      expect(Math.abs(p.top - tile!.top)).toBeLessThan(2);
+      expect(Math.abs(p.bottom - tile!.bottom)).toBeLessThan(2);
+    }
+  }
+  // The same four column edges in the rails, the occasion tiles and the Lookbook; occasion tiles share one top.
+  const railLefts = (await rects(section('New In').locator('[data-product-card] .card-media').filter({ visible: true }))).map((r) => Math.round(r.left));
+  const occasions = await rects(section('A look for every plan.').locator('li > a'));
+  expect(occasions.map((r) => Math.round(r.left))).toEqual(railLefts);
+  expect(new Set(occasions.map((r) => Math.round(r.top))).size).toBe(1);
+  const firstRow = lookbook.locator(':scope > div.grid').first();
+  expect((await rects(firstRow.locator('[data-product-card] .card-media'))).map((r) => Math.round(r.left))).toEqual(railLefts.slice(0, 2));
+});
+
 test('desktop card hover, in-card photos and Quick View', async ({ page }, info) => {
   test.skip(isTouch(info.project.name), 'Hover interactions apply to mouse/trackpad screens');
   await page.goto('/collections/selected-for-you');
