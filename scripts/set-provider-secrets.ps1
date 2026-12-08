@@ -35,7 +35,8 @@ function Read-SecretText([string]$Prompt) {
 }
 
 function New-WebhookToken {
-  $bytes = New-Object byte[] 24
+  # 16 random bytes = 32 hex characters: strong, and short enough for dashboard token fields.
+  $bytes = New-Object byte[] 16
   $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
   try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
   return -join ($bytes | ForEach-Object { $_.ToString('x2') })
@@ -64,7 +65,9 @@ function Get-FirebaseSecret([string]$Name) {
 function Copy-ForPaste([string]$What, [string]$Value) {
   Read-Host "  Press Enter to copy the $What to the clipboard" | Out-Null
   Set-Clipboard -Value $Value
-  Read-Host "  Copied. Paste it into the dashboard, then press Enter" | Out-Null
+  Write-Host "  Copied. Paste it into the dashboard's field (Ctrl+V there, NOT in this window) and save." -ForegroundColor Yellow
+  # Masked, so anything pasted here by mistake is not shown on screen.
+  Read-Host '  When the dashboard has saved it, press Enter here' -AsSecureString | Out-Null
 }
 
 if ($WebhookSetup) {
