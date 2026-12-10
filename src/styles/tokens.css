@@ -1,16 +1,15 @@
 /*
  * Sassy Chic design tokens — the single place to change brand colour, type, spacing and motion.
  *
- * FONTS: The client requested Domaine Display (~20%, editorial display) and TT Chocolates (~80%, everything else).
- * Neither is licensed in this repository yet. Interim open-licence fonts are used:
- *   display → Playfair Display Variable (OFL)   body → Figtree Variable (OFL)
- * To switch to the licensed fonts: add @font-face rules in src/styles/fonts.css pointing to the
- * licensed .woff2 files in public/fonts/, then change the two --sc-font-* stacks below. No component changes needed.
+ * FONTS: The whole site uses TT Chocolates, headlines included (December 2026; this replaces the earlier
+ * Domaine Display ≈20% / TT Chocolates ≈80% split). The licensed files are not in the repository yet, so the
+ * interim open-licence Figtree Variable (OFL) renders until they are added: see src/styles/fonts.css.
+ * To give headlines their own typeface again, set --sc-font-display to that stack. No component changes needed.
  */
 :root {
   /* Typography */
-  --sc-font-display: 'Domaine Display', 'Playfair Display Variable', 'Playfair Display', Georgia, 'Times New Roman', serif;
   --sc-font-body: 'TT Chocolates', 'Figtree Variable', 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sc-font-display: var(--sc-font-body);
 
   --sc-text-xs: 0.75rem;
   --sc-text-sm: 0.8125rem;
@@ -21,6 +20,7 @@
   --sc-text-2xl: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
   --sc-text-3xl: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
   --sc-tracking-caps: 0.14em;
+  --sc-display-weight: 400; /* headline weight (TT Chocolates and Figtree also have Light 300) */
 
   /* Colour — provisional palette, pending client approval */
   --sc-paper: #ffffff;

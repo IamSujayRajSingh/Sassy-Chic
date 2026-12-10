@@ -141,8 +141,8 @@ function SectionForm({ section: s, collections, onChange }: { section: HomepageS
         <Field label="Until (optional)"><TextInput type="datetime-local" value={toLocal(s.endsAt)} onChange={(e) => onChange({ ...s, endsAt: e.target.value ? new Date(e.target.value).getTime() : null })} /></Field>
       </div>
       {s.type === 'hero' && <SlideEditor slides={s.slides ?? []} onChange={(slides) => onChange({ ...s, slides })} label="Slides" />}
-      {usesPanels && <SlideEditor slides={s.panels ?? []} onChange={(panels) => onChange({ ...s, panels })} label="Panels" max={s.type === 'editorialGrid' ? 3 : s.type === 'splitCampaign' ? 2 : 1} />}
-      {s.type === 'editorialGrid' && <p className="text-xs text-muted">Layout: Product · Product · Campaign / Campaign · Product · Product / Product · Product · Campaign. Needs 3 panels and 6 products.</p>}
+      {usesPanels && <SlideEditor slides={s.panels ?? []} onChange={(panels) => onChange({ ...s, panels })} label="Panels" max={s.type === 'editorialGrid' || s.type === 'splitCampaign' ? 2 : 1} />}
+      {s.type === 'editorialGrid' && <p className="text-xs text-muted">Layout: 4 products / Product · Product · Campaign / Campaign · Product · Product / 4 products. Uses the first 2 panels and 12 products from the collection; the section is hidden with fewer than 8 products or 2 panels, and the last row needs all 12.</p>}
       {s.type === 'reviews' && <p className="text-xs text-muted">Shows approved, genuine reviews only. Hidden automatically when there are none.</p>}
       {s.type === 'statement' && (
         <div>

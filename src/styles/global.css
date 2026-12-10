@@ -3,8 +3,8 @@
 @source '../';
 @import './tokens.css';
 @import './fonts.css';
-@import '@fontsource-variable/playfair-display/wght.css';
 @import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/figtree/wght-italic.css';
 
 @theme inline {
   --font-display: var(--sc-font-display);
@@ -71,28 +71,28 @@
     padding-block: var(--sc-section);
   }
 
-  /* Display (≈20%) — campaign and editorial only */
+  /* Headlines — campaign and editorial (same TT Chocolates family as body; see tokens.css) */
   .display {
     font-family: var(--sc-font-display);
-    font-weight: 500;
+    font-weight: var(--sc-display-weight);
     letter-spacing: -0.01em;
     line-height: 1.02;
   }
   .display-xl {
     font-family: var(--sc-font-display);
     font-size: var(--sc-text-3xl);
-    font-weight: 500;
+    font-weight: var(--sc-display-weight);
     line-height: 0.98;
     letter-spacing: -0.015em;
   }
   .display-lg {
     font-family: var(--sc-font-display);
     font-size: var(--sc-text-2xl);
-    font-weight: 500;
+    font-weight: var(--sc-display-weight);
     line-height: 1.04;
   }
 
-  /* Body (≈80%) */
+  /* Body */
   .eyebrow {
     font-size: var(--sc-text-xs);
     font-weight: 600;
@@ -310,7 +310,7 @@
   .policy-h2 {
     font-family: var(--sc-font-display);
     font-size: var(--sc-text-xl);
-    font-weight: 500;
+    font-weight: var(--sc-display-weight);
     line-height: 1.15;
     margin: 0.35rem 0 1.25rem;
   }
@@ -618,6 +618,34 @@ body[data-dialog-open] .sc-float {
 }
 .sc-pop {
   animation: sc-pop var(--sc-dur) var(--sc-ease) both;
+}
+/* Support launcher: a soft brass glow that breathes slowly behind the monogram (steady when motion is reduced).
+   On a layer of its own, so it never replaces the button's entrance animation; only opacity and scale animate. */
+.sc-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  box-shadow: 0 0 16px 5px color-mix(in srgb, var(--sc-brass) 60%, transparent);
+  pointer-events: none;
+  animation: sc-glow 2.8s ease-in-out infinite alternate;
+}
+@keyframes sc-glow {
+  from {
+    opacity: 0.45;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-glow::before {
+    animation: none;
+    opacity: 0.8;
+  }
 }
 /* Room for the phone/tablet sticky purchase bar so it never covers the end of the page. */
 @media (max-width: 1023px) {

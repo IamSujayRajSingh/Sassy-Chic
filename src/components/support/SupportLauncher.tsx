@@ -30,7 +30,7 @@ export default function SupportLauncher({ name, logoUrl }: { name: string; logoU
           onClick={() => setState('open')}
           onPointerEnter={() => void import('./SupportPanel')}
           onFocus={() => void import('./SupportPanel')}
-          className="sc-float sc-pop fixed right-4 z-[55] rounded-full shadow-[0_10px_30px_-10px_rgba(14,23,48,0.55)] ring-2 ring-white transition-transform hover:scale-105 focus-visible:scale-105 sm:right-6"
+          className="sc-float sc-pop sc-glow fixed right-4 z-[55] rounded-full shadow-[0_10px_30px_-10px_rgba(14,23,48,0.55)] ring-2 ring-white transition-transform hover:scale-105 focus-visible:scale-105 sm:right-6"
           style={{ bottom: 'var(--sc-float-bottom)' }}
           aria-label={`Open ${name}${state === 'minimised' ? ' (conversation in progress)' : ''}`}
           aria-haspopup="dialog"

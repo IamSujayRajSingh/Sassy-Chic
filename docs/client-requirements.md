@@ -3,7 +3,7 @@
 ## Brand & creative
 
 - [ ] Final logo / wordmark (SVG) and favicon. A typographic placeholder wordmark is used today.
-- [ ] Licensed webfont files for **Domaine Display** (Klim) and **TT Chocolates** (TypeType), WOFF2, with a web licence covering sassychic.co.in. Interim open-licence fonts (Playfair Display, Figtree) are in use; swapping is a token change.
+- [ ] Licensed webfont files for **TT Chocolates** (TypeType), WOFF2, with a web licence covering sassychic.co.in: Light, Regular, Italic, Medium, DemiBold and Bold. The whole site uses TT Chocolates, headlines included, so Domaine Display is no longer needed. The interim open-licence Figtree is in use until then; enabling the files is set up in `src/styles/fonts.css`.
 - [ ] Approval of the colour palette (ivory/white, ink navy, wine and brass accents) or revised colours.
 - [ ] Campaign photography: hero (desktop 2400×1350 and mobile 900×1440), new-season panel, two split campaigns, three editorial grid images, seasonal banner, five category tiles, four occasion tiles, lookbook images. **All current images are generated development placeholders** and must be replaced.
 - [ ] Optional campaign video (MP4/WebM, ≤40 MB).

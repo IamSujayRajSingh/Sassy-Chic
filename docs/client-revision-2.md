@@ -21,7 +21,7 @@ Because homepage copy is stored in Firestore, revision copy is applied in two pl
 
 | # | Request | Status | Implementation |
 | --- | --- | --- | --- |
-| 1 | Typography: Domaine Display ≈20% / TT Chocolates ≈80% | ⚠️ | Central tokens already map display → Domaine Display, body → TT Chocolates. Licensed files not supplied; interim OFL fonts remain. `src/styles/fonts.css` holds the ready-to-enable `@font-face` block. |
+| 1 | Typography: Domaine Display ≈20% / TT Chocolates ≈80% | ⚠️ | Central tokens already map display → Domaine Display, body → TT Chocolates. Licensed files not supplied; interim OFL fonts remain. `src/styles/fonts.css` holds the ready-to-enable `@font-face` block. *Superseded 10 Dec 2026: the whole site now uses TT Chocolates (see `docs/requirements.md`).* |
 | 2 | Hero: THE NEW SEASON / Command the Room / For the woman who leads, not follows. / EXPLORE → new arrivals | ✅ | Hero slide defaults + migration. Alternatives (Poise, Perfected; two sublines) stored as `copyOptions` and selectable in Admin → Homepage. |
 | 3 | Keep the second campaign (No Rules / Just Style) unchanged | ✅ | Panel 1 data and `CampaignPanel` styles untouched. |
 | 4 | Seasonal banner → JUST DROPPED / Refined Essentials / Considered silhouettes… / DISCOVER | ✅ | `newSeason` section defaults + migration; blue highlight in screenshot treated as text selection. |

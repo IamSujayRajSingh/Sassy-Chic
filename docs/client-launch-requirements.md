@@ -41,7 +41,7 @@ Privacy questions for the client or counsel:
 | 12 | **Actual product catalogue** (names, SKUs, prices, sizes, stock, fabric/care, size charts) | Not supplied: the site runs on a sample catalogue | **Blocker** |
 | 13 | **Product photographs** (4–5 per product + colour images) and campaign/editorial images | Not supplied: the site uses placeholder images | **Blocker** |
 | 14 | Collaboration / "In Her Words" videos and creator consent | Not supplied: the section is **hidden** until real videos are published | Required |
-| 15 | Licensed font files (Domaine Display, TT Chocolates) | Not supplied: approved fallbacks are used | Recommended |
+| 15 | Licensed TT Chocolates font files (used for the whole site) | Not supplied: the interim Figtree font is used | Recommended |
 | 16 | Model height and size worn, verified size charts | Not supplied | Required |
 | 17 | Social media URLs, blog articles, Careers copy | Partly supplied | Recommended |
 

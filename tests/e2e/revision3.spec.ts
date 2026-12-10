@@ -36,28 +36,36 @@ test('editorial grid alternates campaign tiles without changing product counts',
   await expect(page.locator('[data-product-card]')).toHaveCount(8);
 });
 
-test('homepage grids line up: Lookbook tiles match the product photos and columns match the rails', async ({ page }, info) => {
+test('homepage grids line up: Lookbook rows follow 4 / 2 + wide / wide + 2 / 4 and occasion columns match the rails', async ({ page }, info) => {
   test.skip(!isDesktop(info.project.name), 'Four-column homepage grids are desktop layouts');
   await page.goto('/');
   const section = (title: string) => page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: title, exact: true }) });
   const rects = (sel: ReturnType<Page['locator']>) => sel.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+  const round = (rs: DOMRect[], k: 'left' | 'right') => rs.map((r) => Math.round(r[k]));
   const lookbook = section('The Lookbook');
-  for (const row of await lookbook.locator(':scope > div.grid').all()) {
+  const rows = await lookbook.locator(':scope > div.grid').all();
+  // Each row's items in order: P = product card, W = double-width campaign tile.
+  const pattern = await Promise.all(rows.map((row) => row.locator(':scope > *').evaluateAll((els) => els.map((e) => (e.matches('[data-lookbook-tile]') ? 'W' : 'P')).join(''))));
+  expect(pattern).toEqual(['PPPP', 'PPW', 'WPP', 'PPPP']);
+  // Four columns with small 8px gaps; each tile spans two of them and is exactly as tall as the photos beside it.
+  const columns = await rects(rows[0]!.locator('[data-product-card] .card-media'));
+  columns.slice(1).forEach((c, i) => expect(Math.round(c.left - columns[i]!.right)).toBe(8));
+  expect(round(await rects(rows[3]!.locator('[data-product-card] .card-media')), 'left')).toEqual(round(columns, 'left'));
+  for (const [row, span] of [[rows[1]!, [2, 3]], [rows[2]!, [0, 1]]] as const) {
     const [tile] = await rects(row.locator('[data-lookbook-tile] > a'));
-    const photos = await rects(row.locator('[data-product-card] .card-media'));
-    expect(photos).toHaveLength(2);
-    for (const p of photos) {
+    expect([Math.round(tile!.left), Math.round(tile!.right)]).toEqual([Math.round(columns[span[0]]!.left), Math.round(columns[span[1]]!.right)]);
+    for (const p of await rects(row.locator('[data-product-card] .card-media'))) {
       expect(Math.abs(p.top - tile!.top)).toBeLessThan(2);
       expect(Math.abs(p.bottom - tile!.bottom)).toBeLessThan(2);
     }
   }
-  // The same four column edges in the rails, the occasion tiles and the Lookbook; occasion tiles share one top.
-  const railLefts = (await rects(section('New In').locator('[data-product-card] .card-media').filter({ visible: true }))).map((r) => Math.round(r.left));
+  // The rails, the occasion tiles and the Lookbook share the same four column edges (one 8px gap); occasion tiles share one top.
+  const rail = await rects(section('New In').locator('[data-product-card] .card-media').filter({ visible: true }));
+  expect(round(rail, 'left')).toEqual(round(columns, 'left'));
+  expect(round(rail, 'right')).toEqual(round(columns, 'right'));
   const occasions = await rects(section('A look for every plan.').locator('li > a'));
-  expect(occasions.map((r) => Math.round(r.left))).toEqual(railLefts);
+  expect(round(occasions, 'left')).toEqual(round(columns, 'left'));
   expect(new Set(occasions.map((r) => Math.round(r.top))).size).toBe(1);
-  const firstRow = lookbook.locator(':scope > div.grid').first();
-  expect((await rects(firstRow.locator('[data-product-card] .card-media'))).map((r) => Math.round(r.left))).toEqual(railLefts.slice(0, 2));
 });
 
 test('desktop card hover, in-card photos and Quick View', async ({ page }, info) => {
@@ -175,6 +183,9 @@ test('homepage QR widget, trust section, In Her Words, support assistant and Car
     await expect(qr).toBeHidden(); // phones only when switched on in admin
   } else {
     await expect(qr).toBeVisible();
+    // Preview data: the client's Bold & Blend Android app.
+    await expect(qr.getByRole('link')).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=com.b2c.boldandblend');
+    await expect(qr).toContainText('Scan to get the Bold & Blend app on Android');
     const before = await qr.boundingBox();
     await page.mouse.wheel(0, 2400);
     await page.waitForTimeout(300);

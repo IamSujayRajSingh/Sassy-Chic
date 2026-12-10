@@ -1,13 +1,18 @@
 /*
- * Licensed brand fonts — enable when Sassy Chic supplies the webfont files.
- * 1. Put the .woff2 files in public/fonts/ (check the licence covers web use on sassychic.co.in).
- * 2. Uncomment the blocks below (file names must match).
- * 3. tokens.css already lists 'Domaine Display' and 'TT Chocolates' first, so no component changes are needed.
- *    Optionally remove the interim Playfair/Figtree imports from global.css afterwards.
+ * TT Chocolates (TypeType): the licensed font for the whole site. Enable it when Sassy Chic supplies the webfont files.
+ * Until then tokens.css falls back to the interim Figtree Variable, which covers the same weights.
  *
- * @font-face { font-family: 'Domaine Display'; src: url('/fonts/DomaineDisplay-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
- * @font-face { font-family: 'Domaine Display'; src: url('/fonts/DomaineDisplay-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+ * 1. Put these WOFF2 files in public/fonts/ (check the web licence covers sassychic.co.in):
+ *      TTChocolates-Light.woff2      TTChocolates-Regular.woff2    TTChocolates-Italic.woff2
+ *      TTChocolates-Medium.woff2     TTChocolates-DemiBold.woff2   TTChocolates-Bold.woff2
+ *    The site uses weights 300, 400, 500, 600 and 700, plus a 400 italic on the About and policy pages.
+ * 2. Uncomment the block below (keep the file names as listed, or update the urls to match).
+ * 3. Optionally remove the interim Figtree imports from global.css and its package afterwards.
+ * Leave the block commented while the files are missing: every page would otherwise request six missing files.
+ *
+ * @font-face { font-family: 'TT Chocolates'; src: url('/fonts/TTChocolates-Light.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
  * @font-face { font-family: 'TT Chocolates'; src: url('/fonts/TTChocolates-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+ * @font-face { font-family: 'TT Chocolates'; src: url('/fonts/TTChocolates-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
  * @font-face { font-family: 'TT Chocolates'; src: url('/fonts/TTChocolates-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
  * @font-face { font-family: 'TT Chocolates'; src: url('/fonts/TTChocolates-DemiBold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
  * @font-face { font-family: 'TT Chocolates'; src: url('/fonts/TTChocolates-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }

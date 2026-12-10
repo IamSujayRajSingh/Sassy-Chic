@@ -32,7 +32,7 @@ const nl = copy.newsletter;
 
   <div class="container-sc grid grid-cols-2 gap-x-8 gap-y-12 py-14 md:grid-cols-3 xl:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
     <div class="col-span-2 space-y-4 md:col-span-3 xl:col-span-1">
-      <a href="/" aria-label="Sassy Chic home"><Wordmark tone="white" /></a>
+      <a href="/" aria-label="Sassy Chic home" class="block w-fit mb-6"><Wordmark tone="white" /></a>
       <p class="max-w-xs text-sm leading-relaxed text-white/65">{copy.footerDescription.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
       {(contact.email || contact.phone) && (
         <ul class="space-y-1.5 text-sm">

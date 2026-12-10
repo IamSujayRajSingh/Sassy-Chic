@@ -22,7 +22,6 @@ const { product: p, eager = false, sizes = '(min-width:1024px) 25vw, 50vw', offe
 const { primary, hover } = cardImages(p.media);
 const gallery = p.media.slice(0, 8).map((m) => ({ url: m.url, alt: m.alt }));
 const href = `/products/${p.slug}`;
-const label = p.labels.includes('new') ? 'New' : p.labels.includes('bestseller') ? 'Bestseller' : null;
 ---
 <article class="group/card relative flex flex-col" data-product-card data-product-id={p.id}>
   <div class="card-media relative aspect-[3/4] overflow-hidden bg-stone" data-gallery={gallery.length > 1 ? JSON.stringify(gallery) : undefined} data-index="0">
@@ -33,10 +32,12 @@ const label = p.labels.includes('new') ? 'New' : p.labels.includes('bestseller')
       {hover && <img data-src={hover.url} alt="" width={hover.width ?? 900} height={hover.height ?? 1200} decoding="async" class="img-secondary absolute inset-0 size-full object-cover" />}
       {gallery.length > 1 && <img data-gallery-img alt="" decoding="async" class="img-gallery absolute inset-0 size-full object-cover" />}
     </a>
-    <div class="pointer-events-none absolute left-2.5 top-2.5 flex flex-col gap-1">
-      {label && <span class="badge">{label}</span>}
-      {!p.inStock && <span class="badge bg-ink! text-white!">Sold out</span>}
-    </div>
+    {/* No "New" / "Bestseller" boxes on the photos (client request); only "Sold out" is flagged here. */}
+    {!p.inStock && (
+      <div class="pointer-events-none absolute left-2.5 top-2.5">
+        <span class="badge bg-ink! text-white!">Sold out</span>
+      </div>
+    )}
     <button type="button" data-wish={p.id} aria-pressed="false" aria-label={`Save ${p.name} to wishlist`} class="absolute right-2 top-2 z-[2] grid size-9 place-items-center rounded-full bg-white/85 text-ink hover:bg-white transition-colors [&[aria-pressed=true]_svg]:fill-wine [&[aria-pressed=true]_svg]:stroke-wine">
       <Heart className="size-4" strokeWidth={1.6} aria-hidden="true" />
     </button>

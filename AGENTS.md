@@ -1,6 +1,6 @@
 # Sassy Chic project instructions
 
-Use `docs/requirements.md` and the client references in `references/` for product and design decisions (priority: changes.docx → prototype → Web.pdf). Use original campaign art or client-approved assets; never competitor photography or branding. Keep the primary storefront light, edit design tokens centrally in `src/styles/tokens.css`, and use licensed typography when supplied (Domaine Display ≈20% display, TT Chocolates ≈80% body).
+Use `docs/requirements.md` and the client references in `references/` for product and design decisions (priority: changes.docx → prototype → Web.pdf). Use original campaign art or client-approved assets; never competitor photography or branding. Keep the primary storefront light, edit design tokens centrally in `src/styles/tokens.css`, and use TT Chocolates for the whole site, headlines included (the earlier Domaine Display ≈20% / TT Chocolates ≈80% split no longer applies). Until the licensed TT Chocolates files are supplied, interim Figtree renders; enable them in `src/styles/fonts.css`.
 
 ## Architecture rules
 

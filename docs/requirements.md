@@ -18,7 +18,7 @@ This document records how the three client references were read and what was dec
 | 2 | "In center only sassy chic brand identity" | — | Centred wordmark only. No tagline or extra links in the centre. |
 | 3 | "Left side home, the new, party, selected for you, bestseller" | Prototype second-row nav (NEW IN / SHOP / OCCASIONS…) is to be replaced | Left nav: **Home · The New · Party · Selected for You · Bestseller**. Category discovery moves to the mobile drawer, collection pages and footer. |
 | 4 | "Writeup should be in the center" | Prototype category tiles with labels bottom-left | Campaign and tile overlay copy is centred (horizontally; vertically centred on campaign panels). |
-| 5 | "Change the font to domain display 20% or tt chocolate 80%" | Split campaign (No Rules / Classic Fashion) screenshot | "Domain Display" interpreted as **Domaine Display** (Klim Type Foundry). Display serif ≈20% of type (campaign headlines, editorial titles); **TT Chocolates** (TypeType) ≈80% (navigation, body, product, prices, buttons, forms, admin). Neither font is licensed in the repo yet — interim open-licence fonts (Playfair Display for display, Figtree for body) are used and the swap is a single token change (`src/styles/tokens.css`). |
+| 5 | "Change the font to domain display 20% or tt chocolate 80%" | Split campaign (No Rules / Classic Fashion) screenshot | **Changed 10 Dec 2026:** the whole site uses **TT Chocolates** (TypeType), headlines included; the Domaine Display ≈20% / TT Chocolates ≈80% split no longer applies. The licensed files are not in the repo yet, so interim open-licence Figtree renders until they are added (enable them in `src/styles/fonts.css`). Both headline and body type are set in one place (`src/styles/tokens.css`). |
 | 6 | "No box needed only underline + font change overall" | Prototype boxed labels (DRESSES & JUMPSUITS / CO-ORD SETS) | Replace boxed/filled CTAs on editorial content with **underlined text links**. Transactional buttons (Add to Bag, Checkout) stay as buttons for usability. |
 | 7 | Occasion tiles screenshot (gradient placeholders) | Four gradient tiles with boxed labels | Replace with photographic editorial tiles, centred serif titles, underlined link. |
 | 8 | "Change the grid to" + two Calvin Klein listing screenshots | Product grid interleaved with large campaign images that span two columns; compact metadata (swatches, name, struck MRP, price) | Collection grids support admin-inserted **editorial campaign tiles spanning 2 columns** between product cards. Product card metadata: swatches, name, price, MRP struck, discount. |
@@ -55,6 +55,8 @@ Page 2 (PDP): very large single image (~65% width), compact info column (title, 
 
 Adopted as patterns only. No Bold & Blend logo, photography, copy or identity is used.
 
+**Update 10 Dec 2026:** Bold & Blend is the Sassy Chic client's own brand, not a competitor. The homepage QR widget may open its Android app (`https://play.google.com/store/apps/details?id=com.b2c.boldandblend`), set in Admin → Homepage → Homepage QR widget. Its design is still used as inspiration only.
+
 ## 5. Conflicts and resolutions
 
 | Conflict | Resolution |
@@ -68,7 +70,7 @@ Adopted as patterns only. No Bold & Blend logo, photography, copy or identity is
 ## 6. Assumptions and open questions for the client
 
 1. Target audience (fashion-conscious Indian women 18–35) is a working assumption.
-2. Licensed Domaine Display and TT Chocolates webfont files are not supplied.
+2. Licensed TT Chocolates webfont files are not supplied.
 3. Final logo/wordmark not supplied; a typographic wordmark is used.
 4. All photography is generated development art — not real garments, colours or fits.
 5. Shipping fees, thresholds, COD limits, return/exchange windows, GST treatment, cancellation rules: provisional.

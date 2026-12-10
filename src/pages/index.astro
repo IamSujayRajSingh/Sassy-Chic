@@ -15,7 +15,7 @@ try {
   const source = catalogue();
   content = await source.content();
   const railSections = content.homepage.filter((s) => s.enabled && (s.type === 'productRail' || s.type === 'editorialGrid') && s.collectionId);
-  const results = await Promise.all(railSections.map((s) => source.rail(s.collectionId as string, s.type === 'editorialGrid' ? 6 : 8)));
+  const results = await Promise.all(railSections.map((s) => source.rail(s.collectionId as string, s.type === 'editorialGrid' ? 12 : 8)));
   railSections.forEach((s, i) => (rails[s.id] = results[i] ?? []));
   if (content.homepage.some((s) => s.enabled && s.type === 'reviews')) reviews = await source.reviews(null, 6);
   if (content.homepage.some((s) => s.enabled && s.type === 'videos')) videos = await source.videos(12).catch(() => []);
