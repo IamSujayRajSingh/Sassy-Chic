@@ -211,6 +211,35 @@ test('revision 2: filter tags remove individually and Clear all resets', async (
   await expect(page.getByRole('button', { name: /^Remove filter/ })).toHaveCount(0);
 });
 
+test('All filters drawer fills the screen and its Clear all resets or unticks', async ({ page }, info) => {
+  const islandReady = () => page.waitForFunction(() => !document.querySelector('astro-island[component-url*="FilterBar"][ssr]'));
+  const openDrawer = async () => {
+    await islandReady();
+    await page.getByRole('button', { name: isMobile(info.project.name) ? /^Filter & Sort/ : 'All Filters' }).click();
+    return page.getByRole('dialog', { name: 'All filters' });
+  };
+  // With a filter applied. The sticky filter bar's backdrop blur once squashed this "fixed" drawer to the bar's height.
+  await page.goto('/collections/all?colour=black');
+  let drawer = await openDrawer();
+  expect(Math.round((await drawer.boundingBox())?.height ?? 0)).toBe(page.viewportSize()?.height);
+  await expect(drawer.getByRole('button', { name: 'Show results' })).toBeInViewport();
+  await drawer.getByRole('button', { name: 'Clear all' }).click();
+  await expect(page).toHaveURL(/\/collections\/all$/);
+  await expect(page.getByRole('button', { name: /^Remove filter/ })).toHaveCount(0);
+  // Nothing applied: Clear all is off until something is ticked, then unticks it in place without reloading.
+  drawer = await openDrawer();
+  const clear = drawer.getByRole('button', { name: 'Clear all' });
+  await expect(clear).toBeDisabled();
+  const first = drawer.getByRole('checkbox').first();
+  await first.check();
+  await expect(clear).toBeEnabled();
+  await clear.click();
+  await expect(first).not.toBeChecked();
+  await expect(clear).toBeDisabled();
+  await expect(drawer).toBeVisible();
+  await expect(page).toHaveURL(/\/collections\/all$/);
+});
+
 test('revision 2: More menu, footer structure, newsletter consent and cookie preferences', async ({ page }, info) => {
   await page.goto('/');
   if (!isMobile(info.project.name) && info.project.name !== 'tablet-768') {

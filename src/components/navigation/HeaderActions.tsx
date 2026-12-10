@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react';
 import { Heart, Search, ShoppingBag, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { $cartCount } from '../../stores/cart';
 import { $wishlistCount } from '../../stores/wishlist';
 import SearchBox from './SearchBox';
@@ -52,10 +53,13 @@ export default function HeaderActions() {
         <Count n={c} />
       </a>
       <MoreMenu />
-      {searchOpen && (
+      {/* Rendered at the end of <body>, so `top` (the header's bottom edge on screen) is measured from the viewport,
+          not from the header, whose backdrop blur would otherwise be the box this "fixed" panel is placed in. */}
+      {searchOpen && createPortal(
         <div className="lg:hidden fixed inset-x-0 top-[var(--sc-mobile-search-top,64px)] z-50 bg-white border-b border-line px-4 py-3 shadow-sm" style={{ top: (document.querySelector('[data-header]') as HTMLElement | null)?.getBoundingClientRect().bottom ?? 64 }}>
           <SearchBox variant="panel" autoFocus onClose={() => setSearchOpen(false)} />
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

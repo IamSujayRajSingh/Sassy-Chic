@@ -1,6 +1,8 @@
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { activeFilterCount, filtersToParams, PRICE_BANDS, sizeRank, SORT_OPTIONS, type CatalogueFilters, type FacetCounts, type SortKey } from '@shared/catalogue';
+import { createPortal } from 'react-dom';
+import { activeFilterCount, emptyFilters, filtersToParams, PRICE_BANDS, sizeRank, SORT_OPTIONS, type CatalogueFilters, type FacetCounts, type SortKey } from '@shared/catalogue';
+import { useDialog } from '../ui/useDialog';
 
 interface Option {
   value: string;
@@ -25,7 +27,26 @@ type ListKey = 'category' | 'colour' | 'size' | 'collection' | 'occasion' | 'pri
 export default function FilterBar({ basePath, filters, facets, total, categories, collections, hide = [] }: Props) {
   const [open, setOpen] = useState<ListKey | 'all' | null>(null);
   const [draft, setDraft] = useState<CatalogueFilters>(filters);
+  // Set while the browser loads the filtered page, so the drawer shows it is working instead of looking stuck.
+  const [pending, setPending] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useDialog(drawerRef, () => setOpen(null), open === 'all');
+
+  useEffect(() => {
+    if (open === 'all') drawerRef.current?.querySelector<HTMLElement>('[data-dialog-close]')?.focus();
+  }, [open]);
+
+  // Back/forward can restore this page from the browser cache with the drawer still open and "Updating…": reset it.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      setPending(false);
+      setOpen(null);
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
@@ -43,6 +64,7 @@ export default function FilterBar({ basePath, filters, facets, total, categories
   const navigate = (f: CatalogueFilters) => {
     const params = filtersToParams({ ...f, page: 1 });
     const qs = params.toString();
+    setPending(true);
     window.location.href = `${basePath}${qs ? `?${qs}` : ''}`;
   };
 
@@ -87,6 +109,13 @@ export default function FilterBar({ basePath, filters, facets, total, categories
   );
 
   const count = activeFilterCount(filters);
+  // Clear all keeps the search query and sort order. With filters applied it loads the unfiltered results; otherwise
+  // it only unticks what was chosen in the drawer (reloading the same page would look like nothing happened).
+  const clearAll = () => {
+    if (count) navigate({ ...emptyFilters(), q: filters.q, sort: filters.sort });
+    else setDraft({ ...emptyFilters(), q: draft.q, sort: draft.sort });
+  };
+  const nothingToClear = !count && !activeFilterCount(draft);
   const chips: { key: ListKey; value: string; label: string }[] = (Object.keys(options) as ListKey[]).flatMap((k) =>
     (filters[k] as string[]).map((v) => {
       const label = options[k].find((o) => o.value === v)?.label ?? v;
@@ -153,13 +182,15 @@ export default function FilterBar({ basePath, filters, facets, total, categories
         </div>
       )}
 
-      {open === 'all' && (
-        <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="All filters">
+      {/* Rendered at the end of <body>: the bar's backdrop blur would otherwise make it the box this "fixed" drawer
+          fills (squashing it to the bar's height), and its z-index would keep the drawer under the site header. */}
+      {open === 'all' && createPortal(
+        <div ref={drawerRef} className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="All filters" aria-busy={pending}>
           <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(null)} />
           <div className="absolute inset-y-0 right-0 flex w-[92vw] max-w-md flex-col bg-white">
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
               <h2 className="heading-caps"><span className="md:hidden">Filter &amp; sort</span><span className="hidden md:inline">All filters</span></h2>
-              <button type="button" aria-label="Close filters" onClick={() => setOpen(null)} className="p-1.5"><X className="size-5" strokeWidth={1.5} /></button>
+              <button type="button" aria-label="Close filters" onClick={() => setOpen(null)} data-dialog-close className="p-1.5"><X className="size-5" strokeWidth={1.5} /></button>
             </div>
             <div className="flex-1 overflow-y-auto px-5">
               <fieldset className="border-b border-line py-4 md:hidden">
@@ -188,11 +219,12 @@ export default function FilterBar({ basePath, filters, facets, total, categories
               </label>
             </div>
             <div className="flex gap-3 border-t border-line p-4">
-              <button type="button" className="btn btn-outline flex-1" onClick={() => navigate({ ...filters, category: [], colour: [], size: [], collection: [], occasion: [], price: [], availability: '' })}>Clear all</button>
-              <button type="button" className="btn flex-1" onClick={() => navigate(draft)}>Show results</button>
+              <button type="button" className="btn btn-outline flex-1" disabled={pending || nothingToClear} onClick={clearAll}>Clear all</button>
+              <button type="button" className="btn flex-1" disabled={pending} onClick={() => navigate(draft)}>{pending ? 'Updating…' : 'Show results'}</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

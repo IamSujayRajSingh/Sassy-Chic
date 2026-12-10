@@ -1,5 +1,6 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 interface Link {
   label: string;
@@ -63,7 +64,8 @@ export default function MobileMenu({ links }: Props) {
       <button ref={trigger} type="button" className="p-1.5 -ml-1.5" aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}>
         <Menu className="size-[1.35rem]" strokeWidth={1.5} />
       </button>
-      {open && (
+      {/* Rendered at the end of <body>: the header's backdrop blur would otherwise make it the box this "fixed" drawer fills. */}
+      {open && createPortal(
         <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Menu" id="mobile-menu">
           <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
           <div ref={panel} className="absolute inset-y-0 left-0 w-[86vw] max-w-sm bg-white overflow-y-auto animate-[sc-fade-up_.25s_ease]">
@@ -90,7 +92,8 @@ export default function MobileMenu({ links }: Props) {
               </div>
             </nav>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
