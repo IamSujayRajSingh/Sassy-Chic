@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canCompareColours, cardImages, colourOptions, editorialRows, galleryFor, rankRelated } from '../../shared/merchandising';
 import { faqsFromPage, matchFaq, mergeSupport, policyAnswer, DEFAULT_SUPPORT } from '../../shared/support';
-import { isAppDownloadUrl, qrCaptionProblem, qrVisible, DEFAULT_SETTINGS, mergeSettings, publicSettings } from '../../shared/settings';
+import { isAppDownloadUrl, qrCaptionProblem, qrVisible, homepageQr, BUILT_IN_QR, DEFAULT_SETTINGS, mergeSettings, publicSettings } from '../../shared/settings';
 import { applyRevision3, planRevision3, rollbackRevision3 } from '../../shared/migrations/revision-3';
 import { related, siteContent } from '../../shared/services/catalogue';
 import { askQuestion, listQuestions, saveSupport, updateQuestion } from '../../shared/services/support';
@@ -112,6 +112,14 @@ describe('homepage QR widget', () => {
     // Existing records (image QR from revision 2) keep their behaviour.
     expect(mergeSettings({ qr: { enabled: true, imageUrl: '/qr.png', destinationUrl: 'https://x.example', caption: 'Scan' } }).qr.mode).toBe('image');
     expect(publicSettings({ ...DEFAULT_SETTINGS, qr: { ...DEFAULT_SETTINGS.qr, enabled: true } }).qr.enabled).toBe(false);
+  });
+  it('shows the built-in Bold & Blend app code unless the admin has set up a valid one', () => {
+    expect(qrVisible(BUILT_IN_QR)).toBe(true);
+    expect(qrCaptionProblem(BUILT_IN_QR.caption, BUILT_IN_QR.destinationUrl)).toBeNull();
+    expect(homepageQr(publicSettings(DEFAULT_SETTINGS).qr)).toBe(BUILT_IN_QR);
+    expect(homepageQr({ ...DEFAULT_SETTINGS.qr, enabled: true })).toBe(BUILT_IN_QR); // switched on without a destination
+    const custom = { ...DEFAULT_SETTINGS.qr, enabled: true, destinationUrl: 'https://www.sassychic.co.in/' };
+    expect(homepageQr(custom)).toBe(custom);
   });
   it('only lets the caption mention an app for real app-store links', async () => {
     expect(qrCaptionProblem('Download our app', 'https://www.sassychic.co.in/')).toMatch(/App Store/);

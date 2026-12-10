@@ -337,9 +337,7 @@ export function sampleSiteContent(now = Date.now()): SiteContent {
     categories: CATEGORIES,
     collections: COLLECTIONS,
     homepage: resolveSections(HOMEPAGE, ctx),
-    // Preview only: the QR widget opens the client's Bold & Blend Android app (Bold & Blend is the client's own brand,
-    // confirmed 10 Dec 2026). Deployed projects keep it off until it is set in Admin → Homepage → Homepage QR widget.
-    settings: { ...settings, qr: { ...settings.qr, enabled: true, destinationUrl: 'https://play.google.com/store/apps/details?id=com.b2c.boldandblend', caption: 'Scan to get the Bold & Blend app on Android', mode: 'auto', showOnMobile: false } },
+    settings,
     footer: FOOTER,
     support: { ...DEFAULT_SUPPORT, faqs: faqsFromPage(PAGES.find((p) => p.slug === 'contact') ?? null, settings) },
     devData: true,

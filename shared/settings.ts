@@ -1,4 +1,4 @@
-import type { PublicSettings, ReturnPolicySnapshot, StoreSettings } from './types';
+import type { PublicSettings, QrSettings, ReturnPolicySnapshot, StoreSettings } from './types';
 
 /** Effective date of the client's current Shipping & Returns Policy. */
 export const RETURN_POLICY_VERSION = '2026-12-01';
@@ -110,6 +110,27 @@ export function qrVisible(qr: StoreSettings['qr']): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Built into the site at the client's request (10 Dec 2026): the homepage QR opens the client's Bold & Blend
+ * Android app (Bold & Blend is the Sassy Chic client's own brand). Tablets and larger only, like the admin default.
+ */
+export const BUILT_IN_QR: QrSettings = {
+  enabled: true,
+  imageUrl: '',
+  destinationUrl: 'https://play.google.com/store/apps/details?id=com.b2c.boldandblend',
+  caption: 'Scan to get the Bold & Blend app on Android',
+  mode: 'auto',
+  showOnMobile: false,
+};
+
+/**
+ * The homepage QR: the code set up in Admin → Homepage → Homepage QR widget when it is switched on and valid,
+ * otherwise the built-in Bold & Blend code. Applied where the homepage renders, so it needs no data change.
+ */
+export function homepageQr(qr: QrSettings): QrSettings {
+  return qrVisible(qr) ? qr : BUILT_IN_QR;
 }
 
 /** App-store hosts that make an "app" label truthful. */

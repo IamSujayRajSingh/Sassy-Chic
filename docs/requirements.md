@@ -55,7 +55,7 @@ Page 2 (PDP): very large single image (~65% width), compact info column (title, 
 
 Adopted as patterns only. No Bold & Blend logo, photography, copy or identity is used.
 
-**Update 10 Dec 2026:** Bold & Blend is the Sassy Chic client's own brand, not a competitor. The homepage QR widget may open its Android app (`https://play.google.com/store/apps/details?id=com.b2c.boldandblend`), set in Admin → Homepage → Homepage QR widget. Its design is still used as inspiration only.
+**Update 10 Dec 2026:** Bold & Blend is the Sassy Chic client's own brand, not a competitor. The homepage QR widget opens its Android app (`https://play.google.com/store/apps/details?id=com.b2c.boldandblend`). This code is built into the site (`BUILT_IN_QR` in `shared/settings.ts`) and shows whenever Admin → Homepage → Homepage QR widget is off; switching that widget on with a valid destination shows a different code instead. Its design is still used as inspiration only.
 
 ## 5. Conflicts and resolutions
 

@@ -94,7 +94,7 @@ export default function Homepage() {
           <Field label="Offer message shown on product pages" hint="Leave blank to hide"><TextInput value={promo} maxLength={140} onChange={(e) => setPromo(e.target.value)} /></Field>
         </Card>
         <Card title="Homepage QR widget" actions={<Button size="sm" onClick={() => adminCall('saveSettings', { qr }, 'QR settings saved')}>Save</Button>}>
-          <p className="mb-3 text-xs text-muted">A single QR code fixed to the lower-left of the homepage only (never on product, collection, checkout or account pages). Visitors can close it for their visit. It stays hidden until it is switched on with a real https:// destination.</p>
+          <p className="mb-3 text-xs text-muted">A single QR code fixed to the lower-left of the homepage only (never on product, collection, checkout or account pages). Visitors can close it for their visit. While this is off, the homepage shows the Bold & Blend Android app code built into the site; switch it on with a real https:// destination to show a different code.</p>
           <div className="space-y-3">
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={qr.enabled} onChange={(e) => setQr({ ...qr, enabled: e.target.checked })} /> Show on the homepage</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!qr.showOnMobile} onChange={(e) => setQr({ ...qr, showOnMobile: e.target.checked })} /> Also show on phones</label>
