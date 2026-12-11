@@ -76,10 +76,11 @@ export default function MobileMenu({ links }: Props) {
               </button>
             </div>
             <nav className="px-5" aria-label="Mobile">
-              <ul className="py-5 border-b border-line space-y-3.5">
+              {/* Same size as the category and occasion links below (client feedback: the larger type looked out of step). */}
+              <ul className="py-5 border-b border-line space-y-3">
                 {links.primary.map((l) => (
                   <li key={l.href}>
-                    <a href={l.href} className="font-display text-2xl">{l.label}</a>
+                    <a href={l.href} className="text-[1.0625rem]">{l.label}</a>
                   </li>
                 ))}
               </ul>
