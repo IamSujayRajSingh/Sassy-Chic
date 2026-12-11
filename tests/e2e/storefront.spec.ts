@@ -240,6 +240,28 @@ test('All filters drawer fills the screen and its Clear all resets or unticks', 
   await expect(page).toHaveURL(/\/collections\/all$/);
 });
 
+test('filter pills open usable dropdowns that apply to the URL', async ({ page }, info) => {
+  test.skip(isMobile(info.project.name), 'Phones use the Filter & Sort drawer instead of pills');
+  await page.goto('/collections/all');
+  await page.waitForFunction(() => !document.querySelector('astro-island[component-url*="FilterBar"][ssr]'));
+  // The pill row scrolls sideways and once clipped these dropdowns to its own height, so only All Filters worked.
+  // Price is the last pill: on narrow screens it sits past the row's visible edge until the row scrolls.
+  await page.getByRole('button', { name: 'Price', exact: true }).click();
+  const price = page.getByRole('dialog', { name: 'Price filter' });
+  await expect(price).toBeInViewport();
+  await price.getByRole('checkbox').first().check();
+  await page.keyboard.press('Escape');
+  await expect(price).toBeHidden();
+
+  await page.getByRole('button', { name: 'Colour', exact: true }).click();
+  const colour = page.getByRole('dialog', { name: 'Colour filter' });
+  await expect(colour).toBeInViewport();
+  await colour.getByRole('checkbox', { name: /Black/ }).check();
+  await colour.getByRole('button', { name: 'Apply' }).click();
+  await expect(page).toHaveURL(/\/collections\/all\?colour=black$/);
+  await expect(page.getByRole('button', { name: 'Remove filter Black' })).toBeVisible();
+});
+
 test('revision 2: More menu, footer structure, newsletter consent and cookie preferences', async ({ page }, info) => {
   await page.goto('/');
   if (!isMobile(info.project.name) && info.project.name !== 'tablet-768') {

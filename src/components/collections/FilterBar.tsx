@@ -23,6 +23,9 @@ interface Props {
 
 type ListKey = 'category' | 'colour' | 'size' | 'collection' | 'occasion' | 'price';
 
+/** Width of a pill's dropdown panel, in px (Tailwind `w-64`). */
+const PANEL_WIDTH = 256;
+
 /** Pill-style dropdown filters (client reference) that update the URL, so results are server-rendered and shareable. */
 export default function FilterBar({ basePath, filters, facets, total, categories, collections, hide = [] }: Props) {
   const [open, setOpen] = useState<ListKey | 'all' | null>(null);
@@ -31,7 +34,32 @@ export default function FilterBar({ basePath, filters, facets, total, categories
   const [pending, setPending] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const pillRowRef = useRef<HTMLDivElement>(null);
+  const pillRefs = useRef<Partial<Record<ListKey, HTMLButtonElement | null>>>({});
+  const [panelPos, setPanelPos] = useState({ left: 0, top: 0 });
   useDialog(drawerRef, () => setOpen(null), open === 'all');
+
+  // The pill row scrolls sideways, and a scrolling box clips whatever hangs below it, so a pill's dropdown is drawn
+  // in the bar itself (outside that row), lined up under its pill and kept inside the bar.
+  const placePanel = (k: ListKey) => {
+    const pill = pillRefs.current[k]?.getBoundingClientRect();
+    const bar = barRef.current?.getBoundingClientRect();
+    if (!pill || !bar) return;
+    setPanelPos({ left: Math.max(0, Math.min(pill.left - bar.left, bar.width - PANEL_WIDTH)), top: pill.bottom - bar.top + 8 });
+  };
+
+  useEffect(() => {
+    if (!open || open === 'all') return;
+    const k = open;
+    const follow = () => placePanel(k);
+    const row = pillRowRef.current;
+    row?.addEventListener('scroll', follow, { passive: true });
+    window.addEventListener('resize', follow);
+    return () => {
+      row?.removeEventListener('scroll', follow);
+      window.removeEventListener('resize', follow);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (open === 'all') drawerRef.current?.querySelector<HTMLElement>('[data-dialog-close]')?.focus();
@@ -133,24 +161,27 @@ export default function FilterBar({ basePath, filters, facets, total, categories
         </button>
       </div>
       <div className="hidden items-center gap-3 md:flex">
-        <div className="flex flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
+        <div ref={pillRowRef} className="flex flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
           {pills.map((k) => {
             const n = (filters[k] as string[]).length;
             return (
-              <div key={k} className="relative hidden md:block">
-                <button type="button" className="pill" aria-expanded={open === k} aria-haspopup="true" data-active={n > 0} onClick={() => { setDraft(filters); setOpen(open === k ? null : k); }}>
-                  {labels[k]}{n > 0 ? ` (${n})` : ''} <ChevronDown className="size-4" strokeWidth={1.5} aria-hidden />
-                </button>
-                {open === k && (
-                  <div className="absolute left-0 top-full z-40 mt-2 w-64 border border-line bg-white p-4 shadow-[0_16px_40px_-16px_rgba(18,21,31,0.25)]" role="dialog" aria-label={`${labels[k]} filter`}>
-                    <OptionList k={k} f={draft} onToggle={(v) => setDraft(toggle(draft, k, v))} />
-                    <div className="mt-4 flex gap-2">
-                      <button type="button" className="btn btn-outline btn-sm flex-1" onClick={() => navigate({ ...filters, [k]: [] } as CatalogueFilters)}>Clear</button>
-                      <button type="button" className="btn btn-sm flex-1" onClick={() => navigate(draft)}>Apply</button>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <button
+                key={k}
+                ref={(el) => { pillRefs.current[k] = el; }}
+                type="button"
+                className="pill"
+                aria-expanded={open === k}
+                aria-haspopup="true"
+                aria-controls={open === k ? `filter-panel-${k}` : undefined}
+                data-active={n > 0}
+                onClick={() => {
+                  setDraft(filters);
+                  if (open !== k) placePanel(k);
+                  setOpen(open === k ? null : k);
+                }}
+              >
+                {labels[k]}{n > 0 ? ` (${n})` : ''} <ChevronDown className="size-4" strokeWidth={1.5} aria-hidden />
+              </button>
             );
           })}
           <button type="button" className="pill" onClick={() => { setDraft(filters); setOpen('all'); }} aria-haspopup="dialog">
@@ -167,6 +198,22 @@ export default function FilterBar({ basePath, filters, facets, total, categories
           </select>
         </label>
       </div>
+
+      {open && open !== 'all' && (
+        <div
+          id={`filter-panel-${open}`}
+          className="absolute z-40 hidden w-64 border border-line bg-white p-4 shadow-[0_16px_40px_-16px_rgba(18,21,31,0.25)] md:block"
+          style={{ left: panelPos.left, top: panelPos.top }}
+          role="dialog"
+          aria-label={`${labels[open]} filter`}
+        >
+          <OptionList k={open} f={draft} onToggle={(v) => setDraft(toggle(draft, open, v))} />
+          <div className="mt-4 flex gap-2">
+            <button type="button" className="btn btn-outline btn-sm flex-1" onClick={() => navigate({ ...filters, [open]: [] } as CatalogueFilters)}>Clear</button>
+            <button type="button" className="btn btn-sm flex-1" onClick={() => navigate(draft)}>Apply</button>
+          </div>
+        </div>
+      )}
 
       {chips.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
